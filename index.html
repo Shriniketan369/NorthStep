@@ -391,6 +391,8 @@ main,.card,.row,.tip,.l-form,h1,h2,h3,.sk,.tag{overflow-wrap:anywhere}
 [dir=rtl] .err,[dir=rtl] .field label{text-align:start}
 [dir=rtl] .btn svg,[dir=rtl] .chev{transform:scaleX(-1)}
 @media(max-width:860px){.nav{font-size:0.75rem}}
+#shr{position:fixed;inset:0;overflow:auto;background:var(--bg);z-index:60;padding:22px 16px 60px}#shr.gone{display:none}
+.shw{max-width:820px;margin:0 auto}.shw .gl-list{color:var(--text)}.shl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.shl input{flex:1 1 220px;min-width:0}
 .fprow{display:flex;justify-content:flex-end;margin:8px 0 12px}.fprow .link{min-height:32px;min-width:0;padding:4px 2px;font-size:0.8125rem}
 .glock{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:14px 16px;background:var(--soft)}
 .glock>div{flex:1 1 220px}.glock b{display:block;font-weight:600}.glock small{display:block;color:var(--muted);margin-top:2px}
@@ -438,6 +440,7 @@ body.guest :is(#pr,#rp,#rc,#pgo,#savb,#sph,#pav,#ppc,#sen,#stp){opacity:.6}
 </div>
 
 <!-- APP -->
+<div id="shr" class="gone" aria-live="polite"></div>
 <div id="app">
   <aside aria-label="Main navigation">
     <button class="brand sbt" id="sbt" type="button" aria-expanded="true" aria-label="Close sidebar" title="Close sidebar"><svg class="mk" viewBox="16 16 210 196" aria-hidden="true"><use href="#nsmark"/></svg><span class="logo">NorthStep<i>.</i></span></button>
@@ -522,7 +525,7 @@ const h8=t=>{let h=5381;t=String(t);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.cha
 const setScope=u=>{SCOPE=u&&u.guest?'g':(u&&u.uid?'c'+u.uid.replace(/-/g,'').slice(0,16):(u&&u.email?'u'+h8(u.email):''))};
 
 const ICON={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',moon:'<path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/>',swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',chev:'<path d="M6 9l6 6 6-6"/>',
-check:'<path d="M5 12l5 5 9-10"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16v4M16.5 18h4"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16v-4M9 7h7"/>',devices:'<rect x="2.5" y="5" width="13" height="10" rx="2"/><rect x="18" y="9" width="3.5" height="10" rx="1.5"/><path d="M6 19h6"/>',chart:'<path d="M3 20h18M6 20v-8M12 20V5M18 20v-5"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',print:'<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7"/>',external:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+check:'<path d="M5 12l5 5 9-10"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16v4M16.5 18h4"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16v-4M9 7h7"/>',devices:'<rect x="2.5" y="5" width="13" height="10" rx="2"/><rect x="18" y="9" width="3.5" height="10" rx="1.5"/><path d="M6 19h6"/>',chart:'<path d="M3 20h18M6 20v-8M12 20V5M18 20v-5"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',print:'<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7"/>',external:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
 const svg=(n,c='')=>`<svg aria-hidden="true" class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 const NAV={home:['Today','home'],roadmap:['Roadmap','route'],pivot:['Pivot','swap'],reports:['Reports','file'],settings:['Settings','gear']};
 $$('.nav').forEach(b=>{const n=NAV[b.dataset.v];if(n){b.innerHTML=svg(n[1])+`<span>${n[0]}</span>`;b.title=n[0]}});
@@ -1277,8 +1280,8 @@ function CALC_HTML(rep){const a=rep.a||{},r=compute(a);if(r.score==null)return '
  return `<details class="card rise calc" style="margin-top:18px"><summary><span><b>How we calculated it</b><small>Transparent by design</small></span>${svg('chev','chev')}</summary><div class="cin"><div class="math">Score = 100 × Σ (weight × factor)<br>= 100 × (${r.f.map(x=>`${x.w}×${x.v.toFixed(2)}`).join(' + ')})<br>= ${r.raw.toFixed(1)} → <b>${r.score}%</b> (shown on a 0–100 scale, no floor or cap)<br>Indicative range = score ± ${r.margin}. This width is a heuristic based on how many questions you answered, not a statistical interval. It will be replaced once calibration data exists.<br>Hours needed = ${r.need.toFixed(1)} h a week (never less than 7.5). Your field context (benchmark and demand) is shown next to the score but does not change it.<br>Timeline = field months × pace(${(r.need0/(a.hours||8)).toFixed(2)}) × (1 − 0.35 × momentum ${r.P.toFixed(2)})${a.pivot?` × (1 − pivot credit ${a.pivot.sv.toFixed(2)})`:''} = ${r.weeks} wks</div><p class="disc">Illustrative data: benchmarks and demand figures are placeholders, not real statistics.</p></div></details>`}
 const _rv=VIEWS.report;
 VIEWS.report=(m,id)=>{_rv(m,id);const rep=reports().find(r=>r.id===id),w=$('.wrap',m);$$('[data-trust]',m).forEach(b=>b.onclick=()=>go('trust'));if(!w)return;if(!rep){w.insertAdjacentHTML('afterbegin','<div class="tip" role="status"><b>We couldn’t find that report</b>It may have been deleted, or it was saved on another device.</div>');return}const a=rep.a||{},dq=[...(a.dq1||[]),a.dq2].filter(Boolean);
- w.insertAdjacentHTML('beforeend',`<div class="card rise noprint" style="margin-top:18px"><h3>Take this with you</h3><div class="tw"><button class="btn" id="rp">${svg('print')} Print or save as PDF</button> <button class="btn ghost" id="rc">${svg('copy')} Copy summary</button> <button class="btn ghost" disabled>Share link · coming soon</button></div></div>${dq.length?`<div class="card rise" style="margin-top:18px"><h3>Your field-specific answers</h3><p style="margin-top:8px">${dq.map(x=>`<span class="sk c">${esc(x)}</span>`).join('')}</p></div>`:''}${rep.type==='roadmap'?CALC_HTML(rep):''}`);
- $('#rp').onclick=()=>window.print();$('#rc').onclick=e=>{const b=e.currentTarget,h=b.innerHTML;copyTxt(summary(rep)).then(ok=>{b.textContent=ok?'Copied':'Unavailable';setTimeout(()=>b.innerHTML=h,1800)})}};
+ w.insertAdjacentHTML('beforeend',`<div class="card rise noprint" style="margin-top:18px"><h3>Take this with you</h3><div class="tw"><button class="btn" id="rp">${svg('print')} Print or save as PDF</button> <button class="btn ghost" id="rc">${svg('copy')} Copy summary</button> <button class="btn ghost" id="sh">${svg('link')} Share link</button></div></div>${dq.length?`<div class="card rise" style="margin-top:18px"><h3>Your field-specific answers</h3><p style="margin-top:8px">${dq.map(x=>`<span class="sk c">${esc(x)}</span>`).join('')}</p></div>`:''}${rep.type==='roadmap'?CALC_HTML(rep):''}`);
+ $('#rp').onclick=()=>window.print();$('#sh').onclick=()=>openShare(rep);$('#rc').onclick=e=>{const b=e.currentTarget,h=b.innerHTML;copyTxt(summary(rep)).then(ok=>{b.textContent=ok?'Copied':'Unavailable';setTimeout(()=>b.innerHTML=h,1800)})}};
 
 /* ================= Auth + cloud saving =================
    Sign-in is Supabase Auth (email confirmed, password min 10). Guests stay on this device.
@@ -1777,10 +1780,11 @@ const GMSG={photo:['Add a profile photo','Profile photos are saved to your accou
  export:['Save, print or copy your roadmap','Taking your roadmap with you is part of the free account.'],phase:['Unlock every phase','Phase 1 is free to try. A free account unlocks every phase and keeps your progress on all your devices.'],
  more:['See the full breakdown','A free account shows how your score is worked out and the full results.'],limit:['Build more roadmaps','Guests can build one roadmap. A free account lets you build more and keeps them safe.'],
  limitn:['Run the Niche Finder again','Guests can run the Niche Finder once. A free account lets you run it as often as you like.'],pivot:['Save a pivot','Pivot saves your skills and builds a new roadmap, which needs an account.'],
+ share:['Share a read-only link','Share links are part of the free account.'],
  pay:['Pre-pay for early access','Pre-paying needs an account so we can hold your place.']};
 function guestSignup(){closeModal();closePP();showLogin();setMode('up')}
 function upsell(k){const g=GMSG[k]||GMSG.more,sc=openModal({title:g[0],body:`<p class="muted">${esc(g[1])}</p><ul class="gl-list"><li>Every phase of your roadmap</li><li>Progress saved on all your devices</li><li>Photo, name, and Word or PDF export</li><li>More roadmaps and Niche Finder runs</li></ul>`,actions:'<button class="btn ghost" type="button" data-x>Not now</button><button class="btn" type="button" id="gup" data-first>Create free account</button>'});$('#gup',sc).onclick=guestSignup}
-const GSEL={'#pr':'export','#rp':'export','#rc':'export','#pgo':'pivot','#savb':'photo','#sph':'photo','#pav':'photo','#ppc':'photo','#sen':'name','#stp':'pay'};
+const GSEL={'#pr':'export','#rp':'export','#rc':'export','#pgo':'pivot','#savb':'photo','#sph':'photo','#pav':'photo','#ppc':'photo','#sen':'name','#stp':'pay','#sh':'share'};
 document.addEventListener('click',e=>{if(!GU()||!e.target.closest)return;const up=e.target.closest('[data-up]');
  if(up){e.preventDefault();e.stopPropagation();up.dataset.up==='acct'?guestSignup():upsell(up.dataset.up);return}
  for(const q in GSEL){if(e.target.closest(q)){e.preventDefault();e.stopImmediatePropagation();upsell(GSEL[q]);return}}},true);
@@ -1799,7 +1803,66 @@ function guestPost(k,m){
    else if(t==='Fit across all fields'){c.dataset.gl='1';$$('.frow',c).slice(1).forEach(x=>x.remove());c.insertAdjacentHTML('beforeend',`<div style="margin-top:12px">${lockCard('See every field','Your fit across all the other fields.','more')}</div>`)}});
   const cd=$('details.calc',m);if(cd)cd.outerHTML=`<div class="card rise" style="margin-top:18px">${lockCard('How we calculated it','The full maths, step by step.','more')}</div>`}}
 const _op=openPP;openPP=function(){_op();if(GU()){const a=$('#pnl .ppa.split');if(a&&!$('#pnl [data-up]'))a.insertAdjacentHTML('beforebegin','<div class="ppa" style="margin-top:12px"><button class="btn sm" type="button" data-up="acct">Create free account</button></div>')}};
+
+/* ================= Share link: a read-only copy anyone with the link can open ================= */
+const b64u=u8=>btoa(String.fromCharCode.apply(null,u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const shareTok=()=>b64u(crypto.getRandomValues(new Uint8Array(16)));
+const shareUrl=t=>location.origin+location.pathname+'#/s/'+t;
+function shareSnap(rep){
+ if(rep.type==='roadmap'){const a=rep.a,r=compute(a),ph=buildPhases(a,r),D=r.D,tr=D.tracks[a.track]||Object.values(D.tracks)[0];
+  return {v:1,k:'r',title:'A path into '+D.name,focus:tr[0],hours:a.hours||8,goal:a.goal||'',weeks:r.weeks,roles:D.roles,day:D.day,ph:ph.map(p=>({t:p.t,w:p.w,s:p.s,r:p.r}))}}
+ const n=rep.res||nicheCalc(rep.picks),top=n.rank[0],sec=n.rank[1],D=DOMAINS[top.k];
+ return {v:1,k:'n',title:'Best fit: '+D.name,top:D.name,sec:DOMAINS[sec.k].name,roles:D.roles,day:D.day,hit:top.hit,total:n.total}}
+const cs=(x,n)=>typeof x==='string'?x.slice(0,n):'',ci=(x,a,b)=>{x=Math.round(+x);return isFinite(x)?Math.min(b,Math.max(a,x)):a},ca=(x,n,m)=>Array.isArray(x)?x.slice(0,n).map(v=>cs(v,m)).filter(Boolean):[];
+function cleanSnap(o){if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)return null;
+ if(o.k==='r')return {k:'r',title:cs(o.title,80),focus:cs(o.focus,60),hours:ci(o.hours,1,80),goal:cs(o.goal,30),weeks:ci(o.weeks,1,520),roles:ca(o.roles,12,60),day:cs(o.day,400),
+  ph:(Array.isArray(o.ph)?o.ph.slice(0,8):[]).map(p=>p&&typeof p==='object'?{t:cs(p.t,60),w:ci(p.w,1,200),s:ca(p.s,12,240),r:ca(p.r,8,80)}:null).filter(Boolean)};
+ if(o.k==='n')return {k:'n',title:cs(o.title,80),top:cs(o.top,60),sec:cs(o.sec,60),roles:ca(o.roles,12,60),day:cs(o.day,400),hit:ci(o.hit,0,99),total:ci(o.total,0,99)};
+ return null}
+async function openShare(rep){
+ if(!cloudOn()){openModal({title:'Share a read-only link',body:'<p class="muted">Sharing needs your account and an internet connection. Please sign in and try again.</p>',actions:'<button class="btn" type="button" data-x data-first>OK</button>'});return}
+ const kind=rep.type==='roadmap'?'roadmap':'niche result';
+ const sc=openModal({title:'Share a read-only link',body:`<p class="muted">Anyone with the link can see a read-only copy of this ${kind}. It never includes your name, email, photo or fit score. The link stops working after 30 days, and you can turn it off at any time.</p><div id="shb" style="margin-top:14px"><small>Checking…</small></div><div class="err" id="she" role="alert" style="min-height:0"></div>`,actions:'<button class="btn ghost" type="button" data-x data-first>Close</button>'});
+ const box=$('#shb',sc),er=$('#she',sc);let busyS=false;
+ const draw=async()=>{let row=null;
+  try{const r=await CLOUD.from('shares').select('token,expires_at').eq('report_id',rep.id).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);if(r.error)throw r.error;row=r.data&&r.data[0]}
+  catch(e){box.innerHTML='';er.textContent='We couldn’t check your links. Check your connection and try again.';return}
+  if(!$('#shb',document))return;
+  if(row){const u=shareUrl(row.token),days=Math.max(1,Math.ceil((new Date(row.expires_at)-Date.now())/864e5));
+   box.innerHTML=`<label class="field" style="margin:0"><span class="sr" style="position:absolute;left:-9999px">Your share link</span><div class="shl"><input class="input" id="shu" readonly value="${esc(u)}"><button class="btn sm" type="button" id="shc">Copy</button></div></label><small style="display:block;margin-top:8px">Works for about ${days} more day${days>1?'s':''}.</small><div style="margin-top:12px"><button class="link" type="button" id="sho">Turn off this link</button></div>`;
+   $('#shu',box).onfocus=e=>e.target.select();
+   $('#shc',box).onclick=e=>{const b=e.currentTarget;copyTxt(u).then(ok=>{b.textContent=ok?'Copied':'Select and copy';setTimeout(()=>{b.textContent='Copy'},1800)})};
+   $('#sho',box).onclick=async()=>{if(busyS)return;busyS=true;er.textContent='';let f=null;try{const r=await CLOUD.from('shares').delete().eq('token',row.token);f=r.error}catch(e){f=e}busyS=false;if(f){er.textContent='We couldn’t turn it off. Check your connection and try again.';return}await draw()}}
+  else{box.innerHTML='<button class="btn" type="button" id="shm">Create link</button>';
+   $('#shm',box).onclick=async e=>{if(busyS)return;busyS=true;er.textContent='';const b=e.currentTarget;b.disabled=true;let f=null;
+    try{const r=await CLOUD.from('shares').insert({token:shareTok(),user_id:me().uid,report_id:String(rep.id).slice(0,64),snapshot:shareSnap(rep)});f=r.error}catch(x){f=x||{}}
+    busyS=false;if(f){b.disabled=false;er.textContent=/too many/i.test(String(f.message||''))?'You have 20 live links already. Open an old report and turn one off first.':'We couldn’t create the link. Check your connection and try again.';return}await draw()}}};
+ draw()}
+async function showShared(tok){
+ document.body.classList.add('shared');$('#login').classList.add('gone');$('#app').classList.remove('on');
+ const el=$('#shr');el.classList.remove('gone');document.title='NorthStep: shared roadmap';
+ el.innerHTML='<div class="shw"><div class="card" style="margin-top:40px;text-align:center"><small>Opening the shared link…</small></div></div>';
+ let snap=null,why='';
+ if(!CLOUD)why='net';else try{const r=await CLOUD.rpc('get_share',{p_token:tok});if(r.error)why='net';else snap=cleanSnap(r.data)}catch(e){why='net'}
+ const head='<div class="rise" style="margin:6px 0 18px;display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-family:var(--serif);font-size:1.25rem">NorthStep.</b><span class="tag n">Shared read-only copy</span></div>';
+ const cta='<div class="card rise" style="margin-top:18px"><h3>Want your own?</h3><p class="muted" style="margin-top:6px">NorthStep builds a personal roadmap from a few questions. It is free to start.</p><div style="margin-top:12px"><button class="btn" type="button" id="shg">Get started</button></div></div>';
+ const bind=()=>{$('#shg',el).onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}location.reload()};reveal(el)};
+ if(!snap){el.innerHTML=`<div class="shw">${head}<div class="card rise"><h1 style="font-size:1.5rem">${why?'We couldn’t open this link':'This link isn’t available'}</h1><p class="muted" style="margin-top:8px">${why?'Please check your connection and try again.':'It may have been turned off or may have expired. Ask the person who shared it to send a new one.'}</p></div>${cta}</div>`;bind();return}
+ const tags=a=>a.map(x=>`<span class="tag">${esc(x)}</span>`).join('');
+ if(snap.k==='r'){
+  el.innerHTML=`<div class="shw">${head}<div class="card rise"><h1>${esc(snap.title)}</h1><p class="muted" style="margin-top:6px">Focus: ${esc(snap.focus)} · ${snap.hours} h/week${snap.goal?` · target: ${esc(snap.goal)}`:''} · about ${snap.weeks} weeks of work.</p></div>
+  <div class="card rise" style="margin-top:18px"><h3>Lines of work</h3><small>Typical roles</small><div class="res" style="margin-top:12px">${tags(snap.roles)}</div><p class="muted" style="margin-top:16px">${esc(snap.day)}</p></div>
+  <div class="sec rise">The roadmap</div>
+  <div id="phases">${snap.ph.map((p,i)=>`<div class="acc rise ${i===0?'open':''}"><button type="button" aria-expanded="${i===0}" aria-controls="sp-${i}"><span class="num">${i+1}</span><span class="grow"><b>${esc(p.t)}</b><br><small>~${p.w} week${p.w>1?'s':''} · ${p.s.length} steps</small></span>${svg('chev','chev')}</button><div class="in" id="sp-${i}"><div><div class="pad"><ul class="gl-list" style="margin-left:18px">${p.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="res" style="margin-top:10px">${p.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div></div></div></div>`).join('')}</div>${cta}
+  <p class="disc">A read-only copy of a NorthStep roadmap. It is a starting plan, not a promise of a job or an income.</p></div>`;
+  $$('.acc>button',el).forEach(b=>b.onclick=()=>{const acc=b.parentElement;acc.classList.toggle('open');b.setAttribute('aria-expanded',String(acc.classList.contains('open')))})}
+ else{
+  el.innerHTML=`<div class="shw">${head}<div class="card rise"><h1>${esc(snap.title)}</h1><p class="muted" style="margin-top:6px">Their answers pointed to ${esc(snap.top)} in ${snap.hit} of ${snap.total} scenarios, ahead of ${esc(snap.sec)}. This is an early version of the NorthStep Niche Finder, so treat it as a starting point.</p></div>
+  <div class="card rise" style="margin-top:18px"><h3>The kind of work</h3><small>Typical roles</small><div class="res" style="margin-top:12px">${tags(snap.roles)}</div><p class="muted" style="margin-top:16px">${esc(snap.day)}</p></div>${cta}
+  <p class="disc">A read-only copy of a NorthStep result. It does not measure how well someone would do in a field.</p></div>`}
+ bind()}
 (async()=>{let note='';
+ {const SHM=/^#\/s\/([A-Za-z0-9_-]{22})$/.exec(location.hash);if(SHM){showShared(SHM[1]);return}}
  if(REC0&&CLOUD){let ses=null;try{const g=await CLOUD.auth.getSession();ses=g.data&&g.data.session}catch(e){}
   if(ses){if(!REC)showRecovery();return}
   showLogin();setMode('rs');$('#lerr').textContent='This reset link has expired or was already used. Enter your email to get a new one.';return}
