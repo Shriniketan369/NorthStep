@@ -391,6 +391,12 @@ main,.card,.row,.tip,.l-form,h1,h2,h3,.sk,.tag{overflow-wrap:anywhere}
 [dir=rtl] .err,[dir=rtl] .field label{text-align:start}
 [dir=rtl] .btn svg,[dir=rtl] .chev{transform:scaleX(-1)}
 @media(max-width:860px){.nav{font-size:0.75rem}}
+.fprow{display:flex;justify-content:flex-end;margin:-6px 0 8px}
+.glock{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:14px 16px;background:var(--soft)}
+.glock>div{flex:1 1 220px}.glock b{display:block;font-weight:600}.glock small{display:block;color:var(--muted);margin-top:2px}
+body.guest :is(#pr,#rp,#rc,#pgo,#savb,#sph,#pav,#ppc,#sen,#stp){opacity:.6}
+.gl-list{margin:10px 0 0 18px;padding:0;color:var(--muted)}.gl-list li{margin:4px 0}
+.gbn{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px;background:var(--soft)}.gbn>div{flex:1 1 260px}
 </style>
 </head>
 <body>
@@ -411,18 +417,21 @@ main,.card,.row,.tip,.l-form,h1,h2,h3,.sk,.tag{overflow-wrap:anywhere}
       <p class="muted" id="ls">Sign in to continue your roadmap.</p>
       <div class="tabs" id="tabs"><span class="pill"></span><button type="button" class="on" data-m="in" aria-pressed="true">Sign in</button><button type="button" data-m="up" aria-pressed="false">Create account</button></div>
       <div class="field" id="nf" style="display:none"><label for="ln">Name</label><input class="input" id="ln" placeholder="Your name" maxlength="40" dir="auto" autocomplete="name"></div>
-      <div class="field"><label for="le">Email</label><input class="input" id="le" type="email" placeholder="you@example.com" maxlength="254" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></div>
-      <div class="field"><label for="lp">Password</label><div class="pwrow"><input class="input" id="lp" type="password" placeholder="••••••••" maxlength="128" autocomplete="current-password"><button type="button" class="link" id="pwt" aria-pressed="false">Show</button></div></div>
+      <div class="field" id="ef"><label for="le">Email</label><input class="input" id="le" type="email" placeholder="you@example.com" maxlength="254" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></div>
+      <div class="field" id="pf"><label for="lp" id="lpl">Password</label><div class="pwrow"><input class="input" id="lp" type="password" placeholder="••••••••" maxlength="128" autocomplete="current-password"><button type="button" class="link" id="pwt" aria-pressed="false">Show</button></div></div>
+      <div class="fprow" id="fpw"><button type="button" class="link" id="fpb">Forgot password?</button></div>
+      <div class="field" id="p2f" style="display:none"><label for="lp2">Confirm new password</label><input class="input" id="lp2" type="password" maxlength="128" autocomplete="new-password"></div>
       <div id="sf" style="display:none">
         <div class="field"><label for="lc">Country</label><select class="input" id="lc"><option value="">Choose…</option><option value="India">India</option><option value="US">United States</option><option value="Other">Somewhere else</option></select></div>
         <div class="field"><label for="la">Age group</label><select class="input" id="la"><option value="">Choose…</option><option value="16-17">16 to 17</option><option value="18-22">18 to 22</option><option value="23-29">23 to 29</option><option value="30-39">30 to 39</option><option value="40+">40 or older</option></select></div>
       </div>
-      <label class="agel"><input type="checkbox" id="age"> I’m 16 or older</label>
+      <label class="agel" id="agl"><input type="checkbox" id="age"> I’m 16 or older</label>
       <!-- DRAFT consent text: must be reviewed by a lawyer before the closed beta (DPDP Act, under-18s, hidden-score test). Change CONSENT_V when the wording changes. -->
       <label class="agel" id="consw" style="display:none;align-items:flex-start"><input type="checkbox" id="cons" style="margin-top:2px"><span>I agree that NorthStep saves my answers and progress to improve the product. In this closed beta, some people see their fit score only after a 21-day check-in, as part of a test.</span></label>
       <div class="err" id="lerr" role="alert"></div><div id="lok" role="status" style="color:var(--ink-accent);font-size:0.8125rem;margin-top:6px"></div>
       <button class="btn block" id="lbtn" style="margin-top:6px"><span>Sign in</span></button>
       <button type="button" class="btn ghost block" id="guest" style="margin-top:12px">Continue as guest</button>
+      <button type="button" class="link" id="fbk" style="display:none;margin:10px auto 0">Back to sign in</button>
       <p class="muted l-note" style="text-align:center;font-size:0.7812rem;margin-top:8px">Try it first. Guest reports stay on this device and are not saved to the cloud.</p>
     </form>
   </div>
@@ -498,13 +507,13 @@ function cleanRep(r){if(!r||typeof r!=='object'||Array.isArray(r))return null;
  if(r.type==='roadmap'){const a=cleanA(r.a);if(!a.domain||a.domain==='unsure')return null;
   const done={};if(r.done&&typeof r.done==='object')Object.keys(r.done).forEach(k=>{if(/^\d-\d{1,2}$/.test(k)&&r.done[k])done[k]=1});
   const dts={};if(r.dts&&typeof r.dts==='object'&&!Array.isArray(r.dts))Object.keys(r.dts).forEach(k=>{if(/^\d-\d{1,2}$/.test(k)&&isFinite(+r.dts[k])&&+r.dts[k]>0)dts[k]=+r.dts[k]});
-  return {id,type:'roadmap',created,title:cleanText(r.title,120)||(DOMAINS[a.domain].name+' roadmap'),a,done,score:compute(a).score,cid:typeof r.cid==='string'&&/^[0-9a-f-]{36}$/.test(r.cid)?r.cid:undefined,u:isFinite(+r.u)&&+r.u>0?+r.u:undefined,dts:Object.keys(dts).length?dts:undefined}}
+  return {id,type:'roadmap',created,title:cleanText(r.title,120)||(DOMAINS[a.domain].name+' roadmap'),a,done,score:compute(a).score,cid:typeof r.cid==='string'&&/^[0-9a-f-]{36}$/.test(r.cid)?r.cid:undefined,u:isFinite(+r.u)&&+r.u>0?+r.u:undefined,dts:Object.keys(dts).length?dts:undefined,demo:r.demo===1?1:undefined}}
  if(r.type==='niche'){if(!Array.isArray(r.picks))return null;const picks=r.picks.slice(0,12).map(p=>Math.round(num(p,0,3,0)));
   let res;const x=r.res;
   if(x&&typeof x==='object'&&Array.isArray(x.rank)&&x.rank.length===DK.length&&x.rank.every(e=>e&&known(e.k,DK)&&[e.s,e.share,e.fit,e.hit].every(isFinite))&&['conf','gap','H','margin','total'].every(k=>isFinite(x[k])))
    res={rank:x.rank.map(e=>({k:e.k,s:+e.s,share:+e.share,fit:num(e.fit,0,100,0),hit:+e.hit})),conf:num(x.conf,0,100,0),gap:+x.gap,H:+x.H,margin:num(x.margin,0,50,8),total:+x.total};
   const n=res||nicheCalc(picks);
-  return {id,type:'niche',created,title:cleanText(r.title,120)||'Niche analysis',picks,res,score:n.conf,u:isFinite(+r.u)&&+r.u>0?+r.u:undefined}}
+  return {id,type:'niche',created,title:cleanText(r.title,120)||'Niche analysis',picks,res,score:n.conf,u:isFinite(+r.u)&&+r.u>0?+r.u:undefined,demo:r.demo===1?1:undefined}}
  return null}
 const firstCh=n=>{try{if(window.Intl&&Intl.Segmenter)return[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(n)][0].segment}catch(e){}return Array.from(n)[0]||'?'};
 function cleanUser(u){u=u&&typeof u==='object'&&!Array.isArray(u)?u:{};return {name:cleanText(u.name,40)||'Guest',email:cleanText(u.email,254),guest:!!u.guest,uid:typeof u.uid==='string'&&/^[0-9a-f-]{36}$/.test(u.uid)?u.uid:''}}
@@ -694,8 +703,8 @@ function nicheCalc(picks,qs){
 
 /* ================= Reports store ================= */
 const SEED_A={name:'Demo',age:'18–22',edu:'Undergraduate (in progress)',field:'Computer science / IT',standing:'Comfortably good',status:'Studying full-time',hobbies:['Coding','Gaming','Reading'],domain:'tech',track:'ai',goal:'1 year',hours:10,budget:'Up to $50 / month',blockers:['Finding time','Staying consistent']};
-function seeds(){const r1={id:uid(),type:'roadmap',created:Date.now()-2*864e5,title:'Technology & AI roadmap',a:SEED_A,done:{'0-0':1,'0-1':1,'0-2':1,'1-0':1}};r1.score=compute(SEED_A).score;
- const pk=[0,0,0,0,0,3,0,3],n=nicheCalc(pk);const r2={id:uid(),type:'niche',created:Date.now()-6*864e5,title:'Niche analysis: '+DOMAINS[n.rank[0].k].name,picks:pk,score:n.conf};return [r1,r2]}
+function seeds(){const r1={id:uid(),demo:1,type:'roadmap',created:Date.now()-2*864e5,title:'Technology & AI roadmap',a:SEED_A,done:{'0-0':1,'0-1':1,'0-2':1,'1-0':1}};r1.score=compute(SEED_A).score;
+ const pk=[0,0,0,0,0,3,0,3],n=nicheCalc(pk);const r2={id:uid(),demo:1,type:'niche',created:Date.now()-6*864e5,title:'Niche analysis: '+DOMAINS[n.rank[0].k].name,picks:pk,score:n.conf};return [r1,r2]}
 const okRep=r=>r&&typeof r==='object'&&r.id&&(r.type==='roadmap'?(r.a&&typeof r.a==='object'&&DOMAINS[r.a.domain]):r.type==='niche'?Array.isArray(r.picks):false);
 const reports=()=>{let r=LS.get('reports',null);if(!Array.isArray(r)){r=SCOPE==='g'?seeds():[];LS.set('reports',r)}const seen=new Set(),g=r.map(cleanRep).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id));if(g.length!==r.length)LS.set('reports',g);return g};
 const saveReports=r=>LS.set('reports',(Array.isArray(r)?r:[]).map(cleanRep).filter(Boolean));
@@ -1276,6 +1285,7 @@ VIEWS.report=(m,id)=>{_rv(m,id);const rep=reports().find(r=>r.id===id),w=$('.wra
    The fit score is still calculated in this page for display, but the server (Edge Function "score") records it and decides who may see it. Unknown means hidden. */
 const CLOUD_CFG={url:'https://zrtiqzsytbnjnkgoieef.supabase.co',key:'sb_publishable_4HOjw-4VI2jdLzpqSUw2rA_k0aYRsIE'};
 const CONSENT_V='draft-2026-11-26';
+const REC0=/type=recovery/.test(location.hash+location.search);
 const CLOUD=(()=>{try{if(!window.supabase||!window.supabase.createClient)return null;
  return window.supabase.createClient(CLOUD_CFG.url,CLOUD_CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
   global:{fetch:(u,o)=>{o=o||{};if(typeof AbortController==='undefined')return fetch(u,o);const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
@@ -1662,6 +1672,7 @@ $('#lf').onsubmit=async e=>{e.preventDefault();if(busy)return;
  const raw=$('#le').value,em=cleanEmail(raw),pw=$('#lp').value,btn=$('#lbtn'),err=$('#lerr'),ok=$('#lok');ok.textContent='';
  const fail=t=>{err.textContent=t;$('#lf').classList.remove('shake');void $('#lf').offsetWidth;$('#lf').classList.add('shake')};
  if(!CLOUD)return fail('Sign-in isn’t available right now. Check your connection, or continue as a guest.');
+ if(mode==='rs')return doReset(em,raw,fail,ok,btn);if(mode==='np')return doNewPw(fail,btn);
  if(!em)return fail(raw.trim()?'That email address doesn’t look right.':'Please enter your email address.');
  if(!pw)return fail('Please enter your password.');
  if(!pw.trim())return fail('Your password can’t be only spaces.');
@@ -1714,9 +1725,83 @@ window.addEventListener('storage',e=>{if(!e.key||e.key.indexOf('pb_')!==0)return
 /* Banner: offline or blocked storage */
 window.__bn=function(){const b=document.getElementById('bn');if(!b)return;const t=[];if(navigator.onLine===false)t.push('You’re offline. NorthStep keeps working here, and anything it needs to send goes out when you’re back online.');if(typeof SYNC!=='undefined'&&SYNC.msg)t.push(SYNC.msg);if(LS.bad)t.push('This browser isn’t letting NorthStep save, so your progress will be lost when you close the page.');b.textContent=t.join(' ');b.hidden=!t.length};
 addEventListener('online',window.__bn);addEventListener('offline',window.__bn);window.__bn();
-if(CLOUD)CLOUD.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&document.body.classList.contains('signed')&&!me().guest)showLogin('You were signed out. Please sign in again.')});
+if(CLOUD)CLOUD.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'&&!REC)showRecovery();if(ev==='SIGNED_OUT'&&document.body.classList.contains('signed')&&!me().guest)showLogin('You were signed out. Please sign in again.')});
+
+/* ================= Forgot password ================= */
+let rsAt=0,REC=false;
+const _sm=setMode;setMode=function(mm){_sm(mm);modeExtra(mm)};
+const _sl=showLogin;showLogin=function(n){_sl(n);if((mode==='rs'||mode==='np')&&!REC)setMode('in')};
+function modeExtra(mm){const rs=mm==='rs',np=mm==='np',sd=(q,v)=>{const e=$(q);if(e)e.style.display=v},tx=(q,t)=>{const e=$(q);if(e)e.textContent=t};
+ sd('#pf',rs?'none':'');sd('#fpw',mm==='in'?'':'none');sd('#p2f',np?'':'none');sd('#ef',np?'none':'');
+ sd('#tabs',rs||np?'none':'');sd('#guest',rs||np?'none':'');sd('#agl',rs||np?'none':'');sd('#fbk',rs||np?'':'none');sd('.l-note',rs||np?'none':'');
+ tx('#lpl',np?'New password':'Password');const lp=$('#lp');if(lp)lp.autocomplete=np||mm==='up'?'new-password':'current-password';
+ if(rs){tx('#lt','Reset your password');tx('#ls','Enter your email and we’ll send you a link to choose a new one.');tx('#lbtn span','Send reset link')}
+ if(np){tx('#lt','Choose a new password');tx('#ls','Use at least 10 characters. You’ll sign in with it next.');tx('#lbtn span','Save new password')}
+ const f=rs?$('#le'):np?$('#lp'):null;if(f)setTimeout(()=>f.focus(),30)}
+const spinBtn=b=>{b.innerHTML='<div class="spin"></div>';b.style.pointerEvents='none';b.setAttribute('aria-busy','true')},unspinBtn=(b,t)=>{b.removeAttribute('aria-busy');b.style.pointerEvents='';b.innerHTML='<span>'+t+'</span>'};
+async function doReset(em,raw,fail,ok,btn){
+ if(!em)return fail(raw.trim()?'That email address doesn’t look right.':'Please enter your email address.');
+ const wait=Math.ceil((rsAt+60000-Date.now())/1000);if(wait>0)return fail('Please wait '+wait+' seconds before asking for another link.');
+ busy=true;$('#lerr').textContent='';spinBtn(btn);let er=null;
+ try{const r=await CLOUD.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});er=r.error}catch(x){er={status:0}}
+ busy=false;unspinBtn(btn,'Send reset link');
+ if(er&&er.status===429)return fail('Too many requests. Please wait a few minutes and try again.');
+ if(er&&(!er.status||er.status>=500))return fail('We couldn’t send that. Check your connection and try again.');
+ if(er)return fail('That email address doesn’t look right.');
+ rsAt=Date.now();ok.textContent='If there is an account for '+em+', we sent a link to choose a new password. It can take a minute, so check your spam folder too.'}
+async function doNewPw(fail,btn){const pw=$('#lp').value,p2=$('#lp2').value;
+ if(!pw||!pw.trim())return fail('Please enter a new password.');
+ if(pw.length<10)return fail('Use at least 10 characters for your password.');
+ if(pw.length>128)return fail('That password is too long (128 characters at most).');
+ if(pw!==p2)return fail('The two passwords don’t match.');
+ busy=true;$('#lerr').textContent='';spinBtn(btn);let er=null;
+ try{const r=await CLOUD.auth.updateUser({password:pw});er=r.error}catch(x){er={status:0}}
+ busy=false;unspinBtn(btn,'Save new password');
+ if(er){const c=String(er.code||'');
+  if(c==='same_password')return fail('Choose a password that is different from your old one.');
+  if(c==='weak_password')return fail('That password is too easy to guess. Try a longer one.');
+  if(er.status===401||er.status===403||c==='session_not_found'||c==='session_expired'){REC=false;try{await CLOUD.auth.signOut()}catch(x){}showLogin();setMode('rs');$('#lerr').textContent='This reset link has expired or was already used. Enter your email to get a new one.';return}
+  return fail('We couldn’t save the new password. Check your connection and try again.')}
+ REC=false;try{await CLOUD.auth.signOut()}catch(x){}
+ showLogin();setMode('in');$('#lok').textContent='Your password was changed. Sign in with the new one.'}
+function showRecovery(){REC=true;showLogin();setMode('np');$('#lerr').textContent='';$('#lok').textContent=''}
+$('#fpb').onclick=()=>{setMode('rs')};$('#fbk').onclick=()=>{REC=false;setMode('in')};
+
+/* ================= Guest mode: a real taste, not the whole thing ================= */
+const GU=()=>!!me().guest;
+const isDemo=r=>r.demo===1||(r.type==='roadmap'&&r.title==='Technology & AI roadmap'&&JSON.stringify(r.a)===JSON.stringify(cleanA(SEED_A)))||(r.type==='niche'&&JSON.stringify(r.picks)==='[0,0,0,0,0,3,0,3]');
+const gOwn=t=>reports().filter(r=>r.type===t&&!isDemo(r)).length;
+const GMSG={photo:['Add a profile photo','Profile photos are saved to your account, so you need an account to add one.'],name:['Change your name','Your name belongs to your account. Guests stay as “Guest”.'],
+ export:['Save, print or copy your roadmap','Taking your roadmap with you is part of the free account.'],phase:['Unlock every phase','Phase 1 is free to try. A free account unlocks every phase and keeps your progress on all your devices.'],
+ more:['See the full breakdown','A free account shows how your score is worked out and the full results.'],limit:['Build more roadmaps','Guests can build one roadmap. A free account lets you build more and keeps them safe.'],
+ limitn:['Run the Niche Finder again','Guests can run the Niche Finder once. A free account lets you run it as often as you like.'],pivot:['Save a pivot','Pivot saves your skills and builds a new roadmap, which needs an account.'],
+ pay:['Pre-pay for early access','Pre-paying needs an account so we can hold your place.']};
+function guestSignup(){closeModal();closePP();showLogin();setMode('up')}
+function upsell(k){const g=GMSG[k]||GMSG.more,sc=openModal({title:g[0],body:`<p class="muted">${esc(g[1])}</p><ul class="gl-list"><li>Every phase of your roadmap</li><li>Progress saved on all your devices</li><li>Photo, name, and Word or PDF export</li><li>More roadmaps and Niche Finder runs</li></ul>`,actions:'<button class="btn ghost" type="button" data-x>Not now</button><button class="btn" type="button" id="gup" data-first>Create free account</button>'});$('#gup',sc).onclick=guestSignup}
+const GSEL={'#pr':'export','#rp':'export','#rc':'export','#pgo':'pivot','#savb':'photo','#sph':'photo','#pav':'photo','#ppc':'photo','#sen':'name','#stp':'pay'};
+document.addEventListener('click',e=>{if(!GU()||!e.target.closest)return;const up=e.target.closest('[data-up]');
+ if(up){e.preventDefault();e.stopPropagation();up.dataset.up==='acct'?guestSignup():upsell(up.dataset.up);return}
+ for(const q in GSEL){if(e.target.closest(q)){e.preventDefault();e.stopImmediatePropagation();upsell(GSEL[q]);return}}},true);
+const _go=go;go=function(v,p,h){if(GU()&&h!=='pop'){if(v==='builder'&&gOwn('roadmap')>=1)return void upsell('limit');if(v==='discover'&&gOwn('niche')>=1)return void upsell('limitn');if(v==='pay')return void upsell('pay')}return _go(v,p,h)};
+const lockCard=(t,sub,k)=>`<div class="glock"><div><b>${t}</b><small>${sub}</small></div><button class="btn sm" type="button" data-up="${k}">Unlock</button></div>`;
+['report','roadmap','settings','home'].forEach(k=>{const f=VIEWS[k];VIEWS[k]=(m,x)=>{f(m,x);if(GU())try{guestPost(k,m)}catch(e){}}});
+function guestPost(k,m){
+ const cta=(t,sub)=>`<div class="card rise gbn" id="gcta"><div><b>${t}</b><br><small>${sub}</small></div><button class="btn" type="button" data-up="acct">Create free account</button></div>`;
+ const put=h=>{if($('#gcta',m))return;const hd=$('.head',m),w=$('.wrap',m);if(hd)hd.insertAdjacentHTML('afterend',h);else if(w)w.insertAdjacentHTML('afterbegin',h)};
+ if(k==='home')put(cta('You’re trying NorthStep as a guest','Your fit score and Phase 1 are free. A free account unlocks every phase, saves your progress on all your devices, and lets you add a photo.'));
+ if(k==='settings'){put(cta('Create your free account','Guests can’t add a photo or change their name, and nothing is saved beyond this device.'));const sp=$('#spr',m);if(sp)sp.style.display='none'}
+ if(k==='report'||k==='roadmap'){
+  $$('.acc',m).forEach((acc,i)=>{if(i===0||acc.dataset.gl)return;acc.dataset.gl='1';const inn=$('.in > div',acc);if(!inn)return;const n=$$('.step',acc).length;inn.innerHTML=`<div class="pad">${lockCard('Unlocks with a free account',n+' steps and the resources for this phase.','phase')}</div>`});
+  $$('.card',m).forEach(c=>{const h=$('h3',c);if(!h||c.dataset.gl)return;const t=h.textContent.trim();
+   if(t==='Why this score'||t==='How we calculated result clarity'){c.dataset.gl='1';c.innerHTML=`<h3>${esc(t)}</h3><div style="margin-top:12px">${lockCard(t==='Why this score'?'See what drives your score':'See how the result is worked out',t==='Why this score'?'The five factors and how much each one counts.':'The maths behind your clarity result.','more')}</div>`}
+   else if(t==='Fit across all fields'){c.dataset.gl='1';$$('.frow',c).slice(1).forEach(x=>x.remove());c.insertAdjacentHTML('beforeend',`<div style="margin-top:12px">${lockCard('See every field','Your fit across all the other fields.','more')}</div>`)}});
+  const cd=$('details.calc',m);if(cd)cd.outerHTML=`<div class="card rise" style="margin-top:18px">${lockCard('How we calculated it','The full maths, step by step.','more')}</div>`}}
+const _op=openPP;openPP=function(){_op();if(GU()){const a=$('#pnl .ppa.split');if(a&&!$('#pnl [data-up]'))a.insertAdjacentHTML('beforebegin','<div class="ppa" style="margin-top:12px"><button class="btn sm" type="button" data-up="acct">Create free account</button></div>')}};
 (async()=>{let note='';
- if(/error_code=otp_expired|error_description=/.test(location.hash))note='That link has expired or was already used. Sign in, or create your account again to get a new link.';
+ if(REC0&&CLOUD){let ses=null;try{const g=await CLOUD.auth.getSession();ses=g.data&&g.data.session}catch(e){}
+  if(ses){if(!REC)showRecovery();return}
+  showLogin();setMode('rs');$('#lerr').textContent='This reset link has expired or was already used. Enter your email to get a new one.';return}
+ if(/error_code=otp_expired|error_description=/.test(location.hash))note='That link has expired or was already used. Sign in, or choose “Forgot password?” to get a new link.';
  if(CLOUD){try{const g=await CLOUD.auth.getSession();if(g.data&&g.data.session){await cloudEnter(g.data.session.user);return}}catch(e){note=note||'We couldn’t finish signing you in. Check your connection and sign in again.'}}
  const saved=LS.get('user',null);
  if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&saved.guest){enter(saved);return}
