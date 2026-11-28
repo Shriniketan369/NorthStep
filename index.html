@@ -456,7 +456,7 @@ body.guest :is(#pr,#rp,#rc,#pgo,#savb,#sph,#pav,#ppc,#sen,#stp){opacity:.6}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script>
 /* ================= Storage (falls back to memory if blocked) ================= */
-const mem={};let SCOPE='';const GLOBAL=['user','accounts','lock','theme','outbox','sbc'];const K=k=>'pb_'+(GLOBAL.includes(k)?'':SCOPE+'_')+k;
+const mem={};let SCOPE='';const GLOBAL=['user','accounts','lock','theme','outbox','sbc','fvhold'];const K=k=>'pb_'+(GLOBAL.includes(k)?'':SCOPE+'_')+k;
 function weekKey(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function getDays(){const s=LS.get('days',null);if(!s||typeof s!=='object'||Array.isArray(s)||s.wk!==weekKey()||!Array.isArray(s.d)||s.d.length!==7)return [0,0,0,0,0,0,0];return s.d.map(x=>x?1:0)}
 function setDays(d){LS.set('days',{wk:weekKey(),d})}
@@ -627,7 +627,8 @@ const W={A:.29,I:.29,T:.21,P:.14,R:.07};   /* stage 1 of the algorithm spec: fiv
 let FVS=null;   /* true: may see it · false: in the test group, locked · null: not known yet */
 /* round halves to the even number, the way the Python spec code does, so range widths match everywhere */
 function rhe(x){const f=Math.floor(x),d=x-f;return d===.5?(f%2===0?f:f+1):Math.round(x)}
-function fitVis(){const u=me();if(u.guest)return true;if(FVS===true)return true;if(LS.get('fv',0)===1){FVS=true;return true}return false}
+/* 'fvhold' is kept for the whole device: if the last account here is in the test group (or not known yet), guest mode hides the score too */
+function fitVis(){const u=me();if(u.guest){if(LS.get('fvhold',0)===1){FVS=false;return false}return true}if(FVS===true)return true;if(LS.get('fv',0)===1){FVS=true;return true}return false}
 const FIT_TAG=()=>FVS===false?'Fit locked':'Fit pending';
 const FIT_MSG=()=>FVS===false?'Your fit score is part of a short test. It unlocks after your day-21 check-in. Your roadmap, steps and progress work as normal.':'We are checking whether your fit score can be shown. It will appear here as soon as that is confirmed.';
 
@@ -1312,7 +1313,7 @@ async function cloudFlush(){if(CQ.busy||!cloudOn())return;CQ.busy=true;
 addEventListener('online',()=>{cloudFlush();scoreSync();refreshFV()});
 /* Fit-score server: "may this person see their score?" and "record this roadmap's score". Failure means "unknown", never "visible". */
 async function fitCall(body){if(!cloudOn())return null;try{const r=await CLOUD.functions.invoke('score',{body});return r.error?null:r.data}catch(e){return null}}
-function applyFV(d){if(!d||d.known!==true)return;const was=fitVis();if(d.visible){FVS=true;LS.set('fv',1)}else if(FVS!==true)FVS=false;
+function applyFV(d){if(!d||d.known!==true)return;const was=fitVis();if(d.visible){FVS=true;LS.set('fv',1);LS.set('fvhold',0)}else if(FVS!==true)FVS=false;
  if(fitVis()!==was&&state&&['home','roadmap','report','reports'].includes(state.view))go(state.view,state.param,'replace')}
 async function refreshFV(){applyFV(await fitCall({op:'status'}));return FVS}
 let SCB=false;
@@ -1627,7 +1628,8 @@ async function ensureProfile(u){
  const r=await CLOUD.from('profiles').insert(row);if(r.error&&r.error.code!=='23505')throw r.error}
 async function cloudEnter(u){await ensureProfile(u);const md=u.user_metadata||{};
  const usr=cleanUser({name:cleanText(md.name,40)||'Friend',email:u.email||'',uid:u.id});
- setScope(usr);LS.set('user',usr);   /* so the saved copy can be loaded before the first screen is drawn */
+ setScope(usr);LS.set('user',usr);LS.set('fvhold',LS.get('fv',0)===1?0:1);   /* hidden until the server says otherwise; also covers guest mode on this device */
+ /* so the saved copy can be loaded before the first screen is drawn */
  FVS=null;try{await Promise.race([Promise.all([syncNow(),refreshFV()]),new Promise(r=>setTimeout(r,6000))])}catch(e){}
  enter(usr);cloudFlush();scoreSync()}
 function authMsg(er){const c=String(er&&er.code||''),st=er&&er.status;
