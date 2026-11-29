@@ -492,7 +492,7 @@ const known=(v,list)=>typeof v==='string'&&list.includes(v)?v:undefined;
 function qOpts(id){const q=Q.find(x=>x.id===id);return q&&q.opts?q.opts({domain:'tech'}).map(o=>o.v):[]}
 function cleanA(a){a=a&&typeof a==='object'&&!Array.isArray(a)?a:{};const o={};
  const nm=cleanText(a.name,40);if(a.name!=null)o.name=nm;
- ['age','edu','stream','field','standing','status','exp','search','goal','budget'].forEach(k=>{const v=known(a[k],qOpts(k));if(v!==undefined)o[k]=v});
+ ['age','edu','stream','field','standing','status','exp','search','goal','budget','miss','tp','lvl'].forEach(k=>{const v=known(a[k],qOpts(k));if(v!==undefined)o[k]=v});
  const dm=known(a.domain,DK.concat(['unsure']));if(dm)o.domain=dm;
  if(dm&&dm!=='unsure'){const tk=known(a.track,Object.keys(DOMAINS[dm].tracks));if(tk)o.track=tk;
   if(DQ[dm]){if(Array.isArray(a.dq1))o.dq1=[...new Set(a.dq1.filter(x=>DQ[dm][0].includes(x)))].slice(0,4);const d2=known(a.dq2,DQ[dm][1].concat(DQ[dm][2]));if(d2)o.dq2=d2}}
@@ -516,7 +516,7 @@ function cleanRep(r){if(!r||typeof r!=='object'||Array.isArray(r))return null;
   if(x&&typeof x==='object'&&Array.isArray(x.rank)&&x.rank.length===DK.length&&x.rank.every(e=>e&&known(e.k,DK)&&[e.s,e.share,e.fit,e.hit].every(isFinite))&&['conf','gap','H','margin','total'].every(k=>isFinite(x[k])))
    res={rank:x.rank.map(e=>({k:e.k,s:+e.s,share:+e.share,fit:num(e.fit,0,100,0),hit:+e.hit})),conf:num(x.conf,0,100,0),gap:+x.gap,H:+x.H,margin:num(x.margin,0,50,8),total:+x.total};
   const n=res||nicheCalc(picks);
-  return {id,type:'niche',created,title:cleanText(r.title,120)||'Niche analysis',picks,res,score:n.conf,u:isFinite(+r.u)&&+r.u>0?+r.u:undefined,demo:r.demo===1?1:undefined}}
+  return {id,type:'niche',created,title:cleanText(r.title,120)||'Niche analysis',picks,res,score:n.conf,u:isFinite(+r.u)&&+r.u>0?+r.u:undefined,demo:r.demo===1?1:undefined,ar:r.ar===1?1:undefined}}
  return null}
 const firstCh=n=>{try{if(window.Intl&&Intl.Segmenter)return[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(n)][0].segment}catch(e){}return Array.from(n)[0]||'?'};
 function cleanUser(u){u=u&&typeof u==='object'&&!Array.isArray(u)?u:{};return {name:cleanText(u.name,40)||'Guest',email:cleanText(u.email,254),guest:!!u.guest,uid:typeof u.uid==='string'&&/^[0-9a-f-]{36}$/.test(u.uid)?u.uid:''}}
@@ -663,6 +663,7 @@ function compute(a){
  const pace=clamp(need0/(a.hours||8),.7,2.2),weeks=Math.round(D.months*4.3*pace*(1-.35*P)*(1-((a.pivot&&a.pivot.sv)||0)));
  const vis=fitVis();return {score:vis?score:null,raw:vis?raw:null,f:vis?f:[],ctx:vis?ctx:[],margin:vis?margin:null,weeks,need,need0,P,D,level:vis?lvl(score,'roadmap'):''};
 }
+const TPS={'Weekday mornings':'Fix a 45-minute slot before work or class, five days a week.','Weekday evenings':'Keep two fixed evening blocks each week and one short review on another day.','Weekends':'Block two weekend sessions of 2 to 3 hours for the next four weeks.','Short bursts through the day':'Use 20-minute sessions in free gaps. Finish one small step each time.'};
 function buildPhases(a,r){
  const D=r.D,fr=[.2,.3,.2,.2,.1],tr=D.tracks[a.track]||Object.values(D.tracks)[0];
  const base=[D.ph[0],D.ph[1],{t:'Specialise: '+tr[0],s:[tr[1],`Build one flagship project focused on ${tr[0]}.`,'Document it publicly (write-up, portfolio piece or demo).'],r:['Your flagship project']},D.ph[2],D.ph[3]];
@@ -671,9 +672,11 @@ function buildPhases(a,r){
  if(a.status==='Job hunting')extra.push('Run a weekly sprint: 5 targeted applications plus 2 conversations with people in the field.');
  if(a.status==='Studying full-time')extra.push('Map your electives, internships and projects to this roadmap.');
  if(a.status==='Freelancing / building something')extra.push('Turn current client work into portfolio case studies.');
- if(a.sat&&a.sat<5&&['Working full-time','Switching careers'].includes(a.status))extra.push('Write down what you dislike about your current role so you don’t repeat it.');
+ if(a.miss)extra.push(`Since ${({'Pay':'pay','Growth and learning':'growth and learning','Meaning in the work':'meaning in the work','Flexibility and time':'flexibility and time'})[a.miss]||'one thing'} is what is most missing today, use it to filter every role you look at.`);
+ else if(a.sat&&a.sat<5&&['Working full-time','Switching careers'].includes(a.status))extra.push('Write down what you dislike about your current role so you don’t repeat it.');
+ if(a.tp&&TPS[a.tp])extra.push(TPS[a.tp]);
  return base.map((p,i)=>{let s=[...p.s],w=r.weeks*fr[i];
-  if(i===0){if(r.P>=.6){s=['Run a 1-week skills audit against the target role and note the gaps.','Skip topics you already know; fill only the missing pieces.'];w*=.4}
+  if(i===0){if(r.P>=.6||a.lvl==='Skip ahead, I have the basics'){s=['Run a 1-week skills audit against the target role and note the gaps.','Skip topics you already know; fill only the missing pieces.'];w*=.4}
    if(a.pivot){const pv=a.pivot,fn=DOMAINS[pv.from].name;if(pv.solid.length){s=[`Skip what already carries over from ${fn}: ${pv.solid.join(', ')}. Do one small task in each to confirm it.`,`Close the gaps first: ${pv.gaps.join(', ')||'none left'}.`];w*=.4}else{s=[`Little carries over from ${fn} yet, so start from the basics and keep your earlier work as context.`,...s]}}
    s=[...extra,...s]}
   return {t:p.t,w:Math.max(1,Math.round(w)),s,r:p.r}});
@@ -787,6 +790,7 @@ const Q=[
  {id:'status',t:'single',q:'What are you doing right now?',opts:()=>opt(['Studying full-time','Working full-time','Job hunting','Switching careers','Freelancing / building something'])},
  {id:'exp',t:'single',q:'How many years of work experience do you have?',show:a=>['Working full-time','Switching careers','Freelancing / building something'].includes(a.status),opts:()=>opt(Object.keys(EXPY))},
  {id:'sat',t:'slider',q:'How satisfied are you with what you do today?',sub:'1 = not at all, 10 = love it',min:1,max:10,def:5,show:a=>['Working full-time','Switching careers'].includes(a.status)},
+ {id:'miss',t:'single',q:'What is most missing in your work today?',sub:'Pick the one that matters most.',show:a=>['Working full-time','Switching careers'].includes(a.status)&&a.sat!=null&&a.sat<=4,opts:()=>opt(['Pay','Growth and learning','Meaning in the work','Flexibility and time']),why:a=>'Asked because you said you are not very satisfied today'},
  {id:'search',t:'single',q:'How long have you been searching?',show:a=>a.status==='Job hunting',opts:()=>opt(['Under 1 month','1–3 months','3–6 months','6+ months'])},
  {id:'hobbies',t:'multi',max:5,q:'Which hobbies do you actually enjoy?',sub:'Pick up to 5.',opts:()=>opt(Object.keys(HOB))},
  {id:'domain',t:'single',q:'Where do you want to end up?',sub:'Your aspiration, in broad strokes.',opts:()=>[...DK.map(k=>({v:k,l:DOMAINS[k].name})),{v:'unsure',l:'I’m not sure yet'}]},
@@ -794,7 +798,8 @@ const Q=[
  {id:'goal',t:'single',q:'By when do you want to be in that role?',opts:()=>opt(Object.keys(TIMELINE))},
  {id:'hours',t:'slider',q:'How many hours a week can you commit?',sub:'Be honest. It shapes the timeline and your fit indicator.',min:2,max:40,def:8,unit:' h/week'},
  {id:'budget',t:'single',q:'What’s your budget for learning?',sub:'Amounts are in USD.',opts:()=>opt(Object.keys(BUDGET))},
- {id:'blockers',t:'multi',max:3,q:'What usually gets in your way?',sub:'Pick up to 3. We’ll add targeted advice.',opts:()=>opt(Object.keys(BLOCK))}];
+ {id:'blockers',t:'multi',max:3,q:'What usually gets in your way?',sub:'Pick up to 3. We’ll add targeted advice.',opts:()=>opt(Object.keys(BLOCK))},
+ {id:'tp',t:'single',q:'Which part of the week is easiest for you to study?',sub:'We’ll build your first weeks around it.',show:a=>(a.hours!=null&&a.hours<6)||(a.blockers||[]).includes('Finding time'),opts:()=>opt(['Weekday mornings','Weekday evenings','Weekends','Short bursts through the day']),why:a=>'Asked because your weekly time is tight'}];
 let B;
 const visQ=(S)=>{S=S||B;return Q.filter(q=>(!q.show||q.show(S.a))&&!(S.skip&&S.skip.has(q.id)))};
 VIEWS.builder=(m,pre)=>{
@@ -901,7 +906,7 @@ function roadmapReport(m,rep){
  const a=rep.a,r=compute(a),ph=buildPhases(a,r),D=r.D,tr=D.tracks[a.track]||Object.values(D.tracks)[0];
  const target=new Date(Date.now()+r.weeks*7*864e5).toLocaleDateString(undefined,{month:'long',year:'numeric'});
  const lk=r.score==null,lo=lk?0:clamp(r.score-r.margin,0,100),hi=lk?0:clamp(r.score+r.margin,0,100);
- const tot=ph.reduce((s,p)=>s+p.s.length,0);
+ const tot=ph.reduce((s,p)=>s+p.s.length,0),OI=a.lvl==='Skip ahead, I have the basics'&&ph.length>1?1:0;
  m.innerHTML=`<div class="wrap">
  <div class="noprint rise" style="margin-bottom:18px"><button class="link" id="bk">← All reports</button></div>
  <div class="card rise"><div class="hero">${lk?'':gaugeHTML(r.score,170,`Fit indicator: ${r.score} percent`)}<div class="grow">
@@ -915,10 +920,10 @@ function roadmapReport(m,rep){
   <div class="card rise"><h3>Lines of work</h3><small>Typical roles</small>
    <div class="res" style="margin-top:12px">${D.roles.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
    <p style="margin-top:16px" class="muted">${D.day}</p>
-   <h3 style="margin-top:22px">Watch-outs for you</h3><div style="margin-top:10px">${(a.blockers||[]).map(b=>`<div class="tip"><b>${b}</b>${BLOCK[b]}</div>`).join('')||'<small>None selected.</small>'}</div></div></div>
+   <h3 style="margin-top:22px">Watch-outs for you</h3><div style="margin-top:10px">${(a.blockers||[]).map(b=>`<div class="tip"><b>${b}</b>${BLOCK[b]}</div>`).join('')||(a.tp?'':'<small>None selected.</small>')}${a.tp&&TPS[a.tp]?`<div class="tip"><b>When you’ll study: ${esc(a.tp.toLowerCase())}</b>${TPS[a.tp]}</div>`:''}</div></div></div>
  ${pivotCard(a)}<div class="sec rise">Your roadmap</div>
  <div class="card rise" id="prog-sec" style="padding:18px 22px;margin-bottom:14px"><div class="row" style="padding:0;border:0"><b>Progress</b><div class="grow"><div class="bar" id="pgbar"><i id="pgb" data-w="0"></i></div></div><small id="pgt"></small></div></div>
- <div id="phases">${ph.map((p,i)=>`<div class="acc rise ${i===0?'open':''}" data-p="${i}"><button aria-expanded="${i===0}" aria-controls="ph-${i}"><span class="num">${i+1}</span><span class="grow"><b>${esc(p.t)}</b><br><small>~${p.w} week${p.w>1?'s':''} · ${p.s.length} steps</small></span>${svg('chev','chev')}</button>
+ <div id="phases">${ph.map((p,i)=>`<div class="acc rise ${i===OI?'open':''}" data-p="${i}"><button aria-expanded="${i===OI}" aria-controls="ph-${i}"><span class="num">${i+1}</span><span class="grow"><b>${esc(p.t)}</b><br><small>~${p.w} week${p.w>1?'s':''} · ${p.s.length} steps</small></span>${svg('chev','chev')}</button>
   <div class="in" id="ph-${i}"><div><div class="pad">${p.s.map((s,j)=>`<button class="step ${rep.done[i+'-'+j]?'on':''}" role="checkbox" aria-checked="${!!rep.done[i+'-'+j]}" data-k="${i}-${j}"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>${esc(s)}</span></button>`).join('')}
   <div class="res">${p.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div></div></div></div>`).join('')}</div>
  </div>`;
@@ -936,8 +941,8 @@ function nicheReport(m,rep){
  m.innerHTML=`<div class="wrap">
  <div class="noprint rise" style="margin-bottom:18px"><button class="link" id="bk">← All reports</button></div>
  <div class="card rise"><div class="hero">${gaugeHTML(n.conf,170,`Result clarity: ${n.conf} percent`)}<div class="grow"><span class="tag">${lvl(n.conf,'niche')} · result clarity · indicative range ${lo}–${hi}%</span> <span class="tag n" style="margin-left:4px">Early version, still being tuned</span>
-  <h1>You fit best in ${D.name}.</h1>
-  <p class="muted">Your instincts pointed there in ${top.hit} of ${n.total} scenarios, ahead of ${DOMAINS[sec.k].name} (${Math.round(n.gap*100)}-point lead in share of your answers).</p>
+  <h1>${rep.ar===1?`No single field stands out yet.`:`You fit best in ${D.name}.`}</h1>
+  <p class="muted">${rep.ar===1?`Your answers stayed spread across fields, even after extra questions. That is common for a genuine all-rounder. ${D.name} is slightly ahead of ${DOMAINS[sec.k].name}, so try a roadmap for each and see which feels better.`:`Your instincts pointed there in ${top.hit} of ${n.total} scenarios, ahead of ${DOMAINS[sec.k].name} (${Math.round(n.gap*100)}-point lead in share of your answers).`}</p>
   <p class="muted" style="margin-top:8px">Result clarity shows how clearly one field stands out in your answers. It does not measure how well you would do there. This is an early version: it can mix up closely related software fields, so treat it as a starting point and confirm with the roadmap.</p>
   <div class="noprint" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="mk">Generate my ${D.name} roadmap</button><button class="btn ghost" id="again">Retake</button></div><p class="muted noprint" style="margin-top:10px;font-size:0.8125rem">${qnote}</p></div></div></div>
  <div class="grid g2" style="margin-top:18px">
@@ -1091,7 +1096,8 @@ education:[['Tutoring','Presenting or teaching','Curriculum planning','Mentoring
 const none=a=>(a.dq1||[]).includes('Nothing yet');
 Q.splice(Q.findIndex(q=>q.id==='goal'),0,
  {id:'dq1',t:'multi',max:4,q:a=>`Which of these have you already tried in ${DOMAINS[a.domain].name}?`,sub:'Pick up to 4. This sets your starting point.',show:a=>!!DQ[a.domain],opts:a=>DQ[a.domain][0].map(x=>({v:x,l:x})),why:a=>'Written for '+DOMAINS[a.domain].name},
- {id:'dq2',t:'single',q:a=>none(a)?'What would make starting easiest?':'Where do you want to go deeper next?',show:a=>!!DQ[a.domain]&&(a.dq1||[]).length>0,opts:a=>DQ[a.domain][none(a)?1:2].map(x=>({v:x,l:x})),why:a=>none(a)?'Asked because you haven’t started yet':'Asked because you already have some experience'});
+ {id:'dq2',t:'single',q:a=>none(a)?'What would make starting easiest?':'Where do you want to go deeper next?',show:a=>!!DQ[a.domain]&&(a.dq1||[]).length>0,opts:a=>DQ[a.domain][none(a)?1:2].map(x=>({v:x,l:x})),why:a=>none(a)?'Asked because you haven’t started yet':'Asked because you already have some experience'},
+ {id:'lvl',t:'single',q:'Do you want to start at the basics or skip ahead?',sub:'You’ve already tried several things, so the basics may be old news.',show:a=>(a.dq1||[]).filter(x=>x!=='Nothing yet').length>=3,opts:()=>opt(['Start at the basics','Skip ahead, I have the basics']),why:a=>'Asked because you have already tried 3 or more things'});
 const KEEP=['name','age','edu','stream','field','standing','status','exp','sat','search','hobbies','budget','blockers'];
 const profOf=a=>Object.fromEntries(KEEP.filter(k=>a&&a[k]!=null).map(k=>[k,a[k]]));
 function buildB(pre){
@@ -1145,9 +1151,12 @@ function finishN(){
  if(!N.tb&&n0.conf<70){N.tb=1;const a=n0.rank[0].k,b=n0.rank[1].k;
   N.extra=[['Two fields are close for you. Which week sounds better?',[[DOMAINS[a].day,{[a]:3}],[DOMAINS[b].day,{[b]:3}],['Honestly, neither',{}]]],['Which role would you rather grow into?',[[DOMAINS[a].roles[0],{[a]:3}],[DOMAINS[b].roles[0],{[b]:3}],['Not sure yet',{}]]]];
   N.i++;drawN(1);return}
+ if(N.tb&&!N.tb2&&n0.conf<70){N.tb2=1;const a=n0.rank[0].k,b=n0.rank[1].k,Da=DOMAINS[a],Db=DOMAINS[b],tn=D=>Object.values(D.tracks)[0][0];
+  N.extra=(N.extra||[]).concat([['Still close. Which of these jobs sounds less like a chore?',[[Da.roles[1]||Da.roles[0],{[a]:3}],[Db.roles[1]||Db.roles[0],{[b]:3}],['Neither',{}]]],['Which direction would you rather explore first?',[[tn(Da),{[a]:3}],[tn(Db),{[b]:3}],['Not sure yet',{}]]]]);
+  N.i++;drawN(1);return}
  if(N.fin||!$('.stage'))return;N.fin=1;
  analyse($('.stage'),['Scoring your instincts…','Measuring how clearly one field stands out…','Calculating result clarity…'],()=>{
-  LS.del('draft_n');const n=nicheCalc(N.picks,QS),rep={id:uid(),type:'niche',created:Date.now(),title:'Niche analysis: '+DOMAINS[n.rank[0].k].name,picks:[...N.picks],res:n,score:n.conf};
+  LS.del('draft_n');const n=nicheCalc(N.picks,QS),rep={id:uid(),type:'niche',created:Date.now(),title:'Niche analysis: '+DOMAINS[n.rank[0].k].name,picks:[...N.picks],res:n,score:n.conf,ar:N.tb2&&n.conf<70?1:undefined};
   cloudPut('answers',{user_id:cuid(),kind:'niche_interest',question_version:'nq-v1-scenarios',payload:{picks:rep.picks,top:n.rank[0].k,clarity:n.conf}});
   const all=reports();all.unshift(rep);saveReports(all);go('report',rep.id)},'Reading your answers');
 }
@@ -1804,6 +1813,8 @@ function guestPost(k,m){
   const cd=$('details.calc',m);if(cd)cd.outerHTML=`<div class="card rise" style="margin-top:18px">${lockCard('How we calculated it','The full maths, step by step.','more')}</div>`}}
 const _op=openPP;openPP=function(){_op();if(GU()){const a=$('#pnl .ppa.split');if(a&&!$('#pnl [data-up]'))a.insertAdjacentHTML('beforebegin','<div class="ppa" style="margin-top:12px"><button class="btn sm" type="button" data-up="acct">Create free account</button></div>')}};
 
+{const _pv=VIEWS.pivot;VIEWS.pivot=(m,x)=>{_pv(m,x);const rm=reports().filter(r=>r.type==='roadmap'&&r.a&&r.a.miss)[0],hd=$('.head',m);
+ if(rm&&hd&&!$('#pvm',m))hd.insertAdjacentHTML('afterend',`<div class="tip rise" id="pvm" style="margin-bottom:14px"><b>You told us ${esc(rm.a.miss.toLowerCase())} is what is most missing</b>Look for a field where that is common, not only one that uses the skills you have.</div>`)}}
 /* ================= Share link: a read-only copy anyone with the link can open ================= */
 const b64u=u8=>btoa(String.fromCharCode.apply(null,u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const shareTok=()=>b64u(crypto.getRandomValues(new Uint8Array(16)));
@@ -1812,7 +1823,7 @@ function shareSnap(rep){
  if(rep.type==='roadmap'){const a=rep.a,r=compute(a),ph=buildPhases(a,r),D=r.D,tr=D.tracks[a.track]||Object.values(D.tracks)[0];
   return {v:1,k:'r',title:'A path into '+D.name,focus:tr[0],hours:a.hours||8,goal:a.goal||'',weeks:r.weeks,roles:D.roles,day:D.day,ph:ph.map(p=>({t:p.t,w:p.w,s:p.s,r:p.r}))}}
  const n=rep.res||nicheCalc(rep.picks),top=n.rank[0],sec=n.rank[1],D=DOMAINS[top.k];
- return {v:1,k:'n',title:'Best fit: '+D.name,top:D.name,sec:DOMAINS[sec.k].name,roles:D.roles,day:D.day,hit:top.hit,total:n.total}}
+ return {v:1,k:'n',title:(rep.ar===1?'Closest fit: ':'Best fit: ')+D.name,top:D.name,sec:DOMAINS[sec.k].name,roles:D.roles,day:D.day,hit:top.hit,total:n.total}}
 const cs=(x,n)=>typeof x==='string'?x.slice(0,n):'',ci=(x,a,b)=>{x=Math.round(+x);return isFinite(x)?Math.min(b,Math.max(a,x)):a},ca=(x,n,m)=>Array.isArray(x)?x.slice(0,n).map(v=>cs(v,m)).filter(Boolean):[];
 function cleanSnap(o){if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)return null;
  if(o.k==='r')return {k:'r',title:cs(o.title,80),focus:cs(o.focus,60),hours:ci(o.hours,1,80),goal:cs(o.goal,30),weeks:ci(o.weeks,1,520),roles:ca(o.roles,12,60),day:cs(o.day,400),
