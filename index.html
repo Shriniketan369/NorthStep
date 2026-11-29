@@ -490,6 +490,18 @@ const num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const known=(v,list)=>typeof v==='string'&&list.includes(v)?v:undefined;
 function qOpts(id){const q=Q.find(x=>x.id===id);return q&&q.opts?q.opts({domain:'tech'}).map(o=>o.v):[]}
+/* Greeting for the Today tab: picked from the device clock (so it follows the person's own time zone) and steady for a given day and time of day */
+const GREET=[
+ [0,4,['Still up, {n}?','Burning the midnight oil, {n}?','Night owl hours, {n}. Go easy on yourself.']],
+ [5,7,['Early start, {n}.','Up with the sun, {n}?','Rise and shine, {n}.']],
+ [8,11,['Good morning, {n}.','Morning, {n}. Ready for a small win?','Fresh start today, {n}.']],
+ [12,13,['Good midday, {n}.','Hope your day is going well, {n}.','Lunch break, {n}? A tiny step still counts.']],
+ [14,16,['Good afternoon, {n}.','Afternoon, {n}. Keep the momentum going.','Hey {n}, one step at a time.']],
+ [17,20,['Good evening, {n}.','Evening, {n}. How did today go?','Welcome back, {n}.']],
+ [21,23,['Winding down, {n}?','Good evening, {n}. One last small step?','Late one tonight, {n}.']]];
+function greet(name,d){d=d||new Date();const h=d.getHours(),band=GREET.find(b=>h>=b[0]&&h<=b[1])||GREET[2],list=band[2],key=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()+'-'+band[0]+String(name||'');
+ let x=0;for(let i=0;i<key.length;i++)x=(x*31+key.charCodeAt(i))>>>0;
+ return list[x%list.length].replace('{n}',String(name||'').trim()||'there')}
 function cleanA(a){a=a&&typeof a==='object'&&!Array.isArray(a)?a:{};const o={};
  const nm=cleanText(a.name,40);if(a.name!=null)o.name=nm;
  ['age','edu','stream','field','standing','status','exp','search','goal','budget','miss','tp','lvl'].forEach(k=>{const v=known(a[k],qOpts(k));if(v!==undefined)o[k]=v});
@@ -755,10 +767,10 @@ VIEWS.home=m=>{
  const reps=reports(),rm=reps.filter(r=>r.type==='roadmap'),user=me();
  const rs=rm.filter(r=>r.score!=null),avg=rs.length?Math.round(rs.reduce((s,r)=>s+r.score,0)/rs.length):null;
  const prog=rm.length?Math.round(rm.reduce((s,r)=>s+progressOf(r),0)/rm.length):0;
- const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ const g=greet(user.name.split(' ')[0]);
  const last=rm.slice(0,6).reverse();
  m.innerHTML=`<div class="wrap">
- <div class="head rise"><h1>${g}, ${esc(user.name.split(' ')[0])}.</h1><p>Here’s where your plans stand today.</p></div>
+ <div class="head rise"><h1>${esc(g)}</h1><p>Here’s where your plans stand today.</p></div>
  <div class="grid g3">
   <div class="card lift rise" data-go="builder" role="button" tabindex="0"><div class="ico">${svg('route')}</div><h3>Build a roadmap</h3><p class="muted">Answer an adaptive questionnaire and get a step-by-step plan with a fit indicator.</p></div>
   <div class="card lift rise" data-go="discover" role="button" tabindex="0"><div class="ico">${svg('compass')}</div><h3>Find my niche</h3><p class="muted">Not sure what you want? Eight short scenarios reveal where you’d fit.</p></div>
@@ -1163,7 +1175,7 @@ function finishN(){
 /* ================= v4: Today ================= */
 function nextStep(rep){const ph=buildPhases(rep.a,compute(rep.a));for(let i=0;i<ph.length;i++)for(let j=0;j<ph[i].s.length;j++)if(!(rep.done||{})[i+'-'+j])return{i,j,ph:ph[i],txt:ph[i].s[j],n:ph.length};return null}
 VIEWS.home=m=>{
- const rm=reports().filter(r=>r.type==='roadmap'),rep=rm[0],user=me(),days=getDays(),h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ const rm=reports().filter(r=>r.type==='roadmap'),rep=rm[0],user=me(),days=getDays(),g=greet(user.name.split(' ')[0]);
  const ns=rep&&nextStep(rep),prog=rep?progressOf(rep):0,r=rep&&compute(rep.a),mg=r&&r.margin!=null?r.margin:10,lo=rep?Math.max(0,rep.score-mg):0,hi=rep?Math.min(100,rep.score+mg):0;
  const phs=rep?buildPhases(rep.a,r):[],upNext=ns?ns.ph.s.slice(ns.j+1,ns.j+3):[],nextPh=ns?phs[ns.i+1]:null;
  const pst=rep?buildPhases(rep.a,r).map((p,i)=>({t:p.t,w:p.w,n:p.s.length,d:p.s.filter((_,j)=>(rep.done||{})[i+'-'+j]).length})):[];
@@ -1175,7 +1187,7 @@ VIEWS.home=m=>{
  const paid=cleanPay(LS.get('pay',null)),hid=+LS.get('payHide',0)||0,showPay=!paid&&Date.now()-hid>7*864e5;
  const payBar=paid?`<div class="card rise" style="padding:14px 20px;margin-bottom:18px"><div class="rrow"><span class="grow">Closed beta pre-pay: <b>${PSTAT[paid.status]||'Recorded'}</b> · ${esc(paid.id)}</span><button class="link" data-go="pay" type="button">View</button></div></div>`
   :showPay?`<div class="card rise" style="padding:16px 20px;margin-bottom:18px;background:var(--soft)"><div class="rrow"><div class="grow"><b>Hold your place for $${CFG.price}</b><br><small>Pre-pay to help decide what we build first. Credited toward your first full roadmap.</small></div><button class="btn" data-go="pay" type="button">Reserve my spot</button><button class="link" id="phx" type="button">Not now</button></div></div>`:'';
- m.innerHTML=`<div class="wrap"><div class="head rise"><h1>${g}, ${esc(user.name.split(' ')[0])}.</h1><p>${rep?`You’re ${prog}% through ${DOMAINS[rep.a.domain].name}.`:'Start with a roadmap or the niche finder.'} <span class="tag dm">Demo data</span></p></div>
+ m.innerHTML=`<div class="wrap"><div class="head rise"><h1>${esc(g)}</h1><p>${rep?`You’re ${prog}% through ${DOMAINS[rep.a.domain].name}.`:'Start with a roadmap or the niche finder.'} <span class="tag dm">Demo data</span></p></div>
  <div id="ckp"></div>
  ${payBar}
  <div class="grid g21"><div class="card rise">${ns?`<small>Your next step · ${esc(ns.ph.t)} (phase ${ns.i+1} of ${ns.n})</small><h2 style="margin:8px 0 20px;font-size:1.5rem">${esc(ns.txt)}</h2><div class="nsa"><button class="btn" id="nd">Mark done</button><button class="link" data-go="roadmap" type="button">View roadmap</button></div>
