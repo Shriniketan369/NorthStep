@@ -1,0 +1,10 @@
+{
+  "appId": "com.northstep.app",
+  "appName": "NorthStep",
+  "webDir": "www",
+  "backgroundColor": "#f6f5f2",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

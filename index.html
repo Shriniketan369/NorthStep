@@ -3,10 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: 'self'; connect-src https:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f5f2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NorthStep">
 <title>NorthStep</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='16 16 210 196'%3E%3Cpath d='M28 192 C 60 194, 80 162, 100 144 C 122 124, 146 136, 170 130' fill='none' stroke='%234a5ae8' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M172 22 C 176 52, 188 64, 218 68 C 188 72, 176 84, 172 114 C 168 84, 156 72, 126 68 C 156 64, 168 52, 172 22 Z' fill='%234a5ae8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1314,6 +1319,9 @@ VIEWS.report=(m,id)=>{_rv(m,id);const rep=reports().find(r=>r.id===id),w=$('.wra
    Every cloud write is an insert into a table with row-level security: a user can only touch their own rows.
    The fit score is still calculated in this page for display, but the server (Edge Function "score") records it and decides who may see it. Unknown means hidden. */
 const CLOUD_CFG={url:'https://zrtiqzsytbnjnkgoieef.supabase.co',key:'sb_publishable_4HOjw-4VI2jdLzpqSUw2rA_k0aYRsIE'};
+/* Public address of the web app. In the web build this is just the current page. The Android build sets window.NS_SITE
+   so confirmation, password-reset and share links open the real website, not the app's internal address. */
+const SITE_URL=(typeof window.NS_SITE==='string'&&/^https:\/\//.test(window.NS_SITE))?window.NS_SITE:location.origin+location.pathname;
 const CONSENT_V='draft-2026-11-26';
 const REC0=/type=recovery/.test(location.hash+location.search);
 const CLOUD=(()=>{try{if(!window.supabase||!window.supabase.createClient)return null;
@@ -1720,7 +1728,7 @@ $('#lf').onsubmit=async e=>{e.preventDefault();if(busy)return;
  busy=true;err.textContent='';btn.innerHTML='<div class="spin"></div>';btn.style.pointerEvents='none';btn.setAttribute('aria-busy','true');
  let msg='',sent=false,done=false;
  try{
-  if(mode==='up'){const r=await CLOUD.auth.signUp({email:em,password:pw,options:{data:meta,emailRedirectTo:location.origin+location.pathname}});
+  if(mode==='up'){const r=await CLOUD.auth.signUp({email:em,password:pw,options:{data:meta,emailRedirectTo:SITE_URL}});
    if(r.error)msg=authMsg(r.error);else if(r.data&&r.data.session){await cloudEnter(r.data.session.user);done=true}else sent=true}
   else{const r=await CLOUD.auth.signInWithPassword({email:em,password:pw});
    if(r.error)msg=authMsg(r.error);else{await cloudEnter(r.data.user);done=true}}}
@@ -1774,7 +1782,7 @@ async function doReset(em,raw,fail,ok,btn){
  if(!em)return fail(raw.trim()?'That email address doesn’t look right.':'Please enter your email address.');
  const wait=Math.ceil((rsAt+60000-Date.now())/1000);if(wait>0)return fail('Please wait '+wait+' seconds before asking for another link.');
  busy=true;$('#lerr').textContent='';spinBtn(btn);let er=null;
- try{const r=await CLOUD.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});er=r.error}catch(x){er={status:0}}
+ try{const r=await CLOUD.auth.resetPasswordForEmail(em,{redirectTo:SITE_URL});er=r.error}catch(x){er={status:0}}
  busy=false;unspinBtn(btn,'Send reset link');
  if(er&&er.status===429)return fail('Too many requests. Please wait a few minutes and try again.');
  if(er&&(!er.status||er.status>=500))return fail('We couldn’t send that. Check your connection and try again.');
@@ -1836,7 +1844,7 @@ const _op=openPP;openPP=function(){_op();if(GU()){const a=$('#pnl .ppa.split');i
 /* ================= Share link: a read-only copy anyone with the link can open ================= */
 const b64u=u8=>btoa(String.fromCharCode.apply(null,u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const shareTok=()=>b64u(crypto.getRandomValues(new Uint8Array(16)));
-const shareUrl=t=>location.origin+location.pathname+'#/s/'+t;
+const shareUrl=t=>SITE_URL+'#/s/'+t;
 function shareSnap(rep){
  if(rep.type==='roadmap'){const a=rep.a,r=compute(a),ph=buildPhases(a,r),D=r.D,tr=D.tracks[a.track]||Object.values(D.tracks)[0];
   return {v:1,k:'r',title:'A path into '+D.name,focus:tr[0],hours:a.hours||8,goal:a.goal||'',weeks:r.weeks,roles:D.roles,day:D.day,ph:ph.map(p=>({t:p.t,w:p.w,s:p.s,r:p.r}))}}
@@ -1934,6 +1942,9 @@ $('#fdb').onclick=openFeedback;
  const saved=LS.get('user',null);
  if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&saved.guest){enter(saved);return}
  if(saved||note)showLogin(note||'Please sign in again.')})();
+
+/* Installable app: register the service worker so NorthStep opens offline and can be added to the home screen. */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 </script>
 </body>
 </html>
