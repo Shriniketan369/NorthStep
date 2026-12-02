@@ -1,0 +1,53 @@
+name: Build Android APK
+
+# Run it by hand: GitHub > Actions > "Build Android APK" > Run workflow.
+# Needs one repository variable: NS_SITE_URL = the live https:// address of NorthStep
+# (Settings > Secrets and variables > Actions > Variables).
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Copy the web app into the Android project
+        env:
+          NS_SITE_URL: ${{ vars.NS_SITE_URL }}
+        run: |
+          node scripts/sync-web.mjs
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android-app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Name the file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk NorthStep-beta.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NorthStep-beta-apk
+          path: android-app/NorthStep-beta.apk
+          retention-days: 30

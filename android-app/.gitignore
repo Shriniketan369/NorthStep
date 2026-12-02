@@ -1,0 +1,7 @@
+node_modules/
+www/
+*.apk
+*.aab
+*.jks
+*.keystore
+local.properties
