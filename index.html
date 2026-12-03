@@ -538,7 +538,7 @@ function cleanRep(r){if(!r||typeof r!=='object'||Array.isArray(r))return null;
   if(x&&typeof x==='object'&&Array.isArray(x.rank)&&x.rank.length===DK.length&&x.rank.every(e=>e&&known(e.k,DK)&&[e.s,e.share,e.fit,e.hit].every(isFinite))&&['conf','gap','H','margin','total'].every(k=>isFinite(x[k])))
    res={rank:x.rank.map(e=>({k:e.k,s:+e.s,share:+e.share,fit:num(e.fit,0,100,0),hit:+e.hit})),conf:num(x.conf,0,100,0),gap:+x.gap,H:+x.H,margin:num(x.margin,0,50,8),total:+x.total};
   const n=res||nicheCalc(picks);
-  return {id,type:'niche',created,title:cleanText(r.title,120)||'Niche analysis',picks,res,score:n.conf,u:isFinite(+r.u)&&+r.u>0?+r.u:undefined,demo:r.demo===1?1:undefined,ar:r.ar===1?1:undefined}}
+  return {id,type:'niche',created,title:cleanText(r.title,120)||'Niche analysis',picks,res,score:n.conf,u:isFinite(+r.u)&&+r.u>0?+r.u:undefined,demo:r.demo===1?1:undefined,ar:r.ar===1?1:undefined,swp:Array.isArray(r.swp)&&r.swp.length===SWQ.length?r.swp.map(p=>Math.round(num(p,0,3,0))):undefined}}
  return null}
 const firstCh=n=>{try{if(window.Intl&&Intl.Segmenter)return[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(n)][0].segment}catch(e){}return Array.from(n)[0]||'?'};
 function cleanUser(u){u=u&&typeof u==='object'&&!Array.isArray(u)?u:{};return {name:cleanText(u.name,40)||'Guest',email:cleanText(u.email,254),guest:!!u.guest,uid:typeof u.uid==='string'&&/^[0-9a-f-]{36}$/.test(u.uid)?u.uid:''}}
@@ -779,6 +779,26 @@ function nicheCalc(picks,qs){
  return {rank,conf,gap,H,margin,total:qs.length};
 }
 
+/* ===== Software follow-up (shown only when Technology & AI comes out on top) ===== */
+const SWK=['web','ai','cloud','game'];
+const SWQ=[
+ ['You have a free weekend and a laptop. What do you start?',[['Teach a computer to spot patterns in some data',{ai:3}],['Make a small game or animation',{game:3}],['Build a simple site or app a friend could use',{web:3}],['Set up a safe little home server and try to break into it',{cloud:3}]]],
+ ['Which of these headlines would you most like to be behind?',[['“App lets a whole town order food in two taps”',{web:3}],['“Free tool predicts crop failures weeks ahead”',{ai:3}],['“Indie game hits a million downloads”',{game:3}],['“Hospital stays online during massive cyber attack”',{cloud:3}]]],
+ ['When something is broken, what do you enjoy most?',[['Tracing exactly where the system failed and why',{cloud:3}],['Making the screen behave the way users expect',{web:3}],['Finding what the numbers say went wrong',{ai:3}],['Fixing how it looks and feels in motion',{game:3}]]],
+ ['Pick the work you would happily do for three hours straight.',[['Cleaning messy data until patterns appear',{ai:3}],['Tuning a character so it moves just right',{game:3}],['Locking down accounts and checking who can get in',{cloud:3}],['Making a page load faster and look sharper',{web:3}]]],
+ ['What do you like to read about or watch?',[['How big websites and apps are built',{web:3}],['How hackers got caught or how breaches happen',{cloud:3}],['How games and films are made behind the scenes',{game:3}],['How AI learns and where it goes wrong',{ai:3}]]],
+ ['A friend asks for help. Which would you pick?',[['“Can you make my shop a website?”',{web:3}],['“Can you find which of my products sell best?”',{ai:3}],['“Can you make a short animated intro for my channel?”',{game:3}],['“Can you check my accounts are safe?”',{cloud:3}]]],
+ ['Which kind of puzzle appeals most?',[['A logic puzzle with hidden rules to discover',{cloud:2,ai:1}],['A pattern puzzle where you guess what comes next',{ai:3}],['A visual puzzle where the picture must look right',{game:2,web:1}],['A build puzzle where parts have to fit together',{web:2,cloud:1}]]],
+ ['How do you like to know you did well?',[['Someone uses what I made today',{web:3}],['My model or analysis predicted correctly',{ai:3}],['Nothing bad happened and nobody noticed',{cloud:3}],['People play it and say “wow”',{game:3}]]],
+ ['Which first month of learning sounds least like a chore?',[['Python and a real dataset',{ai:3}],['HTML, CSS and a first live page',{web:3}],['Networking basics and a small security lab',{cloud:3}],['A game engine and a tiny playable level',{game:3}]]]];
+function swCalc(picks){
+ const sc=Object.fromEntries(SWK.map(k=>[k,0]));
+ (picks||[]).forEach((p,i)=>{const q=SWQ[i];if(!q||!q[1][p])return;const w=q[1][p][1];for(const k in w)if(k in sc)sc[k]+=w[k]});
+ const tot=SWK.reduce((t,k)=>t+sc[k],0)||1;
+ const rank=SWK.map(k=>({k,s:sc[k],share:sc[k]/tot})).sort((a,b)=>b.s-a.s);
+ const gap=rank[0].share-rank[1].share;
+ return {rank,gap,close:gap<.12};
+}
 /* ================= Reports store ================= */
 const SEED_A={name:'Demo',age:'18–22',edu:'Undergraduate (in progress)',field:'Computer science / IT',standing:'Comfortably good',status:'Studying full-time',hobbies:['Coding','Gaming','Reading'],domain:'tech',track:'ai',goal:'1 year',hours:10,budget:'Up to $50 / month',blockers:['Finding time','Staying consistent']};
 function seeds(){const r1={id:uid(),demo:1,type:'roadmap',created:Date.now()-2*864e5,title:'Technology & AI roadmap',a:SEED_A,done:{'0-0':1,'0-1':1,'0-2':1,'1-0':1}};r1.score=compute(SEED_A).score;
@@ -938,17 +958,20 @@ VIEWS.discover=m=>{
  $('#ns').onclick=()=>{m.innerHTML=`<div class="wrap"><div class="stage"><div class="prog"><span id="bs"></span><span id="bp"></span></div><div class="bar"><i id="bf"></i></div><div id="qc"></div></div></div>`;drawN(1)};
 };
 function drawN(dir){
- if(!$('#bs')||!$('#bf')||!$('#qc'))return;const at=N.i;saveDraftN();
- const QS=NQ.concat(N.extra||[]);const [q,opts]=QS[N.i];
- $('#bs').textContent=`Scenario ${N.i+1} of ${QS.length}`;$('#bp').textContent=Math.round(N.i/QS.length*100)+'%';
- setProg($('#bf').parentElement,Math.round(N.i/QS.length*100),'Scenario progress');
- setTimeout(()=>sty('#bf','width',(N.i/QS.length*100)+'%'),10);
- $('#qc').innerHTML=`<div class="qcard ${dir<0?'back':''}"><h2 tabindex="-1">${esc(q)}</h2><div class="opts">${opts.map((o,i)=>`<button class="opt ${N.picks[N.i]===i?'sel':''}" aria-pressed="${N.picks[N.i]===i}" data-i="${i}"><span>${esc(o[0])}</span><span class="dot" aria-hidden="true"></span></button>`).join('')}</div>
- <div class="foot"><button class="btn ghost" id="bk" ${N.i===0?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':''}>Back</button><span></span></div></div>`;
+ if(!$('#bs')||!$('#bf')||!$('#qc'))return;const sw=!!N.sw;
+ if(!sw)saveDraftN();
+ const QS=sw?SWQ:NQ.concat(N.extra||[]),I=sw?N.si:N.i,P=sw?N.swp:N.picks,at=I;const [q,opts]=QS[I];
+ $('#bs').textContent=sw?`Software question ${I+1} of ${QS.length}`:`Scenario ${I+1} of ${QS.length}`;$('#bp').textContent=Math.round(I/QS.length*100)+'%';
+ setProg($('#bf').parentElement,Math.round(I/QS.length*100),sw?'Software question progress':'Scenario progress');
+ setTimeout(()=>sty('#bf','width',(I/QS.length*100)+'%'),10);
+ $('#qc').innerHTML=`<div class="qcard ${dir<0?'back':''}"><h2 tabindex="-1">${esc(q)}</h2><div class="opts">${opts.map((o,i)=>`<button class="opt ${P[I]===i?'sel':''}" aria-pressed="${P[I]===i}" data-i="${i}"><span>${esc(o[0])}</span><span class="dot" aria-hidden="true"></span></button>`).join('')}</div>
+ <div class="foot"><button class="btn ghost" id="bk" ${I===0?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':''}>Back</button><span></span></div></div>`;
  $('#qc h2').focus({preventScroll:true});
- $('#bk').onclick=()=>{if(N.i>0){N.i--;drawN(-1)}};
- $$('.opt').forEach(b=>b.onclick=()=>{N.picks[N.i]=+b.dataset.i;$$('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))});
-  setTimeout(()=>{if(N.i!==at||!$('#qc'))return;if(N.i<QS.length-1){N.i++;drawN(1)}else finishN()},330)});
+ $('#bk').onclick=()=>{if(I>0){if(sw)N.si--;else N.i--;drawN(-1)}};
+ $$('.opt').forEach(b=>b.onclick=()=>{P[I]=+b.dataset.i;$$('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))});
+  setTimeout(()=>{const cur=N.sw?N.si:N.i;if(cur!==at||!$('#qc')||!!N.sw!==sw)return;
+   if(cur<QS.length-1){if(sw)N.si++;else N.i++;drawN(1)}
+   else if(sw){N.sw=0;N.swdone=1;finishN()}else finishN()},330)});
 }
 function finishN(){
  if(N.fin||!$('.stage'))return;N.fin=1;
@@ -1008,14 +1031,15 @@ function roadmapReport(m,rep){
 function nicheReport(m,rep){
  const n=rep.res||nicheCalc(rep.picks),top=n.rank[0],D=DOMAINS[top.k],sec=n.rank[1];
  const lo=clamp(n.conf-n.margin,0,100),hi=clamp(n.conf+n.margin,0,100);
- const QB=buildB({domain:top.k,from:'niche',nicheFit:top.fit}),qn=visQ(QB).length+1,qnote=QB.prof?`Your niche sets the field and interests, and your saved details are reused. Just ${qn} quick questions about this path.`:'Your niche sets the field and interests. Answer a short set of questions about you once; we save them so next time it is only a few.';
+ const swr=top.k==='tech'&&rep.swp?swCalc(rep.swp):null;
+ const QB=buildB({domain:top.k,from:'niche',nicheFit:top.fit,track:swr?swr.rank[0].k:undefined}),qn=visQ(QB).length+1,qnote=QB.prof?`Your niche sets the field and interests, and your saved details are reused. Just ${qn} quick questions about this path.`:'Your niche sets the field and interests. Answer a short set of questions about you once; we save them so next time it is only a few.';
  m.innerHTML=`<div class="wrap">
  <div class="noprint rise" style="margin-bottom:18px"><button class="link" id="bk">← All reports</button></div>
  <div class="card rise"><div class="hero">${gaugeHTML(n.conf,170,`Result clarity: ${n.conf} percent`)}<div class="grow"><span class="tag">${lvl(n.conf,'niche')} · result clarity · indicative range ${lo}–${hi}%</span> <span class="tag n" style="margin-left:4px">Early version, still being tuned</span>
   <h1>${rep.ar===1?`No single field stands out yet.`:`You fit best in ${D.name}.`}</h1>
   <p class="muted">${rep.ar===1?`Your answers stayed spread across fields, even after extra questions. That is common for a genuine all-rounder. ${D.name} is slightly ahead of ${DOMAINS[sec.k].name}, so try a roadmap for each and see which feels better.`:`Your instincts pointed there in ${top.hit} of ${n.total} scenarios, ahead of ${DOMAINS[sec.k].name} (${Math.round(n.gap*100)}-point lead in share of your answers).`}</p>
   <p class="muted" style="margin-top:8px">Result clarity shows how clearly one field stands out in your answers. It does not measure how well you would do there. This is an early version: it can mix up closely related software fields, so treat it as a starting point and confirm with the roadmap.</p>
-  <div class="noprint" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="mk">Generate my ${D.name} roadmap</button><button class="btn ghost" id="again">Retake</button></div><p class="muted noprint" style="margin-top:10px;font-size:0.8125rem">${qnote}</p></div></div></div>
+  <div class="noprint" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="mk">Generate my ${swr?DOMAINS.tech.tracks[swr.rank[0].k][0]:D.name} roadmap</button>${swr&&swr.close?`<button class="btn ghost" id="mk2">Try ${DOMAINS.tech.tracks[swr.rank[1].k][0]} instead</button>`:''}<button class="btn ghost" id="again">Retake</button></div><p class="muted noprint" style="margin-top:10px;font-size:0.8125rem">${qnote}</p></div></div></div>
  <div class="grid g2" style="margin-top:18px">
   <div class="card rise"><h3>Fit across all fields</h3><small>Your score ÷ the maximum possible for that field</small><div style="margin-top:10px">
    ${n.rank.map(x=>`<div class="frow nf"><b style="font-weight:500">${DOMAINS[x.k].name}</b><div class="bar" role="img" aria-label="${DOMAINS[x.k].name}: ${x.fit} percent"><i data-w="${x.fit}"></i></div><small>${x.fit}%</small></div>`).join('')}</div></div>
@@ -1023,10 +1047,11 @@ function nicheReport(m,rep){
    <div class="res" style="margin-top:12px">${D.roles.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
    <p class="muted" style="margin-top:16px">${D.day}</p>
    <h3 style="margin-top:22px">Also consider</h3><p class="muted" style="margin-top:6px">${DOMAINS[sec.k].name}: ${sec.fit}% fit. Worth a look if the top choice doesn’t feel right.</p></div></div>
+ ${swr?`<div class="card rise" style="margin-top:18px"><h3>Inside Technology &amp; AI</h3><p class="muted" style="margin:6px 0 12px">${swr.close?`Two software paths are close for you: ${DOMAINS.tech.tracks[swr.rank[0].k][0]} and ${DOMAINS.tech.tracks[swr.rank[1].k][0]}. Try the first, and switch if it does not feel right.`:`Your answers lean most towards ${DOMAINS.tech.tracks[swr.rank[0].k][0]}.`}</p>${swr.rank.map(x=>`<div class="frow nf"><b style="font-weight:500">${DOMAINS.tech.tracks[x.k][0]}</b><div class="bar" role="img" aria-label="${DOMAINS.tech.tracks[x.k][0]}: ${Math.round(x.share*100)} percent of your answers"><i data-w="${Math.round(x.share*100)}"></i></div><small>${Math.round(x.share*100)}%</small></div>`).join('')}<small class="muted">Share of your 9 software answers. This is an early version.</small></div>`:''}
  <div class="card rise" style="margin-top:18px"><h3>How we calculated result clarity</h3>
   <div class="math">share<sub>i</sub> = score<sub>i</sub> ÷ Σ scores<br>gap = ${top.share.toFixed(2)} − ${sec.share.toFixed(2)} = ${n.gap.toFixed(2)}   ·   spread H (0 = focused, 1 = flat) = ${n.H.toFixed(2)}<br>Result clarity = 100 × (0.35 + 1.1 × gap + 0.35 × (1 − H)) = <b>${n.conf}%</b> (shown on a 0–100 scale, no floor or cap)<br>Indicative range = clarity ± ${n.margin}. This width is a heuristic (wider when the top two fields are close), not a statistical interval.</div></div>
  <p class="disc">A clear lead means higher clarity. Evenly spread answers mean you’re a genuine all-rounder, so the score stays low on purpose.</p></div>`;
- $('#bk').onclick=()=>go('reports');$('#mk').onclick=()=>go('builder',{domain:top.k,from:'niche',nicheFit:top.fit});$('#again').onclick=()=>go('discover');
+ $('#bk').onclick=()=>go('reports');$('#mk').onclick=()=>go('builder',{domain:top.k,from:'niche',nicheFit:top.fit,track:swr?swr.rank[0].k:undefined});const mk2=$('#mk2');if(mk2)mk2.onclick=()=>go('builder',{domain:top.k,from:'niche',nicheFit:top.fit,track:swr.rank[1].k});$('#again').onclick=()=>go('discover');
 }
 
 /* ================= Settings ================= */
@@ -1153,10 +1178,10 @@ VIEWS.trust=m=>{
 
 
 /* ================= Unfinished questionnaires (quit and come back) ================= */
-function saveDraft(){if(!B||B.fin)return;const p=B.pre||{};try{LS.set('draft_b',{a:B.a,cur:B.cur,pre:{domain:p.domain,from:p.from,nicheFit:p.nicheFit,pivot:p.pivot,profile:p.profile},at:Date.now()})}catch(e){}}
+function saveDraft(){if(!B||B.fin)return;const p=B.pre||{};try{LS.set('draft_b',{a:B.a,cur:B.cur,pre:{domain:p.domain,from:p.from,track:p.track,nicheFit:p.nicheFit,pivot:p.pivot,profile:p.profile},at:Date.now()})}catch(e){}}
 function getDraft(){const d=LS.get('draft_b',null);if(!d||typeof d!=='object'||!d.a)return null;const a=cleanA(d.a);
  if(!Object.keys(a).some(k=>!['domain','pivot','nicheFit'].includes(k)&&a[k]!==''&&!(Array.isArray(a[k])&&!a[k].length)))return null;
- const p=d.pre&&typeof d.pre==='object'?d.pre:{},pre={};if(known(p.domain,DK))pre.domain=p.domain;if(typeof p.from==='string')pre.from=cleanText(p.from,12);
+ const p=d.pre&&typeof d.pre==='object'?d.pre:{},pre={};if(known(p.domain,DK))pre.domain=p.domain;if(typeof p.from==='string')pre.from=cleanText(p.from,12);if(pre.domain&&typeof p.track==='string'&&DOMAINS[pre.domain].tracks[p.track])pre.track=p.track;
  if(p.nicheFit!=null)pre.nicheFit=num(p.nicheFit,0,100,0);if(p.pivot){const c=cleanA({domain:'tech',pivot:p.pivot}).pivot;if(c)pre.pivot=c}if(p.profile&&typeof p.profile==='object')pre.profile=cleanA(p.profile);
  return {a,cur:typeof d.cur==='string'?d.cur:'name',pre}}
 function saveDraftN(){if(!N||N.fin)return;LS.set('draft_n',{i:Math.min(N.i,NQ.length-1),picks:N.picks.slice(0,NQ.length)})}
@@ -1181,6 +1206,7 @@ function buildB(pre){
  if(prof){Object.assign(S.a,JSON.parse(JSON.stringify(prof)));KEEP.forEach(k=>{if(prof[k]!=null)S.skip.add(k)});S.skip.add('sat');S.skip.add('search')}
  if(pre.domain){S.a.domain=pre.domain;S.skip.add('domain')}
  if(pre.nicheFit!=null){S.a.nicheFit=pre.nicheFit;S.skip.add('hobbies')}
+ if(pre.track&&pre.domain&&DOMAINS[pre.domain]&&DOMAINS[pre.domain].tracks[pre.track]){S.a.track=pre.track;S.skip.add('track')}
  if(pre.pivot)S.a.pivot=pre.pivot;
  if(pre.from){S.skip.add('sat');S.skip.add('search')}
  S.cur=(visQ(S)[0]||{id:'name'}).id;
@@ -1213,7 +1239,7 @@ VIEWS.discover=m=>{
  N={i:0,picks:[],extra:[]};const dn=getDraftN();
  m.innerHTML=`<div class="wrap"><div class="stage"><div class="card rise" style="padding:38px"><div class="ico">${svg('compass')}</div><h1 style="font-size:1.875rem">Not sure what you want? Good start.</h1>
  <p class="muted" style="margin:12px 0 18px">Eight short scenarios with no right answers. We read your instincts, not your résumé.</p>
- <div class="grid g3">${[['Scenarios','Everyday situations instead of “what do you want to do?”'],['Result clarity','How clearly one field stands out. This is not a fit score.'],['Adaptive follow-up','If two fields are close, we add two tie-break scenarios.']].map(x=>`<div class="tip" style="margin:0"><b style="display:block">${x[0]}</b>${x[1]}</div>`).join('')}</div>
+ <div class="grid g3">${[['Scenarios','Everyday situations instead of “what do you want to do?”'],['Result clarity','How clearly one field stands out. This is not a fit score.'],['Adaptive follow-up','If two fields are close, we add tie-break scenarios. If Technology & AI wins, 9 more questions pick your software path.']].map(x=>`<div class="tip" style="margin:0"><b style="display:block">${x[0]}</b>${x[1]}</div>`).join('')}</div>
  <div class="sec" style="margin:22px 0 10px">Fields we compare</div>${DK.map(k=>`<span class="sk c">${DOMAINS[k].name}</span>`).join('')}
  ${dn?`<div class="tip" style="margin-top:18px"><b>You left a niche check unfinished</b>${dn.picks.length} of ${NQ.length} answered.<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="nrs">Resume</button><button class="link" id="nrx" type="button">Start over</button></div></div>`:''}
  <div style="margin-top:22px"><button class="btn" id="ns">Begin</button><span class="tag n" style="margin-left:12px">AI-generated scenarios · coming soon</span></div></div></div></div>`;
@@ -1229,10 +1255,11 @@ function finishN(){
  if(N.tb&&!N.tb2&&n0.conf<70){N.tb2=1;const a=n0.rank[0].k,b=n0.rank[1].k,Da=DOMAINS[a],Db=DOMAINS[b],tn=D=>Object.values(D.tracks)[0][0];
   N.extra=(N.extra||[]).concat([['Still close. Which of these jobs sounds less like a chore?',[[Da.roles[1]||Da.roles[0],{[a]:3}],[Db.roles[1]||Db.roles[0],{[b]:3}],['Neither',{}]]],['Which direction would you rather explore first?',[[tn(Da),{[a]:3}],[tn(Db),{[b]:3}],['Not sure yet',{}]]]]);
   N.i++;drawN(1);return}
+ if(n0.rank[0].k==='tech'&&!N.swdone&&!N.sw){N.sw=1;N.si=0;N.swp=[];drawN(1);return}
  if(N.fin||!$('.stage'))return;N.fin=1;
  analyse($('.stage'),['Scoring your instincts…','Measuring how clearly one field stands out…','Calculating result clarity…'],()=>{
-  LS.del('draft_n');const n=nicheCalc(N.picks,QS),rep={id:uid(),type:'niche',created:Date.now(),title:'Niche analysis: '+DOMAINS[n.rank[0].k].name,picks:[...N.picks],res:n,score:n.conf,ar:N.tb2&&n.conf<70?1:undefined};
-  cloudPut('answers',{user_id:cuid(),kind:'niche_interest',question_version:'nq-v1-scenarios',payload:{picks:rep.picks,top:n.rank[0].k,clarity:n.conf}});
+  LS.del('draft_n');const n=nicheCalc(N.picks,QS),rep={id:uid(),type:'niche',created:Date.now(),title:'Niche analysis: '+DOMAINS[n.rank[0].k].name,picks:[...N.picks],res:n,score:n.conf,ar:N.tb2&&n.conf<70?1:undefined,swp:N.swdone&&n.rank[0].k==='tech'?[...N.swp]:undefined};
+  cloudPut('answers',{user_id:cuid(),kind:'niche_interest',question_version:'nq-v1-scenarios',payload:{picks:rep.picks,top:n.rank[0].k,clarity:n.conf,sw:rep.swp}});
   const all=reports();all.unshift(rep);saveReports(all);go('report',rep.id)},'Reading your answers');
 }
 /* ================= v4: Today ================= */
