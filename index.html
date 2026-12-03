@@ -469,7 +469,7 @@ body:not(.guest) .gdm{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script>
 /* ================= Storage (falls back to memory if blocked) ================= */
-const mem={};let SCOPE='';const GLOBAL=['user','accounts','lock','theme','outbox','sbc','fvhold'];const K=k=>'pb_'+(GLOBAL.includes(k)?'':SCOPE+'_')+k;
+const mem={};let SCOPE='';const GLOBAL=['user','accounts','lock','theme','outbox','sbc','fvhold','snd'];const K=k=>'pb_'+(GLOBAL.includes(k)?'':SCOPE+'_')+k;
 function weekKey(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function getDays(){const s=LS.get('days',null);if(!s||typeof s!=='object'||Array.isArray(s)||s.wk!==weekKey()||!Array.isArray(s.d)||s.d.length!==7)return [0,0,0,0,0,0,0];return s.d.map(x=>x?1:0)}
 function setDays(d){LS.set('days',{wk:weekKey(),d})}
@@ -571,6 +571,55 @@ function applyTheme(){const r=document.documentElement.style;
  r.setProperty('--err',lum(theme.bg)>.5?'#b3263f':'#ff8a9b');
  document.documentElement.classList.toggle('nomo',!!theme.calm);document.documentElement.style.colorScheme=lum(theme.bg)<.4?'dark':'light';LS.set('theme',theme);syncThm()}
 applyTheme();
+
+/* ================= Sound effects =================
+   Short interface sounds made live with the Web Audio API (no audio files, nothing to download).
+   On by default at a low volume. Turn off or change the volume in Settings. Calm mode also mutes them.
+   A sound can only start after the person has tapped or pressed a key once (a browser rule), so nothing plays on page load. */
+const SFX=(()=>{
+ let ctx=null,master=null;const last={};
+ const pref=()=>{const s=LS.get('snd',null);return {on:!s||s.on!==false,v:s&&typeof s.v==='number'?Math.min(1,Math.max(0,s.v)):.4}};
+ const enabled=()=>pref().on&&!(typeof theme==='object'&&theme&&theme.calm);
+ function init(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  try{ctx=new AC();const comp=ctx.createDynamicsCompressor();master=ctx.createGain();master.connect(comp);comp.connect(ctx.destination)}catch(e){ctx=null}return ctx}
+ function tone(f,at,d,o){o=o||{};const t=ctx.currentTime+at,osc=ctx.createOscillator(),g=ctx.createGain(),v=o.v==null?.4:o.v;
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t);if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  osc.connect(g);g.connect(master);osc.start(t);osc.stop(t+d+.03)}
+ const T={
+  tap:()=>tone(520,0,.06,{to:360,v:.35}),
+  soft:()=>tone(440,0,.05,{to:340,v:.22}),
+  select:()=>tone(660,0,.07,{type:'triangle',v:.35}),
+  nav:()=>{tone(392,0,.07,{type:'triangle',v:.3});tone(587,.05,.1,{type:'triangle',v:.3})},
+  tick:()=>{tone(784,0,.1,{v:.35});tone(1175,.04,.15,{v:.25})},
+  untick:()=>tone(660,0,.08,{to:494,type:'triangle',v:.28}),
+  on:()=>{tone(523,0,.07,{type:'triangle',v:.3});tone(784,.06,.1,{type:'triangle',v:.3})},
+  off:()=>{tone(784,0,.07,{type:'triangle',v:.25});tone(523,.06,.1,{type:'triangle',v:.25})},
+  success:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.3,{v:.3}))},
+  error:()=>{tone(220,0,.12,{type:'triangle',v:.35});tone(185,.13,.18,{type:'triangle',v:.35})}};
+ function run(n){master.gain.value=pref().v*.6;T[n]()}
+ function play(n){try{if(!T[n]||!enabled())return;const now=performance.now();if(last[n]&&now-last[n]<45)return;last[n]=now;
+  if(!ctx&&!init())return;
+  if(ctx.state==='running'){run(n);return}
+  if(navigator.userActivation&&!navigator.userActivation.isActive)return;   // never wake audio without a tap
+  ctx.resume().then(()=>{if(ctx.state==='running')run(n)}).catch(()=>{})}catch(e){}}
+ return {play,enabled,pref,set(o){LS.set('snd',Object.assign(pref(),o))}}
+})();
+/* One listener decides which sound a tap gets. Capture phase, so it also sees taps that stop bubbling. */
+document.addEventListener('click',e=>{
+ const el=e.target&&e.target.closest?e.target.closest('button,[role=button],a.btn,summary,.card.lift,.step,.tg,.cpick'):null;
+ if(!el||el.disabled||el.closest('[disabled]'))return;
+ let n='soft';
+ if(el.matches('.step'))n=el.classList.contains('on')?'untick':'tick';
+ else if(el.matches('.tg'))n=el.classList.contains('on')?'off':'on';
+ else if(el.matches('.opt,.chip,.preset,.seg button,.days button,.acc>button,[data-ts],[data-pre],.cpick'))n='select';
+ else if(el.matches('.nav,[data-go],[data-open],.card.lift,.rlink,[role=button]'))n='nav';
+ else if(el.matches('.btn:not(.ghost)'))n='tap';
+ SFX.play(n)},true);
+/* Wrong details or a failed action: the red message appears, a low two-note sound plays. */
+new MutationObserver(ms=>{for(const m of ms){const hit=[...m.addedNodes].some(x=>{const el=x.nodeType===3?x.parentElement:x;if(!el||!el.closest)return false;
+  const c=el.closest('.err');if(c)return !!c.textContent.trim();return el.querySelectorAll?[...el.querySelectorAll('.err')].some(y=>y.textContent.trim()):false});
+  if(hit){SFX.play('error');break}}}).observe(document.body,{subtree:true,childList:true});
 
 /* ================= Sample data ================= */
 const HOB={ // hobby -> affinity per domain (sample)
@@ -868,7 +917,7 @@ function analyse(host,msgs,done,title='Calculating your fit'){
   if(!host)return;
  host.innerHTML=`<div class="load"><div class="orb" aria-hidden="true"></div><h2>${title}</h2><div class="msg" id="lm" role="status" aria-live="polite"></div></div>`;
  let i=0;const lm=$('#lm',host),tick=()=>{if(!lm)return;lm.style.opacity=0;setTimeout(()=>{lm.textContent=msgs[i++]||'';lm.style.opacity=1},300)};tick();
- const iv=setInterval(()=>{if(i<msgs.length)tick()},800);setTimeout(()=>{clearInterval(iv);if(document.body.contains(host))done()},msgs.length*800+500);
+ const iv=setInterval(()=>{if(i<msgs.length)tick()},800);setTimeout(()=>{clearInterval(iv);if(document.body.contains(host)){done();SFX.play('success')}},msgs.length*800+500);
 }
 function finishBuilder(){
  if(B.fin||!$('.stage'))return;B.fin=1;
@@ -989,7 +1038,9 @@ VIEWS.settings=m=>{
   ${C.map(([k,l])=>`<label class="cpick"><input type="color" data-k="${k}" value="${theme[k]}"><span><b>${l}</b><small id="h-${k}">${theme[k]}</small></span></label>`).join('')}</div>
   <div class="sline" style="margin-top:10px"><div><b>Corner radius</b><br><small>Softer or sharper cards</small></div><input type="range" id="rad" aria-label="Corner radius" min="4" max="28" value="${theme.radius}" style="width:180px"></div>
   <div class="sline" style="border-top:1px solid var(--line)"><div><b>Text size</b><br><small>Also follows your device’s text size setting</small></div><div class="seg" id="tsz" style="margin:0">${[['Default',1],['Large',1.15],['Larger',1.3]].map(([l,v])=>`<button type="button" data-ts="${v}" class="${theme.ts===v?'on':''}" aria-pressed="${theme.ts===v}">${l}</button>`).join('')}</div></div>
-  <div class="sline" style="border-top:1px solid var(--line)"><div><b id="calm-l">Calm mode</b><br><small>Turn off animations and transitions</small></div><button class="tg ${theme.calm?'on':''}" id="calm" type="button" role="switch" aria-checked="${!!theme.calm}" aria-labelledby="calm-l"></button></div></div>
+  <div class="sline" style="border-top:1px solid var(--line)"><div><b id="calm-l">Calm mode</b><br><small>Turn off animations and transitions</small></div><button class="tg ${theme.calm?'on':''}" id="calm" type="button" role="switch" aria-checked="${!!theme.calm}" aria-labelledby="calm-l"></button></div>
+  <div class="sline" style="border-top:1px solid var(--line)"><div><b id="snd-l">Sound effects</b><br><small>Soft sounds for taps, steps and payments. Calm mode also mutes them.</small></div><button class="tg ${SFX.pref().on?'on':''}" id="snd" type="button" role="switch" aria-checked="${SFX.pref().on}" aria-labelledby="snd-l"></button></div>
+  <div class="sline" style="border-top:1px solid var(--line)"><div><b>Sound volume</b></div><input type="range" id="sndv" aria-label="Sound volume" min="10" max="100" value="${Math.round(SFX.pref().v*100)}" style="width:180px"></div></div>
  <div class="card rise" style="margin-top:18px"><h3>About NorthStep</h3><div class="sline"><div><b>How NorthStep stays honest</b><br><small>What the numbers mean, what is still a stand-in, and what is coming.</small></div><button class="btn ghost" id="stt" type="button">Read</button></div>${CFG.prepay?'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Pre-pay for early access</b><br><small>Hold your place in the closed beta.</small></div><button class="btn ghost" id="stp" type="button">Open</button></div>':''}</div>
  <div class="card rise" style="margin-top:18px"><h3>Profile</h3><div class="sline"><div style="display:flex;align-items:center;gap:14px"><button class="avb" id="savb" type="button" aria-label="Upload photo"><span class="av lg" id="sav" aria-hidden="true"></span><span class="avh" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></button><div style="min-width:0"><b dir="auto" style="overflow-wrap:anywhere">${esc(user.name)}</b><br><small dir="auto" style="overflow-wrap:anywhere">${esc(user.guest?'Saved on this device':user.email)}</small></div></div><div style="display:flex;gap:8px;flex:none"><button class="btn ghost sm" id="sph" data-phl type="button">Upload photo</button><button class="btn ghost sm" id="spr" data-phr type="button" hidden>Remove</button></div></div><div class="err" id="spe" role="alert"></div><input type="file" id="spf" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="sline" style="border-top:1px solid var(--line)"><div><b>Name</b><br><small>How we greet you</small></div><button class="btn ghost sm" id="sen" type="button">Edit</button></div>
@@ -1003,6 +1054,8 @@ VIEWS.settings=m=>{
  $$('.preset',m).forEach(b=>b.onclick=()=>{Object.assign(theme,PRESETS[b.dataset.p]);applyTheme();$$('[data-k]',m).forEach(i=>{i.value=theme[i.dataset.k];$('#h-'+i.dataset.k).textContent=theme[i.dataset.k]});mark()});
  $$('[data-k]',m).forEach(i=>i.oninput=()=>{theme[i.dataset.k]=i.value;$('#h-'+i.dataset.k).textContent=i.value;applyTheme();mark()});
  $('#rad').oninput=e=>{theme.radius=+e.target.value;applyTheme()};
+ $('#snd').onclick=e=>{const b=e.currentTarget,on=!SFX.pref().on;SFX.set({on});b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));if(on)SFX.play('on')};
+ $('#sndv').oninput=e=>SFX.set({v:+e.target.value/100});$('#sndv').onchange=()=>SFX.play('select');
  $('#calm').onclick=e=>{theme.calm=!theme.calm;e.currentTarget.classList.toggle('on',theme.calm);e.currentTarget.setAttribute('aria-checked',String(theme.calm));applyTheme()};
  $$('#tsz button',m).forEach(b=>b.onclick=()=>{theme.ts=+b.dataset.ts;applyTheme();$$('#tsz button',m).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})});
  paintAv($('#sav'));bindPhoto($('#sph'),$('#spr'),$('#spf'),$('#spe'));$('#savb').onclick=()=>$('#sph').click();$('#sen').onclick=askName;{const spw=$('#spw');if(spw)spw.onclick=askPassword}renderMe();
@@ -1273,7 +1326,7 @@ VIEWS.pay=m=>{
  $$('[data-go]',m).forEach(e=>e.onclick=()=>go(e.dataset.go));
  bind('#p1',()=>{if(!$('#pe')||PS.s!==1)return;const raw=$('#pe').value,e=cleanEmail(raw);PS.e=e||raw.trim().slice(0,254);PS.t=cleanText($('#pt0').value,40);if(!e){PS.err=raw.trim()?'That email address doesn’t look right.':'Enter your email address.';return VIEWS.pay(m)}PS.err='';PS.s=2;pushPay();VIEWS.pay(m);reveal(m)});
  bind('#pbk',()=>{if(history.state&&history.state.s===2){history.back();return}PS.s=1;PS.err='';VIEWS.pay(m);reveal(m)});
- const mk=st=>{if(PS.busy)return;PS.busy=1;const ex=plog().find(x=>x.e===PS.e);pSave({id:ex?ex.id:'NS-'+Date.now().toString(36).slice(-5).toUpperCase(),e:PS.e,t:PS.t,at:ex?ex.at:Date.now(),status:ex&&ex.status==='claimed'?'claimed':st});PS.s=3;pushPay();VIEWS.pay(m);reveal(m);setTimeout(()=>{PS.busy=0},800)};
+ const mk=st=>{if(PS.busy)return;PS.busy=1;const ex=plog().find(x=>x.e===PS.e);pSave({id:ex?ex.id:'NS-'+Date.now().toString(36).slice(-5).toUpperCase(),e:PS.e,t:PS.t,at:ex?ex.at:Date.now(),status:ex&&ex.status==='claimed'?'claimed':st});PS.s=3;pushPay();VIEWS.pay(m);reveal(m);setTimeout(()=>SFX.play('success'),160);setTimeout(()=>{PS.busy=0},800)};
  bind('#pres',()=>mk('intent'));bind('#pdone',()=>mk('claimed'));
  const pl=$('#pl',m);if(pl)pl.addEventListener('click',()=>{const d=$('#pdone',m);if(d)d.disabled=false});
  bind('#pp',()=>window.print());bind('#pre',()=>{LS.del('pay');PS={s:1,e:'',t:'',err:''};VIEWS.pay(m);reveal(m)});
