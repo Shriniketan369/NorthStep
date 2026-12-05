@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: 'self'; connect-src https:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: 'self'; connect-src https://zrtiqzsytbnjnkgoieef.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f5f2">
@@ -434,7 +434,7 @@ body:not(.guest) .gdm{display:none!important}
       <div class="fprow" id="fpw"><button type="button" class="link" id="fpb">Forgot password?</button></div>
       <div class="field" id="p2f" style="display:none"><label for="lp2">Confirm new password</label><input class="input" id="lp2" type="password" maxlength="128" autocomplete="new-password"></div>
       <div id="sf" style="display:none">
-        <div class="field"><label for="lc">Country</label><select class="input" id="lc"><option value="">Choose…</option><option value="India">India</option><option value="US">United States</option><option value="Other">Somewhere else</option></select></div>
+        <div class="field"><label for="lc">Country</label><select class="input" id="lc"><option value="">Choose…</option><option value="India">India</option><option value="US">United States</option></select></div>
         <div class="field"><label for="la">Age group</label><select class="input" id="la"><option value="">Choose…</option><option value="16-17">16 to 17</option><option value="18-22">18 to 22</option><option value="23-29">23 to 29</option><option value="30-39">30 to 39</option><option value="40+">40 or older</option></select></div>
       </div>
       <label class="agel" id="agl"><input type="checkbox" id="age"> I’m 16 or older</label>
@@ -469,7 +469,7 @@ body:not(.guest) .gdm{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script>
 /* ================= Storage (falls back to memory if blocked) ================= */
-const mem={};let SCOPE='';const GLOBAL=['user','accounts','lock','theme','outbox','sbc','fvhold','snd'];const K=k=>'pb_'+(GLOBAL.includes(k)?'':SCOPE+'_')+k;
+const mem={};let SCOPE='';const GLOBAL=['user','accounts','lock','theme','outbox','sbc','fvhold','snd','gstart'];const K=k=>'pb_'+(GLOBAL.includes(k)?'':SCOPE+'_')+k;
 function weekKey(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function getDays(){const s=LS.get('days',null);if(!s||typeof s!=='object'||Array.isArray(s)||s.wk!==weekKey()||!Array.isArray(s.d)||s.d.length!==7)return [0,0,0,0,0,0,0];return s.d.map(x=>x?1:0)}
 function setDays(d){LS.set('days',{wk:weekKey(),d})}
@@ -578,7 +578,7 @@ applyTheme();
    A sound can only start after the person has tapped or pressed a key once (a browser rule), so nothing plays on page load. */
 const SFX=(()=>{
  let ctx=null,master=null;const last={};
- const pref=()=>{const s=LS.get('snd',null);return {on:!s||s.on!==false,v:s&&typeof s.v==='number'?Math.min(1,Math.max(0,s.v)):.4}};
+ const pref=()=>{const s=LS.get('snd',null);return {on:!s||s.on!==false,v:s&&typeof s.v==='number'?Math.min(1,Math.max(0,s.v)):.3}};
  const enabled=()=>pref().on&&!(typeof theme==='object'&&theme&&theme.calm);
  function init(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   try{ctx=new AC();const comp=ctx.createDynamicsCompressor();master=ctx.createGain();master.connect(comp);comp.connect(ctx.destination)}catch(e){ctx=null}return ctx}
@@ -587,17 +587,14 @@ const SFX=(()=>{
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   osc.connect(g);g.connect(master);osc.start(t);osc.stop(t+d+.03)}
  const T={
-  tap:()=>tone(520,0,.06,{to:360,v:.35}),
-  soft:()=>tone(440,0,.05,{to:340,v:.22}),
-  select:()=>tone(660,0,.07,{type:'triangle',v:.35}),
-  nav:()=>{tone(392,0,.07,{type:'triangle',v:.3});tone(587,.05,.1,{type:'triangle',v:.3})},
-  tick:()=>{tone(784,0,.1,{v:.35});tone(1175,.04,.15,{v:.25})},
-  untick:()=>tone(660,0,.08,{to:494,type:'triangle',v:.28}),
-  on:()=>{tone(523,0,.07,{type:'triangle',v:.3});tone(784,.06,.1,{type:'triangle',v:.3})},
-  off:()=>{tone(784,0,.07,{type:'triangle',v:.25});tone(523,.06,.1,{type:'triangle',v:.25})},
-  success:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.3,{v:.3}))},
-  error:()=>{tone(220,0,.12,{type:'triangle',v:.35});tone(185,.13,.18,{type:'triangle',v:.35})}};
- function run(n){master.gain.value=pref().v*.6;T[n]()}
+  /* Minimal set: sound only for a step ticked, a switch, a finished action or an error. Navigation and ordinary taps are silent. */
+  tick:()=>tone(880,0,.12,{v:.22}),
+  untick:()=>tone(587,0,.09,{to:494,v:.16}),
+  on:()=>{tone(587,0,.06,{v:.16});tone(784,.05,.09,{v:.16})},
+  off:()=>{tone(784,0,.06,{v:.14});tone(587,.05,.09,{v:.14})},
+  success:()=>{[523,784].forEach((f,i)=>tone(f,i*.1,.28,{v:.18}))},
+  error:()=>tone(247,0,.2,{v:.2})};
+ function run(n){master.gain.value=pref().v*.5;T[n]()}
  function play(n){try{if(!T[n]||!enabled())return;const now=performance.now();if(last[n]&&now-last[n]<45)return;last[n]=now;
   if(!ctx&&!init())return;
   if(ctx.state==='running'){run(n);return}
@@ -609,14 +606,11 @@ const SFX=(()=>{
 document.addEventListener('click',e=>{
  const el=e.target&&e.target.closest?e.target.closest('button,[role=button],a.btn,summary,.card.lift,.step,.tg,.cpick'):null;
  if(!el||el.disabled||el.closest('[disabled]'))return;
- let n='soft';
+ let n=null;
  if(el.matches('.step'))n=el.classList.contains('on')?'untick':'tick';
  else if(el.matches('.tg'))n=el.classList.contains('on')?'off':'on';
- else if(el.matches('.opt,.chip,.preset,.seg button,.days button,.acc>button,[data-ts],[data-pre],.cpick'))n='select';
- else if(el.matches('.nav,[data-go],[data-open],.card.lift,.rlink,[role=button]'))n='nav';
- else if(el.matches('.btn:not(.ghost)'))n='tap';
- SFX.play(n)},true);
-/* Wrong details or a failed action: the red message appears, a low two-note sound plays. */
+ if(n)SFX.play(n)},true);
+/* Wrong details or a failed action: the red message appears, a single low tone plays. */
 new MutationObserver(ms=>{for(const m of ms){const hit=[...m.addedNodes].some(x=>{const el=x.nodeType===3?x.parentElement:x;if(!el||!el.closest)return false;
   const c=el.closest('.err');if(c)return !!c.textContent.trim();return el.querySelectorAll?[...el.querySelectorAll('.err')].some(y=>y.textContent.trim()):false});
   if(hit){SFX.play('error');break}}}).observe(document.body,{subtree:true,childList:true});
@@ -1048,9 +1042,7 @@ function nicheReport(m,rep){
    <p class="muted" style="margin-top:16px">${D.day}</p>
    <h3 style="margin-top:22px">Also consider</h3><p class="muted" style="margin-top:6px">${DOMAINS[sec.k].name}: ${sec.fit}% fit. Worth a look if the top choice doesn’t feel right.</p></div></div>
  ${swr?`<div class="card rise" style="margin-top:18px"><h3>Inside Technology &amp; AI</h3><p class="muted" style="margin:6px 0 12px">${swr.close?`Two software paths are close for you: ${DOMAINS.tech.tracks[swr.rank[0].k][0]} and ${DOMAINS.tech.tracks[swr.rank[1].k][0]}. Try the first, and switch if it does not feel right.`:`Your answers lean most towards ${DOMAINS.tech.tracks[swr.rank[0].k][0]}.`}</p>${swr.rank.map(x=>`<div class="frow nf"><b style="font-weight:500">${DOMAINS.tech.tracks[x.k][0]}</b><div class="bar" role="img" aria-label="${DOMAINS.tech.tracks[x.k][0]}: ${Math.round(x.share*100)} percent of your answers"><i data-w="${Math.round(x.share*100)}"></i></div><small>${Math.round(x.share*100)}%</small></div>`).join('')}<small class="muted">Share of your 9 software answers. This is an early version.</small></div>`:''}
- <div class="card rise" style="margin-top:18px"><h3>How we calculated result clarity</h3>
-  <div class="math">share<sub>i</sub> = score<sub>i</sub> ÷ Σ scores<br>gap = ${top.share.toFixed(2)} − ${sec.share.toFixed(2)} = ${n.gap.toFixed(2)}   ·   spread H (0 = focused, 1 = flat) = ${n.H.toFixed(2)}<br>Result clarity = 100 × (0.35 + 1.1 × gap + 0.35 × (1 − H)) = <b>${n.conf}%</b> (shown on a 0–100 scale, no floor or cap)<br>Indicative range = clarity ± ${n.margin}. This width is a heuristic (wider when the top two fields are close), not a statistical interval.</div></div>
- <p class="disc">A clear lead means higher clarity. Evenly spread answers mean you’re a genuine all-rounder, so the score stays low on purpose.</p></div>`;
+`;
  $('#bk').onclick=()=>go('reports');$('#mk').onclick=()=>go('builder',{domain:top.k,from:'niche',nicheFit:top.fit,track:swr?swr.rank[0].k:undefined});const mk2=$('#mk2');if(mk2)mk2.onclick=()=>go('builder',{domain:top.k,from:'niche',nicheFit:top.fit,track:swr.rank[1].k});$('#again').onclick=()=>go('discover');
 }
 
@@ -1080,7 +1072,7 @@ VIEWS.settings=m=>{
  $$('[data-k]',m).forEach(i=>i.oninput=()=>{theme[i.dataset.k]=i.value;$('#h-'+i.dataset.k).textContent=i.value;applyTheme();mark()});
  $('#rad').oninput=e=>{theme.radius=+e.target.value;applyTheme()};
  $('#snd').onclick=e=>{const b=e.currentTarget,on=!SFX.pref().on;SFX.set({on});b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));if(on)SFX.play('on')};
- $('#sndv').oninput=e=>SFX.set({v:+e.target.value/100});$('#sndv').onchange=()=>SFX.play('select');
+ $('#sndv').oninput=e=>SFX.set({v:+e.target.value/100});$('#sndv').onchange=()=>SFX.play('tick');
  $('#calm').onclick=e=>{theme.calm=!theme.calm;e.currentTarget.classList.toggle('on',theme.calm);e.currentTarget.setAttribute('aria-checked',String(theme.calm));applyTheme()};
  $$('#tsz button',m).forEach(b=>b.onclick=()=>{theme.ts=+b.dataset.ts;applyTheme();$$('#tsz button',m).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})});
  paintAv($('#sav'));bindPhoto($('#sph'),$('#spr'),$('#spf'),$('#spe'));$('#savb').onclick=()=>$('#sph').click();$('#sen').onclick=askName;{const spw=$('#spw');if(spw)spw.onclick=askPassword}renderMe();
@@ -1387,8 +1379,7 @@ VIEWS.reports=m=>{
  $$('[data-copy]',m).forEach(e=>e.onclick=ev=>{ev.stopPropagation();const r=all.find(x=>x.id===e.dataset.copy);copyTxt(r?summary(r):'').then(ok=>{e.textContent=ok?'Copied':'Unavailable';setTimeout(()=>e.textContent='Copy',1800)})});
  $$('#rf button').forEach(b=>b.onclick=()=>{RF=b.dataset.f;VIEWS.reports(m);reveal(m)});
 };
-function CALC_HTML(rep){const a=rep.a||{},r=compute(a);if(r.score==null)return '';
- return `<details class="card rise calc" style="margin-top:18px"><summary><span><b>How we calculated it</b><small>Transparent by design</small></span>${svg('chev','chev')}</summary><div class="cin"><div class="math">Score = 100 × Σ (weight × factor)<br>= 100 × (${r.f.map(x=>`${x.w}×${x.v.toFixed(2)}`).join(' + ')})<br>= ${r.raw.toFixed(1)} → <b>${r.score}%</b> (shown on a 0–100 scale, no floor or cap)<br>Indicative range = score ± ${r.margin}. This width is a heuristic based on how many questions you answered, not a statistical interval. It will be replaced once calibration data exists.<br>Hours needed = ${r.need.toFixed(1)} h a week (never less than 7.5). Your field context (benchmark and demand) is shown next to the score but does not change it.<br>Timeline = field months × pace(${(r.need0/(a.hours||8)).toFixed(2)}) × (1 − 0.35 × momentum ${r.P.toFixed(2)})${a.pivot?` × (1 − pivot credit ${a.pivot.sv.toFixed(2)})`:''} = ${r.weeks} wks</div><p class="disc">Illustrative data: benchmarks and demand figures are placeholders, not real statistics.</p></div></details>`}
+function CALC_HTML(rep){return ''}   /* the step-by-step maths is no longer shown */
 const _rv=VIEWS.report;
 VIEWS.report=(m,id)=>{_rv(m,id);const rep=reports().find(r=>r.id===id),w=$('.wrap',m);$$('[data-trust]',m).forEach(b=>b.onclick=()=>go('trust'));if(!w)return;if(!rep){w.insertAdjacentHTML('afterbegin','<div class="tip" role="status"><b>We couldn’t find that report</b>It may have been deleted, or it was saved on another device.</div>');return}const a=rep.a||{},dq=[...(a.dq1||[]),a.dq2].filter(Boolean);
  w.insertAdjacentHTML('beforeend',`<div class="card rise noprint" style="margin-top:18px"><h3>Take this with you</h3><div class="tw"><button class="btn" id="rp">${svg('print')} Print or save as PDF</button> <button class="btn ghost" id="rc">${svg('copy')} Copy summary</button> <button class="btn ghost" id="sh">${svg('link')} Share link</button></div></div>${dq.length?`<div class="card rise" style="margin-top:18px"><h3>Your field-specific answers</h3><p style="margin-top:8px">${dq.map(x=>`<span class="sk c">${esc(x)}</span>`).join('')}</p></div>`:''}${rep.type==='roadmap'?CALC_HTML(rep):''}`);
@@ -1766,6 +1757,13 @@ function setMode(mm){mode=mm;$$('#tabs button').forEach(x=>{const on=x.dataset.m
  if(lt)lt.textContent=mm==='up'?'Create your account':'Welcome back';const lsb=$('#ls');if(lsb)lsb.textContent=mm==='up'?'It takes about a minute.':'Sign in to continue your roadmap.';const lfm=$('#lf');if(lfm)lfm.classList.toggle('su',mm==='up');if(sp)sp.textContent=mm==='up'?'Create account':'Sign in';if(le)le.textContent='';if(lo)lo.textContent='';if(lp)lp.autocomplete=mm==='up'?'new-password':'current-password'}
 $$('#tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $('#pwt').onclick=e=>{const lp=$('#lp'),on=lp.type==='password';lp.type=on?'text':'password';e.currentTarget.textContent=on?'Hide':'Show';e.currentTarget.setAttribute('aria-pressed',String(on))};
+/* Guest data lives only in this browser and is erased 10 days after the guest session began. */
+const GUEST_DAYS=10,GUEST_WARN=3;
+function guestLeft(){const t=+LS.get('gstart',0)||0;return t?Math.ceil((t+GUEST_DAYS*864e5-Date.now())/864e5):null}
+function guestExpired(){const l=guestLeft();return l!==null&&l<=0}
+function wipeGuest(){try{Object.keys(localStorage).filter(k=>k.indexOf('pb_g_')===0||k==='pb_gstart').forEach(k=>localStorage.removeItem(k))}catch(e){}
+ Object.keys(mem).filter(k=>k.indexOf('pb_g_')===0||k==='pb_gstart').forEach(k=>delete mem[k])}
+function guestBegin(){const x=guestExpired();if(x)wipeGuest();if(guestLeft()===null)LS.set('gstart',Date.now());return x}
 function enter(user){user=cleanUser(user);setScope(user);LS.set('user',user);
  renderMe();sbSet(LS.get('sbc',0)===1,false);
  document.body.classList.toggle('guest',!!user.guest);$('#login').classList.add('gone');$('#app').classList.add('on');document.body.classList.add('signed');main.innerHTML='';state={view:'',param:null};
@@ -1776,7 +1774,9 @@ async function logout(note){const u=me();
  if(CLOUD&&!u.guest&&u.uid){
   if(smeta().dirty){try{await Promise.race([syncNow(),new Promise(r=>setTimeout(r,4000))])}catch(e){}   /* send any unsaved changes first */
    if(smeta().dirty&&typeof note!=='string')note='Signed out. A few recent changes haven’t reached your account yet. They’ll be sent the next time you sign in on this device.'}
-  CLOUD.auth.signOut().catch(()=>{})}
+  const clean=!smeta().dirty&&!CQ.get().length,pre='pb_'+SCOPE+'_';
+  CLOUD.auth.signOut().catch(()=>{});
+  if(clean){try{Object.keys(localStorage).filter(k=>k.indexOf(pre)===0).forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(mem).filter(k=>k.indexOf(pre)===0).forEach(k=>delete mem[k])}}   /* shared computers: nothing personal stays behind once it is saved to the account */
  showLogin(note)}
 async function wipeMine(){const u=me(),pre='pb_'+SCOPE+'_',er=$('#dze');
  if(!u.guest&&CLOUD){try{const r=await CLOUD.rpc('delete_my_account');if(r.error)throw r.error}
@@ -1786,7 +1786,7 @@ async function wipeMine(){const u=me(),pre='pb_'+SCOPE+'_',er=$('#dze');
  Object.keys(mem).filter(k=>k.indexOf(pre)===0).forEach(k=>delete mem[k]);
  showLogin(u.guest?'Your guest data was deleted from this device.':'Your account and data were deleted. You can create a new account any time.')}
 $('#out').onclick=()=>logout();$('#meb').onclick=()=>$('#pnl')?closePP():openPP();
-$('#guest').onclick=()=>{if(!$('#age').checked)return void($('#lerr').textContent='NorthStep is for people 16 and over. Please confirm your age to continue.');enter({name:'Guest',email:'',guest:true})};
+$('#guest').onclick=()=>{if(!$('#age').checked)return void($('#lerr').textContent='NorthStep is for people 16 and over. Please confirm your age to continue.');guestBegin();enter({name:'Guest',email:'',guest:true})};
 $('#lf').onsubmit=async e=>{e.preventDefault();if(busy)return;
  const raw=$('#le').value,em=cleanEmail(raw),pw=$('#lp').value,btn=$('#lbtn'),err=$('#lerr'),ok=$('#lok');ok.textContent='';
  const fail=t=>{err.textContent=t;$('#lf').classList.remove('shake');void $('#lf').offsetWidth;$('#lf').classList.add('shake')};
@@ -1909,14 +1909,14 @@ const lockCard=(t,sub,k)=>`<div class="glock"><div><b>${t}</b><small>${sub}</sma
 function guestPost(k,m){
  const cta=(t,sub)=>`<div class="card rise gbn" id="gcta"><div><b>${t}</b><br><small>${sub}</small></div><button class="btn" type="button" data-up="acct">Create free account</button></div>`;
  const put=h=>{if($('#gcta',m))return;const hd=$('.head',m),w=$('.wrap',m);if(hd)hd.insertAdjacentHTML('afterend',h);else if(w)w.insertAdjacentHTML('afterbegin',h)};
- if(k==='home')put(cta('You’re trying NorthStep as a guest','Your fit score and Phase 1 are free. A free account unlocks every phase, saves your progress on all your devices, and lets you add a photo.'));
+ if(k==='home')put(cta('You’re trying NorthStep as a guest','Your fit score and Phase 1 are free. A free account unlocks every phase, saves your progress on all your devices, and lets you add a photo.'+(guestLeft()!==null&&guestLeft()<=GUEST_WARN?` <b>Guest data is erased in ${Math.max(1,guestLeft())} day${guestLeft()>1?'s':''}.</b> Create a free account to keep it.`:' Guest data is erased after 10 days.')));
  if(k==='settings'){put(cta('Create your free account','Guests can’t add a photo or change their name, and nothing is saved beyond this device.'));const sp=$('#spr',m);if(sp)sp.style.display='none'}
  if(k==='report'||k==='roadmap'){
   $$('.acc',m).forEach((acc,i)=>{if(i===0||acc.dataset.gl)return;acc.dataset.gl='1';const inn=$('.in > div',acc);if(!inn)return;const n=$$('.step',acc).length;inn.innerHTML=`<div class="pad">${lockCard('Unlocks with a free account',n+' steps and the resources for this phase.','phase')}</div>`});
   $$('.card',m).forEach(c=>{const h=$('h3',c);if(!h||c.dataset.gl)return;const t=h.textContent.trim();
-   if(t==='Why this score'||t==='How we calculated result clarity'){c.dataset.gl='1';c.innerHTML=`<h3>${esc(t)}</h3><div style="margin-top:12px">${lockCard(t==='Why this score'?'See what drives your score':'See how the result is worked out',t==='Why this score'?'The five factors and how much each one counts.':'The maths behind your clarity result.','more')}</div>`}
+   if(t==='Why this score'){c.dataset.gl='1';c.innerHTML=`<h3>${esc(t)}</h3><div style="margin-top:12px">${lockCard('See what drives your score','The five factors and how much each one counts.','more')}</div>`}
    else if(t==='Fit across all fields'){c.dataset.gl='1';$$('.frow',c).slice(1).forEach(x=>x.remove());c.insertAdjacentHTML('beforeend',`<div style="margin-top:12px">${lockCard('See every field','Your fit across all the other fields.','more')}</div>`)}});
-  const cd=$('details.calc',m);if(cd)cd.outerHTML=`<div class="card rise" style="margin-top:18px">${lockCard('How we calculated it','The full maths, step by step.','more')}</div>`}}
+  }}
 const _op=openPP;openPP=function(){_op();if(GU()){const a=$('#pnl .ppa.split');if(a&&!$('#pnl [data-up]'))a.insertAdjacentHTML('beforebegin','<div class="ppa" style="margin-top:12px"><button class="btn sm" type="button" data-up="acct">Create free account</button></div>')}};
 
 {const _pv=VIEWS.pivot;VIEWS.pivot=(m,x)=>{_pv(m,x);const rm=reports().filter(r=>r.type==='roadmap'&&r.a&&r.a.miss)[0],hd=$('.head',m);
@@ -2020,7 +2020,7 @@ $('#fdb').onclick=openFeedback;
  if(/error_code=otp_expired|error_description=/.test(location.hash))note='That link has expired or was already used. Sign in, or choose “Forgot password?” to get a new link.';
  if(CLOUD){try{const g=await CLOUD.auth.getSession();if(g.data&&g.data.session){await cloudEnter(g.data.session.user);return}}catch(e){note=note||'We couldn’t finish signing you in. Check your connection and sign in again.'}}
  const saved=LS.get('user',null);
- if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&saved.guest){enter(saved);return}
+ if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&saved.guest){if(guestBegin()){LS.del('user');showLogin('Your guest data was erased after 10 days. You can start again as a guest, or create a free account.');return}enter(saved);return}
  if(saved||note)showLogin(note||'Please sign in again.')})();
 
 /* Installable app: register the service worker so NorthStep opens offline and can be added to the home screen. */
