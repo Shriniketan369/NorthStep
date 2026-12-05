@@ -260,6 +260,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px}
 .frow{display:grid;grid-template-columns:150px 1fr 90px;gap:14px;align-items:center;padding:9px 0;font-size:0.875rem}
 .frow.nf{grid-template-columns:170px 1fr 50px}
 .frow small{text-align:right}
+.pdr{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.pdr:first-child{border-top:0}.pdr .tag{flex:none;margin-top:2px}
 .math{font-family:ui-monospace,Menlo,monospace;font-size:0.7812rem;background:var(--bg);padding:14px;border-radius:12px;line-height:1.8;overflow-x:auto;margin-top:12px}
 .acc{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin-bottom:12px;overflow:hidden;transition:border-color .3s}
 .acc.open{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
@@ -996,6 +997,21 @@ VIEWS.reports=m=>{
 /* ================= Report view ================= */
 VIEWS.report=(m,id)=>{const rep=reports().find(r=>r.id===id);if(!rep){VIEWS.reports(m);return}rep.type==='roadmap'?roadmapReport(m,rep):nicheReport(m,rep)};
 function factorRows(f){return f.map(x=>`<div class="frow"><div><b style="font-weight:500">${x.label}</b>${x.note?`<br><small style="font-size:0.7188rem">${x.note}</small>`:''}</div><div class="bar" role="img" aria-label="${x.label}: ${Math.round(x.v*100)} percent"><i data-w="${Math.round(x.v*100)}"></i></div><small>${Math.round(x.v*100)}%${x.w!=null?` × ${x.w}`:''}</small></div>`).join('')}
+/* Personal development (demo): fixed placeholder levels, no storage, no algorithm yet. */
+const PD_SKILLS=['Networking','Problem solving','Analytical thinking'];
+const PD_TIPS={
+ tech:['Share one small project and ask a developer for feedback.','Break each bug into the smallest failing case before fixing it.','Read a metric or log and say what it tells you, in one sentence.'],
+ design:['Show work in progress to one designer each week.','Write the problem a design solves before you open the tool.','Look at usage data or feedback and name one pattern.'],
+ business:['Book one short chat a month with someone in a role you want.','Turn a vague goal into three testable questions.','Compare two numbers and explain the gap in plain words.'],
+ health:['Join one professional group or ward-level forum.','Walk through a case: what is known, unknown, and the next safe step.','Check a claim against the source study before you accept it.'],
+ research:['Email one author of a paper you liked with a specific question.','State your question so it could be proven wrong.','Re-run one analysis with a different method and compare.'],
+ education:['Visit another teacher’s class or join a teaching community.','Plan from the learner’s mistake back to the lesson.','Look at one set of results and pick what to change first.']
+};
+function devCard(dom){
+ const tips=PD_TIPS[dom]||PD_TIPS.tech;
+ return `<div class="card rise pd" style="margin-top:18px"><div class="rrow"><div class="grow"><h3 style="margin:0">Personal development</h3><small>Skills that help in every role</small></div><span class="tag n">Demo</span></div>
+ <div style="margin-top:14px">${PD_SKILLS.map((n,i)=>`<div class="pdr"><div class="grow"><b>${n}</b><br><small>${esc(tips[i])}</small></div><span class="tag n" aria-label="${n}: Intermediate, demo value">Intermediate</span></div>`).join('')}</div>
+ <p class="muted" style="margin-top:12px;font-size:.8125rem">Demo values. They are not based on your answers yet.</p></div>`}
 function roadmapReport(m,rep){
  const a=rep.a,r=compute(a),ph=buildPhases(a,r),D=r.D,tr=D.tracks[a.track]||Object.values(D.tracks)[0];
  const target=new Date(Date.now()+r.weeks*7*864e5).toLocaleDateString(undefined,{month:'long',year:'numeric'});
@@ -1015,7 +1031,7 @@ function roadmapReport(m,rep){
    <div class="res" style="margin-top:12px">${D.roles.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
    <p style="margin-top:16px" class="muted">${D.day}</p>
    <h3 style="margin-top:22px">Watch-outs for you</h3><div style="margin-top:10px">${(a.blockers||[]).map(b=>`<div class="tip"><b>${b}</b>${BLOCK[b]}</div>`).join('')||(a.tp?'':'<small>None selected.</small>')}${a.tp&&TPS[a.tp]?`<div class="tip"><b>When you’ll study: ${esc(a.tp.toLowerCase())}</b>${TPS[a.tp]}</div>`:''}</div></div></div>
- ${pivotCard(a)}<div class="sec rise">Your roadmap</div>
+ ${devCard(a.domain)}${pivotCard(a)}<div class="sec rise">Your roadmap</div>
  <div class="card rise" id="prog-sec" style="padding:18px 22px;margin-bottom:14px"><div class="row" style="padding:0;border:0"><b>Progress</b><div class="grow"><div class="bar" id="pgbar"><i id="pgb" data-w="0"></i></div></div><small id="pgt"></small></div></div>
  <div id="phases">${ph.map((p,i)=>`<div class="acc rise ${i===OI?'open':''}" data-p="${i}"><button aria-expanded="${i===OI}" aria-controls="ph-${i}"><span class="num">${i+1}</span><span class="grow"><b>${esc(p.t)}</b><br><small>~${p.w} week${p.w>1?'s':''} · ${p.s.length} steps</small></span>${svg('chev','chev')}</button>
   <div class="in" id="ph-${i}"><div><div class="pad">${p.s.map((s,j)=>`<button class="step ${rep.done[i+'-'+j]?'on':''}" role="checkbox" aria-checked="${!!rep.done[i+'-'+j]}" data-k="${i}-${j}"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>${esc(s)}</span></button>`).join('')}
@@ -1286,6 +1302,7 @@ VIEWS.home=m=>{
   ${ns.ph.r&&ns.ph.r.length?`<div><h4>Resources for this phase</h4><div class="res">${ns.ph.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div>`:''}</div>`:rep?'<h2>Every step is done.</h2><p class="muted" style="margin:8px 0 16px">Re-check your fit or try a pivot.</p><button class="btn" data-go="pivot">Explore a pivot</button>':'<h2>No roadmap yet.</h2><p class="muted" style="margin:8px 0 16px">Answer a few questions and we’ll plan your first phase.</p><button class="btn" data-go="builder">Build a roadmap</button>'}</div>
  ${progCard}</div>
  <div class="card lift rise" data-go="pivot" role="button" tabindex="0" style="margin-top:18px"><div class="rrow"><div class="ico" style="margin:0">${svg('swap')}</div><div class="grow"><h3 style="margin:0 0 2px">Changing direction?</h3><p class="muted">Pivot maps what you’ve already learned onto a new path, so none of that time is wasted.</p></div><span class="link" aria-hidden="true">See what carries over ${svg('arrow')}</span></div></div>
+ ${devCard(rep?rep.a.domain:'tech')}
  <div class="grid g2" style="margin-top:18px"><div class="card rise"><h3>This week</h3><p class="muted" id="dc" style="margin-bottom:12px">${days.filter(Boolean).length} of 5 practice days</p><div class="days">${['M','T','W','T','F','S','S'].map((d,i)=>`<button data-d="${i}" aria-pressed="${!!days[i]}" class="${days[i]?'on':''}">${d}</button>`).join('')}</div></div>
  <div class="card rise"><h3>Fit indicator</h3>${rep&&rep.score==null?`<p class="muted" style="margin-top:12px">${FIT_MSG()}</p>`:rep?`<div class="bar" style="margin:14px 0 8px;position:relative"><i style="position:absolute;left:${lo}%;width:${hi-lo}%"></i></div><b>Indicative range ${lo} to ${hi}</b><p style="margin-top:6px"><span class="tag n">Preview, not yet calibrated</span></p><p style="margin-top:8px"><button class="link" data-go="trust" type="button">What does this mean?</button></p>`:'<p class="muted">Appears after your first roadmap.</p>'}</div></div>
  <div class="grid g2" style="margin-top:18px">${[['discover','compass','Niche finder','Not sure of your field? Check your result clarity'],['reports','file','Reports','Print or copy a summary']].map(x=>`<div class="card lift rise" data-go="${x[0]}" role="button" tabindex="0"><div class="ico">${svg(x[1])}</div><h3>${x[2]}</h3><p class="muted">${x[3]}</p></div>`).join('')}</div></div>`;
