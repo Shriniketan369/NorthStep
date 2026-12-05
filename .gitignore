@@ -1,0 +1,10 @@
+# Never commit personal data or secrets (this repo is public)
+*.csv
+northstep-backup-*
+.env
+.env.*
+*.jks
+*.keystore
+*.pem
+supabase/.temp/
+node_modules/
