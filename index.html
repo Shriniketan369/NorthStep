@@ -1077,7 +1077,7 @@ VIEWS.settings=m=>{
  <div class="card rise" style="margin-top:18px"><h3>About NorthStep</h3><div class="sline"><div><b>How NorthStep stays honest</b><br><small>What the numbers mean, what is still a stand-in, and what is coming.</small></div><button class="btn ghost" id="stt" type="button">Read</button></div>${CFG.prepay?'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Pre-pay for early access</b><br><small>Hold your place in the closed beta.</small></div><button class="btn ghost" id="stp" type="button">Open</button></div>':''}</div>
  <div class="card rise" style="margin-top:18px"><h3>Profile</h3><div class="sline"><div style="display:flex;align-items:center;gap:14px"><button class="avb" id="savb" type="button" aria-label="Upload photo"><span class="av lg" id="sav" aria-hidden="true"></span><span class="avh" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></button><div style="min-width:0"><b dir="auto" style="overflow-wrap:anywhere">${esc(user.name)}</b><br><small dir="auto" style="overflow-wrap:anywhere">${esc(user.guest?'Saved on this device':user.email)}</small></div></div><div style="display:flex;gap:8px;flex:none"><button class="btn ghost sm" id="sph" data-phl type="button">Upload photo</button><button class="btn ghost sm" id="spr" data-phr type="button" hidden>Remove</button></div></div><div class="err" id="spe" role="alert"></div><input type="file" id="spf" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="sline" style="border-top:1px solid var(--line)"><div><b>Name</b><br><small>How we greet you</small></div><button class="btn ghost sm" id="sen" type="button">Edit</button></div>
-  ${user.guest?'':'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Password</b><br><small>Use at least 10 characters.</small></div><button class="btn ghost sm" id="spw" type="button">Change</button></div>'}</div>
+  ${user.guest?'':'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Password</b><br><small>Use at least 10 characters.</small></div><button class="btn ghost sm" id="spw" type="button">Change</button></div><div class="sline" style="border-top:1px solid var(--line)"><div><b>Two-step sign-in</b><br><small>Ask for a code from an authenticator app when you sign in.</small></div><button class="btn ghost sm" id="smfa" type="button" disabled>…</button></div>'}</div>
  <div class="card rise" style="margin-top:18px"><h3>Account</h3><div class="sline"><div><b dir="auto" style="overflow-wrap:anywhere">${esc(user.name)}</b><br><small dir="auto" style="overflow-wrap:anywhere">${esc(user.email)}</small></div><button class="btn ghost" id="so">Sign out</button></div>
   ${user.guest?'<p style="margin-top:2px"><small>Guest data stays on this device. Create an account to save your answers and progress to the cloud.</small></p>':'<div class="sline"><div><b>Download my data</b><br><small>Everything saved to your account, as a Word or PDF file.</small></div><div style="display:flex;gap:8px;flex:none"><button class="btn ghost sm" id="dl" type="button">Word (.docx)</button><button class="btn ghost sm" id="dlp" type="button">PDF</button></div></div><div class="err" id="dle" role="alert"></div>'}
   ${user.guest?'<div class="sline" style="border-top:1px solid var(--line);margin-top:10px"><div><b>Reset demo data</b><br><small>Restore the sample reports</small></div><button class="btn ghost" id="rs">Reset</button></div>':''}
@@ -1091,7 +1091,7 @@ VIEWS.settings=m=>{
  $('#sndv').oninput=e=>SFX.set({v:+e.target.value/100});$('#sndv').onchange=()=>SFX.play('tick');
  $('#calm').onclick=e=>{theme.calm=!theme.calm;e.currentTarget.classList.toggle('on',theme.calm);e.currentTarget.setAttribute('aria-checked',String(theme.calm));applyTheme()};
  $$('#tsz button',m).forEach(b=>b.onclick=()=>{theme.ts=+b.dataset.ts;applyTheme();$$('#tsz button',m).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})});
- paintAv($('#sav'));bindPhoto($('#sph'),$('#spr'),$('#spf'),$('#spe'));$('#savb').onclick=()=>$('#sph').click();$('#sen').onclick=askName;{const spw=$('#spw');if(spw)spw.onclick=askPassword}renderMe();
+ paintAv($('#sav'));bindPhoto($('#sph'),$('#spr'),$('#spf'),$('#spe'));$('#savb').onclick=()=>$('#sph').click();$('#sen').onclick=askName;{const spw=$('#spw');if(spw)spw.onclick=askPassword;const sm=$('#smfa');if(sm){mfaLabel(sm);sm.onclick=()=>mfaSettings(sm)}}renderMe();
  $('#so').onclick=()=>logout();$('#stt').onclick=()=>go('trust');const stp=$('#stp');if(stp)stp.onclick=()=>go('pay');const rsb=$('#rs');if(rsb)rsb.onclick=()=>{LS.del('reports');go('settings')};
  $('#dz').onclick=askDelete;{const dl=$('#dl');if(dl)dl.onclick=()=>downloadMine('docx');const dp=$('#dlp');if(dp)dp.onclick=()=>downloadMine('pdf')}
 };
@@ -1751,6 +1751,45 @@ async function ensureProfile(u){
  const row={user_id:u.id,country,age_band:band,consent_version:md.consent_version.slice(0,40)};
  if(typeof md.signup_source==='string'&&/^[a-z0-9_-]{1,60}$/.test(md.signup_source))row.signup_source=md.signup_source;
  const r=await CLOUD.from('profiles').insert(row);if(r.error&&r.error.code!=='23505')throw r.error}
+/* Two-step sign-in with an authenticator app (optional). Needs "TOTP" turned on in Supabase > Authentication > MFA. */
+const MFA={
+ async need(){try{const a=await CLOUD.auth.mfa.getAuthenticatorAssuranceLevel();return !!(a.data&&a.data.nextLevel==='aal2'&&a.data.currentLevel!=='aal2')}catch(e){return false}},
+ async factor(){try{const r=await CLOUD.auth.mfa.listFactors();return r.data&&r.data.totp&&r.data.totp[0]||null}catch(e){return null}},
+ async check(id,code){try{const c=await CLOUD.auth.mfa.challenge({factorId:id});if(c.error)return false;const v=await CLOUD.auth.mfa.verify({factorId:id,challengeId:c.data.id,code});return !v.error}catch(e){return false}},
+ codeField:`<div class="field"><label for="mdk">6-digit code</label><input class="input" id="mdk" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" data-first></div><div class="err" role="alert"></div>`,
+ ask(){return new Promise(res=>{let fin=false;const end=v=>{if(!fin){fin=true;res(v)}};
+  const s=openModal({title:'Enter your sign-in code',body:`<p class="muted" style="margin-bottom:12px">Open your authenticator app and type the 6-digit code for NorthStep.</p>${MFA.codeField}`,actions:'<button class="btn ghost" data-x type="button">Cancel</button><button class="btn" id="mds" type="button">Verify</button>'});
+  const inp=$('#mdk',s),b=$('#mds',s);let busy=false;
+  const mo=new MutationObserver(()=>{if(!document.body.contains(s)){mo.disconnect();end(false)}});mo.observe(document.body,{childList:true});
+  const run=async()=>{if(busy)return;const c=inp.value.replace(/\D/g,'');if(c.length!==6)return mdErr('Enter the 6 digits from your app.');
+   busy=true;b.disabled=true;b.textContent='Checking…';const f=await MFA.factor(),ok=f?await MFA.check(f.id,c):false;
+   if(ok){mo.disconnect();end(true);closeModal();return}
+   busy=false;b.disabled=false;b.textContent='Verify';mdErr('That code didn’t work. Check your app and try again. Codes change every 30 seconds.')};
+  b.onclick=run;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}}})}};
+async function mfaGate(){if(!CLOUD||!await MFA.need())return true;const ok=await MFA.ask();if(!ok)await CLOUD.auth.signOut().catch(()=>{});return ok}
+async function mfaSettings(btn){
+ const f=await MFA.factor();
+ if(f&&f.status==='verified'){
+  const s=openModal({title:'Turn off two-step sign-in?',body:'<p class="muted">Signing in will only need your password again. We don’t recommend this on a shared device.</p><div class="err" role="alert"></div>',actions:'<button class="btn ghost" data-x type="button">Keep it on</button><button class="btn" id="mds" type="button">Turn off</button>'});
+  $('#mds',s).onclick=async()=>{const b=$('#mds',s);b.disabled=true;let r;try{r=await CLOUD.auth.mfa.unenroll({factorId:f.id})}catch(e){r={error:e}}
+   if(r.error){b.disabled=false;return mdErr('We couldn’t turn it off. Sign out, sign in again with your code, then try again.')}
+   closeModal();notice('Two-step sign-in is off.');mfaLabel(btn)};return}
+ try{const all=await CLOUD.auth.mfa.listFactors();for(const x of (all.data&&all.data.all||[]))if(x.factor_type==='totp'&&x.status==='unverified')await CLOUD.auth.mfa.unenroll({factorId:x.id})}catch(e){}
+ let r;try{r=await CLOUD.auth.mfa.enroll({factorType:'totp',friendlyName:'NorthStep '+Date.now().toString(36)})}catch(e){r={error:e}}
+ if(r.error||!r.data||!r.data.totp)return notice('We couldn’t start the setup. Try again in a moment.');
+ const id=r.data.id,qr=String(r.data.totp.qr_code||''),key=String(r.data.totp.secret||'');
+ const s=openModal({title:'Set up two-step sign-in',body:`<p class="muted">1. Open an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password) and scan this code.</p>
+  ${/^data:image\/svg\+xml/.test(qr)?`<div style="text-align:center;margin:12px 0"><img src="${esc(qr)}" alt="QR code to add NorthStep to your authenticator app" width="168" height="168" style="background:#fff;padding:8px;border-radius:12px"></div>`:''}
+  <p class="muted" style="font-size:.8125rem">Can’t scan? Type this key into the app: <b style="font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere">${esc(key)}</b><br>Save the key somewhere safe. If you lose your phone and the key, we can’t reset it for you automatically.</p>
+  <p class="muted" style="margin:12px 0 4px">2. Type the 6-digit code it shows.</p>${MFA.codeField}`,actions:'<button class="btn ghost" data-x type="button">Cancel</button><button class="btn" id="mds" type="button">Turn on</button>'});
+ const inp=$('#mdk',s),b=$('#mds',s);let busy=false,ok=false;
+ const mo=new MutationObserver(()=>{if(!document.body.contains(s)){mo.disconnect();if(!ok)CLOUD.auth.mfa.unenroll({factorId:id}).catch(()=>{})}});mo.observe(document.body,{childList:true});
+ const run=async()=>{if(busy)return;const c=inp.value.replace(/\D/g,'');if(c.length!==6)return mdErr('Enter the 6 digits from your app.');
+  busy=true;b.disabled=true;b.textContent='Checking…';
+  if(await MFA.check(id,c)){ok=true;mo.disconnect();closeModal();notice('Two-step sign-in is on.');mfaLabel(btn);return}
+  busy=false;b.disabled=false;b.textContent='Turn on';mdErr('That code didn’t work. Check your app and try again.')};
+ b.onclick=run;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}}}
+async function mfaLabel(btn){if(!btn||!CLOUD)return;const f=await MFA.factor();if(document.body.contains(btn)){btn.textContent=f&&f.status==='verified'?'Turn off':'Set up';btn.disabled=false}}
 async function cloudEnter(u){await ensureProfile(u);const md=u.user_metadata||{};
  const usr=cleanUser({name:cleanText(md.name,40)||'Friend',email:u.email||'',uid:u.id});
  setScope(usr);LS.set('user',usr);LS.set('fvhold',LS.get('fv',0)===1?0:1);   /* hidden until the server says otherwise; also covers guest mode on this device */
@@ -1828,7 +1867,7 @@ $('#lf').onsubmit=async e=>{e.preventDefault();if(busy)return;
   if(mode==='up'){const r=await CLOUD.auth.signUp({email:em,password:pw,options:{data:meta,emailRedirectTo:SITE_URL}});
    if(r.error)msg=authMsg(r.error);else if(r.data&&r.data.session){await cloudEnter(r.data.session.user);done=true}else sent=true}
   else{const r=await CLOUD.auth.signInWithPassword({email:em,password:pw});
-   if(r.error)msg=authMsg(r.error);else{await cloudEnter(r.data.user);done=true}}}
+   if(r.error)msg=authMsg(r.error);else{if(!await mfaGate())msg='Sign-in was cancelled. Enter your password to try again.';else{await cloudEnter(r.data.user);done=true}}}}
  catch(x){msg=x&&x.message==='incomplete'?'Your account is missing some sign-up details. Please create it again.':'We couldn’t finish signing you in. Check your connection and try again.'}
  busy=false;btn.removeAttribute('aria-busy');btn.style.pointerEvents='';btn.innerHTML=`<span>${mode==='up'?'Create account':'Sign in'}</span>`;
  if(done){$('#lp').value='';return}
@@ -2035,7 +2074,7 @@ $('#fdb').onclick=openFeedback;
   if(ses){if(!REC)showRecovery();return}
   showLogin();setMode('rs');$('#lerr').textContent='This reset link has expired or was already used. Enter your email to get a new one.';return}
  if(/error_code=otp_expired|error_description=/.test(location.hash))note='That link has expired or was already used. Sign in, or choose “Forgot password?” to get a new link.';
- if(CLOUD){try{const g=await CLOUD.auth.getSession();if(g.data&&g.data.session){await cloudEnter(g.data.session.user);return}}catch(e){note=note||'We couldn’t finish signing you in. Check your connection and sign in again.'}}
+ if(CLOUD){try{const g=await CLOUD.auth.getSession();if(g.data&&g.data.session){if(!await mfaGate()){showLogin('Please sign in again.');return}await cloudEnter(g.data.session.user);return}}catch(e){note=note||'We couldn’t finish signing you in. Check your connection and sign in again.'}}
  const saved=LS.get('user',null);
  if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&saved.guest){if(guestBegin()){LS.del('user');showLogin('Your guest data was erased after 10 days. You can start again as a guest, or create a free account.');return}enter(saved);return}
  if(saved||note)showLogin(note||'Please sign in again.')})();
