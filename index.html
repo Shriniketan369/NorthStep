@@ -139,11 +139,29 @@ aside .brand{font-size:1.625rem;padding:0 12px 22px}
 .ppa.split{justify-content:space-between}
 .pp .mt b,.pp .mt small{display:block}.pp .mt b{line-height:1.25}
 .pp .btn.sm{padding:5px 10px}
+/* ---- UI patterns: bottom sheet, tooltip, popover, breadcrumbs, skeleton, empty state, pager ---- */
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:210px;padding:7px 10px;border-radius:8px;background:var(--text);color:var(--bg);font-size:0.75rem;font-weight:500;line-height:1.35;text-align:center;text-decoration:none;white-space:normal;opacity:0;pointer-events:none;transition:opacity .15s;z-index:60}
+[data-tip][data-tip-end]::after{left:auto;right:0;transform:none;text-align:left}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1}
+.pop{position:relative;display:inline-block;vertical-align:middle}
+.pop-b{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:0.75rem;font-weight:700;line-height:1;cursor:pointer}
+.pop-b:hover,.pop-b[aria-expanded=true]{background:var(--soft);color:var(--ink-accent)}
+.pop-p{position:absolute;z-index:70;top:calc(100% + 8px);left:0;width:min(280px,calc(100vw - 48px));padding:12px 14px;border-radius:12px;background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 16px 40px -12px rgba(0,0,0,.35);font-size:0.8438rem;font-weight:400;line-height:1.5;text-align:left}
+.pop-p[hidden]{display:none}.pop.end .pop-p{left:auto;right:0}
+.crumbs{margin-bottom:10px;font-size:0.8125rem}.crumbs ol{display:flex;flex-wrap:wrap;gap:4px 8px;list-style:none;padding:0;margin:0;align-items:center}
+.crumbs li+li::before{content:'›';margin-right:8px;color:var(--muted)}.crumbs a{color:var(--muted);text-decoration:none;cursor:pointer}.crumbs a:hover{color:var(--ink-accent);text-decoration:underline}.crumbs [aria-current]{color:var(--text);font-weight:600;overflow-wrap:anywhere}
+.skel{background:linear-gradient(90deg,var(--line) 25%,color-mix(in srgb,var(--line) 45%,var(--surface)) 50%,var(--line) 75%);background-size:200% 100%;animation:shim 1.4s linear infinite;border-radius:8px}
+@keyframes shim{to{background-position:-200% 0}}.nomo .skel{animation:none}
+.empty{text-align:center;padding:36px 20px}.empty .ico{margin:0 auto 14px}.empty h3{margin-bottom:6px}.empty p{max-width:340px;margin:0 auto 16px}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px}.pager small{min-width:90px;text-align:center}
 .mdl-scrim{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45);animation:fade .2s both}
 .mdl{width:min(440px,100%);background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 24px 64px -16px rgba(0,0,0,.4);max-height:calc(100vh - 32px);overflow-y:auto}
 .mdl h3{font-size:1.25rem;margin-bottom:8px}.mdl .field{margin-top:14px}.mdl .err{min-height:0}
 .mdl-act{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
 @keyframes fade{from{opacity:0}}
+@media(max-width:600px){.mdl-scrim{place-items:end center;padding:0}.mdl{width:100%;border-radius:20px 20px 0 0;border-bottom:0;max-height:88vh;padding-bottom:max(24px,env(safe-area-inset-bottom));animation:sheet .28s cubic-bezier(.2,.8,.2,1) both}.mdl::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 14px}}
+@keyframes sheet{from{transform:translateY(48px);opacity:0}}
 #ntc{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:0.875rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:300;max-width:calc(100vw - 32px)}
 #ntc.on{opacity:1;transform:translate(-50%,0)}
 /* Today and roadmap cards */
@@ -991,6 +1009,21 @@ VIEWS.reports=m=>{
 /* ================= Report view ================= */
 VIEWS.report=(m,id)=>{const rep=reports().find(r=>r.id===id);if(!rep){VIEWS.reports(m);return}rep.type==='roadmap'?roadmapReport(m,rep):nicheReport(m,rep)};
 function factorRows(f){return f.map(x=>`<div class="frow"><div><b style="font-weight:500">${x.label}</b>${x.note?`<br><small style="font-size:0.7188rem">${x.note}</small>`:''}</div><div class="bar" role="img" aria-label="${x.label}: ${Math.round(x.v*100)} percent"><i data-w="${Math.round(x.v*100)}"></i></div><small>${Math.round(x.v*100)}%${x.w!=null?` × ${x.w}`:''}</small></div>`).join('')}
+/* ---- UI helpers ---- */
+const crumbs=a=>`<nav class="crumbs" aria-label="Breadcrumb"><ol>${a.map((c,i)=>i<a.length-1?`<li><a role="link" tabindex="0" data-crumb="${esc(c[1])}">${esc(c[0])}</a></li>`:`<li><span aria-current="page">${esc(c[0])}</span></li>`).join('')}</ol></nav>`;
+const popHelp=(id,label,text,end)=>`<span class="pop${end?' end':''}"><button type="button" class="pop-b" data-pop="${id}" aria-expanded="false" aria-controls="${id}" aria-label="${esc(label)}">?</button><span class="pop-p" id="${id}" role="region" aria-label="${esc(label)}" hidden>${text}</span></span>`;
+const skelCards=n=>`<div class="grid" aria-busy="true" aria-label="Loading your saved reports">${Array.from({length:n},()=>'<div class="card"><div class="skel" style="height:18px;width:60%"></div><div class="skel" style="height:12px;width:35%;margin-top:12px"></div><div class="skel" style="height:8px;width:100%;margin-top:18px"></div></div>').join('')}</div>`;
+const emptyState=(ic,t,tx,btn,view)=>`<div class="card rise empty"><div class="ico">${svg(ic)}</div><h3>${esc(t)}</h3><p class="muted">${esc(tx)}</p>${btn?`<button class="btn" type="button" data-egp="${view}">${esc(btn)}</button>`:''}</div>`;
+document.addEventListener('click',e=>{
+ const c=e.target.closest&&e.target.closest('[data-crumb]');if(c){go(c.dataset.crumb);return}
+if(e.target.closest&&e.target.closest('.pop-p'))return;
+ const b=e.target.closest&&e.target.closest('[data-pop]'),open=b&&b.getAttribute('aria-expanded')==='true';
+ $$('[data-pop][aria-expanded=true]').forEach(x=>{x.setAttribute('aria-expanded','false');const p=document.getElementById(x.dataset.pop);if(p)p.hidden=true});
+ if(b&&!open){b.setAttribute('aria-expanded','true');const p=document.getElementById(b.dataset.pop);if(p){p.hidden=false;p.style.transform='';const r=p.getBoundingClientRect();let dx=0;if(r.right>innerWidth-12)dx=innerWidth-12-r.right;if(r.left+dx<12)dx=12-r.left;if(dx)p.style.transform=`translateX(${dx}px)`}}
+ const g=e.target.closest&&e.target.closest('[data-egp]');if(g){if(g.dataset.egp==='reports')RF='all';go(g.dataset.egp)}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){const o=$('[data-pop][aria-expanded=true]');if(o){o.setAttribute('aria-expanded','false');const p=document.getElementById(o.dataset.pop);if(p)p.hidden=true;o.focus()}}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-crumb]')){e.preventDefault();go(e.target.dataset.crumb)}});
 /* Personal development (demo): fixed placeholder levels, no storage, no algorithm yet. */
 const PD_SKILLS=['Networking','Problem solving','Analytical thinking'];
 const PD_TIPS={
@@ -1003,8 +1036,8 @@ const PD_TIPS={
 };
 function devCard(dom){
  const tips=PD_TIPS[dom]||PD_TIPS.tech;
- return `<div class="card rise pd" style="margin-top:18px"><div class="rrow"><div class="grow"><h3 style="margin:0">Personal development</h3><small>Skills that help in every role</small></div><span class="tag n">Demo</span></div>
- <div style="margin-top:14px">${PD_SKILLS.map((n,i)=>`<div class="pdr"><div class="grow"><b>${n}</b><br><small>${esc(tips[i])}</small></div><span class="tag n" aria-label="${n}: Intermediate, demo value">Intermediate</span></div>`).join('')}</div>
+ return `<div class="card rise pd" style="margin-top:18px"><div class="rrow"><div class="grow"><h3 style="margin:0">Personal development ${popHelp('pdhelp','About personal development levels','These skills help in any role. The levels are placeholders for now. Later they will come from your own answers and progress.')}</h3><small>Skills that help in every role</small></div><span class="tag n" tabindex="0" data-tip="Demo values. Not based on your answers yet." data-tip-end>Demo</span></div>
+ <div style="margin-top:14px">${PD_SKILLS.map((n,i)=>`<div class="pdr"><div class="grow"><b>${n}</b><br><small>${esc(tips[i])}</small></div><span class="tag n" tabindex="0" data-tip="Demo value. Not based on your answers yet." data-tip-end aria-label="${n}: Intermediate, demo value">Intermediate</span></div>`).join('')}</div>
  <p class="muted" style="margin-top:12px;font-size:.8125rem">Demo values. They are not based on your answers yet.</p></div>`}
 function roadmapReport(m,rep){
  const a=rep.a,r=compute(a),ph=buildPhases(a,r),D=r.D,tr=D.tracks[a.track]||Object.values(D.tracks)[0];
@@ -1370,7 +1403,7 @@ VIEWS.pay=m=>{
 /* ================= v4: Trust ================= */
 VIEWS.trust=m=>{
  const roadmap=[['Adaptive AI questions','Next question chosen by a model from your earlier answers','Rule-based now','Planned'],['Resources grounded by RAG','Each suggestion links to a checked source','Not built yet','Planned'],['Accounts and sync','Same journey on every device','Sign-in and syncing are working','Live'],['Calibrated fit indicator','Fit range checked against real outcomes','Early match score, not yet tested on real results','Planned'],['Course discounts','Partner prices, always disclosed','Neutrality to be solved first','On hold'],['Payments and invoices','Real checkout with receipts','Provider not chosen','Planned']];
- m.innerHTML=`<div class="wrap" style="max-width:860px"><div class="head rise"><h1>How NorthStep stays honest</h1><p>What the numbers mean, what is still a stand-in, and what is coming.</p></div>
+ m.innerHTML=`<div class="wrap" style="max-width:860px">${crumbs([['Settings','settings'],['How NorthStep stays honest','']])}<div class="head rise"><h1>How NorthStep stays honest</h1><p>What the numbers mean, what is still a stand-in, and what is coming.</p></div>
  <div class="grid g2"><div class="card rise"><div class="ico">${svg('target')}</div><h3>What the fit indicator is</h3><p class="muted">An early match score for how well a path suits your answers and limits. We want to learn whether it matches who completes their roadmap and says it fits. That has not been tested on real results yet. It never predicts jobs or pay.</p></div>
  <div class="card rise"><div class="ico">${svg('chart')}</div><h3>How we plan to test it</h3><p class="muted">The goal is calibration: if we later give a 70% chance, about 70 in 100 such people should succeed. We will check this against real results using Brier score and calibration error.</p></div>
  <div class="card rise"><div class="ico">${svg('shield')}</div><h3>Known limits</h3><p class="muted">There are not enough real results to test the score yet, and each one takes at least three weeks to arrive. Early testers may not represent everyone. Until the score passes its checks, it stays marked “Preview, not yet calibrated”.</p></div>
@@ -1385,20 +1418,22 @@ function backBar(m,def){const w=$('.wrap',m);if(!w)return;const p=prevV&&prevV.v
 /* ================= v4: Reports ================= */
 let RF='all';
 const summary=r=>r.type==='roadmap'?(r.score==null?`${r.title}: ${progressOf(r)}% complete.`:`${r.title}: fit indicator around ${r.score} (preview, not yet calibrated), ${progressOf(r)}% complete.`):`${r.title}: result clarity ${r.score}%.`;
+let RPG=0;
 VIEWS.reports=m=>{
- const all=reports(),list=RF==='all'?all:all.filter(r=>r.type===RF),rm=all.filter(r=>r.type==='roadmap'),steps=rm.reduce((s,r)=>s+Object.keys(r.done||{}).length,0);
+ const all=reports(),list=RF==='all'?all:all.filter(r=>r.type===RF),PER=6,pages=Math.max(1,Math.ceil(list.length/PER)),pg=Math.min(RPG,pages-1),show=list.slice(pg*PER,pg*PER+PER),loading=cloudOn()&&!smeta().pulled&&!all.length&&!(SYNC.fail>=1),rm=all.filter(r=>r.type==='roadmap'),steps=rm.reduce((s,r)=>s+Object.keys(r.done||{}).length,0);
  m.innerHTML=`<div class="wrap"><div class="head rise"><h1>Reports</h1><p>${me().guest?'Everything you’ve generated, saved on this device.':'Everything you’ve generated, saved to your account.'}${me().guest&&all.some(isDemo)?' <span class="tag dm">Demo data</span>':''}</p></div>
  <div class="grid g3 k3"><div class="card rise stat"><b>${all.length}</b><small>reports</small></div><div class="card rise stat"><b>${steps}</b><small>steps completed</small></div><div class="card rise stat"><b>${all.filter(r=>r.type==='niche').length}</b><small>niche analyses</small></div></div>
  <div class="seg" style="margin-top:20px" id="rf">${[['all','All'],['roadmap','Roadmaps'],['niche','Niche analyses']].map(x=>`<button data-f="${x[0]}" class="${RF===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
- ${list.length?`<div class="grid">${list.map(r=>`<div class="card lift rise" data-open="${r.id}"><div class="row rrow" style="padding:0;border:0"><div class="ico" style="margin:0">${svg(r.type==='roadmap'?'route':'compass')}</div><div class="grow"><button type="button" class="rlink"><b style="font-size:1rem">${esc(r.title)}</b><br><small>${r.type==='roadmap'?'Roadmap':'Niche analysis'} · ${fmt(r.created)}</small></button></div>${r.score==null?`<span class="tag n">${FIT_TAG()}</span>`:`${levelTag(r.score,r.type)}${r.type==='roadmap'?'<span class="tag n">Preview</span>':''}<b class="rpct" aria-label="${r.score} percent ${r.type==='roadmap'?'fit':'clarity'}">${r.score}%</b>`}<span class="racts"><button class="link" data-copy="${r.id}">Copy</button><button class="link" data-del="${r.id}" aria-label="Delete ${esc(r.title)}" style="color:var(--muted)">Delete</button></span></div>${r.type==='roadmap'?`<div class="bar" style="margin-top:14px"><i data-w="${progressOf(r)}"></i></div><small>${progressOf(r)}% complete</small>`:''}</div>`).join('')}</div>`:'<div class="card rise"><p class="muted">Nothing here yet. Build a roadmap or take the Niche Finder.</p></div>'}</div>`;
+ ${loading?(window.__skel=1,skelCards(3)):list.length?`<div class="grid">${show.map(r=>`<div class="card lift rise" data-open="${r.id}"><div class="row rrow" style="padding:0;border:0"><div class="ico" style="margin:0">${svg(r.type==='roadmap'?'route':'compass')}</div><div class="grow"><button type="button" class="rlink"><b style="font-size:1rem">${esc(r.title)}</b><br><small>${r.type==='roadmap'?'Roadmap':'Niche analysis'} · ${fmt(r.created)}</small></button></div>${r.score==null?`<span class="tag n">${FIT_TAG()}</span>`:`${levelTag(r.score,r.type)}${r.type==='roadmap'?'<span class="tag n">Preview</span>':''}<b class="rpct" aria-label="${r.score} percent ${r.type==='roadmap'?'fit':'clarity'}">${r.score}%</b>`}<span class="racts"><button class="link" data-copy="${r.id}">Copy</button><button class="link" data-del="${r.id}" aria-label="Delete ${esc(r.title)}" style="color:var(--muted)">Delete</button></span></div>${r.type==='roadmap'?`<div class="bar" style="margin-top:14px"><i data-w="${progressOf(r)}"></i></div><small>${progressOf(r)}% complete</small>`:''}</div>`).join('')}</div>${pages>1?`<nav class="pager" aria-label="Pages of reports"><button class="btn ghost sm" id="pgp" type="button" ${pg===0?'disabled':''}>Previous</button><small aria-live="polite">Page ${pg+1} of ${pages}</small><button class="btn ghost sm" id="pgn" type="button" ${pg>=pages-1?'disabled':''}>Next</button></nav>`:''}`:RF==='all'?emptyState('file','No reports yet','Build a roadmap or take the Niche Finder and it will show up here.','Build a roadmap','builder'):emptyState('compass','Nothing in this filter','Try another filter, or create a new one.','Show all','reports')}</div>`;
  $$('[data-open]',m).forEach(e=>e.onclick=()=>go('report',e.dataset.open));
  $$('[data-del]',m).forEach(e=>e.onclick=ev=>{ev.stopPropagation();saveReports(reports().filter(r=>r.id!==e.dataset.del));go('reports')});
  $$('[data-copy]',m).forEach(e=>e.onclick=ev=>{ev.stopPropagation();const r=all.find(x=>x.id===e.dataset.copy);copyTxt(r?summary(r):'').then(ok=>{e.textContent=ok?'Copied':'Unavailable';setTimeout(()=>e.textContent='Copy',1800)})});
- $$('#rf button').forEach(b=>b.onclick=()=>{RF=b.dataset.f;VIEWS.reports(m);reveal(m)});
+ $$('#rf button').forEach(b=>b.onclick=()=>{RF=b.dataset.f;RPG=0;VIEWS.reports(m);reveal(m)});
+ {const pp=$('#pgp',m),pn=$('#pgn',m);if(pp)pp.onclick=()=>{RPG=Math.max(0,pg-1);VIEWS.reports(m);reveal(m);m.scrollTop=0};if(pn)pn.onclick=()=>{RPG=pg+1;VIEWS.reports(m);reveal(m);m.scrollTop=0}}
 };
 function CALC_HTML(rep){return ''}   /* the step-by-step maths is no longer shown */
 const _rv=VIEWS.report;
-VIEWS.report=(m,id)=>{_rv(m,id);const rep=reports().find(r=>r.id===id),w=$('.wrap',m);$$('[data-trust]',m).forEach(b=>b.onclick=()=>go('trust'));if(!w)return;if(!rep){w.insertAdjacentHTML('afterbegin','<div class="tip" role="status"><b>We couldn’t find that report</b>It may have been deleted, or it was saved on another device.</div>');return}const a=rep.a||{},dq=[...(a.dq1||[]),a.dq2].filter(Boolean);
+VIEWS.report=(m,id)=>{_rv(m,id);const rep=reports().find(r=>r.id===id),w=$('.wrap',m);if(w&&rep&&!$('.crumbs',w))w.insertAdjacentHTML('afterbegin',`<div class="noprint">${crumbs([['Reports','reports'],[rep.title,'']])}</div>`);$$('[data-trust]',m).forEach(b=>b.onclick=()=>go('trust'));if(!w)return;if(!rep){w.insertAdjacentHTML('afterbegin','<div class="tip" role="status"><b>We couldn’t find that report</b>It may have been deleted, or it was saved on another device.</div>');return}const a=rep.a||{},dq=[...(a.dq1||[]),a.dq2].filter(Boolean);
  w.insertAdjacentHTML('beforeend',`<div class="card rise noprint" style="margin-top:18px"><h3>Take this with you</h3><div class="tw"><button class="btn" id="rp">${svg('print')} Print or save as PDF</button> <button class="btn ghost" id="rc">${svg('copy')} Copy summary</button> <button class="btn ghost" id="sh">${svg('link')} Share link</button></div></div>${dq.length?`<div class="card rise" style="margin-top:18px"><h3>Your field-specific answers</h3><p style="margin-top:8px">${dq.map(x=>`<span class="sk c">${esc(x)}</span>`).join('')}</p></div>`:''}${rep.type==='roadmap'?CALC_HTML(rep):''}`);
  $('#rp').onclick=()=>window.print();$('#sh').onclick=()=>openShare(rep);$('#rc').onclick=e=>{const b=e.currentTarget,h=b.innerHTML;copyTxt(summary(rep)).then(ok=>{b.textContent=ok?'Copied':'Unavailable';setTimeout(()=>b.innerHTML=h,1800)})}};
 
@@ -1553,6 +1588,7 @@ function notifySync(){const m=smeta();
  SYNC.msg=SYNC.future?'Your account has data from a newer version of NorthStep. Reload this page to update.'
   :SYNC.fail>=1&&!m.pulled?'We couldn’t load your saved data yet. We’ll keep trying. Anything you add now is kept and merged in.'
   :SYNC.fail>=2&&m.dirty?'We couldn’t reach your account just now. Your changes are kept on this device and will be saved when the connection is back.':'';
+ if(window.__skel&&(m.pulled||SYNC.fail>=1)&&state.view==='reports'){window.__skel=0;VIEWS.reports(main);reveal(main)}
  if(window.__bn)window.__bn();const s=$('#pps');if(s)s.textContent=syncText()}
 function syncText(){const u=me();if(u.guest)return 'On this device only';const m=smeta();
  if(SYNC.p)return 'Saving…';if(m.dirty)return 'Waiting to save';if(!m.pulled)return 'Not loaded yet';
