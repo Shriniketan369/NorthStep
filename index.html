@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: 'self'; connect-src https://zrtiqzsytbnjnkgoieef.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -24,7 +24,8 @@
 --ink-accent:color-mix(in srgb,var(--accent) 62%,var(--text));
 --soft:color-mix(in srgb,var(--accent) 12%,var(--surface));--serif:'Fraunces',Georgia,serif}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+html,body{height:100%}@supports(height:100dvh){html,body{height:100dvh}}
+img{max-width:100%}
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:0.9375rem;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .5s var(--ease),color .5s var(--ease)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input{font:inherit;color:inherit}
@@ -160,7 +161,9 @@ aside .brand{font-size:1.625rem;padding:0 12px 22px}
 .mdl h3{font-size:1.25rem;margin-bottom:8px}.mdl .field{margin-top:14px}.mdl .err{min-height:0}
 .mdl-act{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
 @keyframes fade{from{opacity:0}}
+@supports(height:100dvh){.mdl{max-height:calc(100dvh - 32px)}}
 @media(max-width:600px){.mdl-scrim{place-items:end center;padding:0}.mdl{width:100%;border-radius:20px 20px 0 0;border-bottom:0;max-height:88vh;padding-bottom:max(24px,env(safe-area-inset-bottom));animation:sheet .28s cubic-bezier(.2,.8,.2,1) both}.mdl::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 14px}}
+@supports(height:100dvh){@media(max-width:600px){.mdl{max-height:88dvh}}}
 @keyframes sheet{from{transform:translateY(48px);opacity:0}}
 #ntc{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:0.875rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:300;max-width:calc(100vw - 32px)}
 #ntc.on{opacity:1;transform:translate(-50%,0)}
@@ -1009,6 +1012,12 @@ VIEWS.reports=m=>{
 /* ================= Report view ================= */
 VIEWS.report=(m,id)=>{const rep=reports().find(r=>r.id===id);if(!rep){VIEWS.reports(m);return}rep.type==='roadmap'?roadmapReport(m,rep):nicheReport(m,rep)};
 function factorRows(f){return f.map(x=>`<div class="frow"><div><b style="font-weight:500">${x.label}</b>${x.note?`<br><small style="font-size:0.7188rem">${x.note}</small>`:''}</div><div class="bar" role="img" aria-label="${x.label}: ${Math.round(x.v*100)} percent"><i data-w="${Math.round(x.v*100)}"></i></div><small>${Math.round(x.v*100)}%${x.w!=null?` × ${x.w}`:''}</small></div>`).join('')}
+/* Typed text survives a reload, a rotation or the browser discarding the tab (kept for this tab only). */
+const DR={get(k){try{return sessionStorage.getItem('ns_dr_'+k)||''}catch(e){return ''}},set(k,v){try{v?sessionStorage.setItem('ns_dr_'+k,v):sessionStorage.removeItem('ns_dr_'+k)}catch(e){}},
+ bind(el,k){if(!el)return;if(!el.value){const v=DR.get(k);if(v){el.value=v;el.dispatchEvent(new Event('input'))}}el.addEventListener('input',()=>DR.set(k,el.value))}};
+/* When the keyboard opens, keep the field being typed in on screen. */
+document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.matches||!t.matches('textarea,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file])'))return;
+ setTimeout(()=>{try{if(document.activeElement===t)t.scrollIntoView({block:'nearest',behavior:'auto'})}catch(_){}},350)});
 /* ---- UI helpers ---- */
 const crumbs=a=>`<nav class="crumbs" aria-label="Breadcrumb"><ol>${a.map((c,i)=>i<a.length-1?`<li><a role="link" tabindex="0" data-crumb="${esc(c[1])}">${esc(c[0])}</a></li>`:`<li><span aria-current="page">${esc(c[0])}</span></li>`).join('')}</ol></nav>`;
 const popHelp=(id,label,text,end)=>`<span class="pop${end?' end':''}"><button type="button" class="pop-b" data-pop="${id}" aria-expanded="false" aria-controls="${id}" aria-label="${esc(label)}">?</button><span class="pop-p" id="${id}" role="region" aria-label="${esc(label)}" hidden>${text}</span></span>`;
@@ -1107,7 +1116,7 @@ VIEWS.settings=m=>{
   <div class="sline" style="border-top:1px solid var(--line)"><div><b id="calm-l">Calm mode</b><br><small>Turn off animations and transitions</small></div><button class="tg ${theme.calm?'on':''}" id="calm" type="button" role="switch" aria-checked="${!!theme.calm}" aria-labelledby="calm-l"></button></div>
   <div class="sline" style="border-top:1px solid var(--line)"><div><b id="snd-l">Sound effects</b><br><small>Soft sounds for taps, steps and payments. Calm mode also mutes them.</small></div><button class="tg ${SFX.pref().on?'on':''}" id="snd" type="button" role="switch" aria-checked="${SFX.pref().on}" aria-labelledby="snd-l"></button></div>
   <div class="sline" style="border-top:1px solid var(--line)"><div><b>Sound volume</b></div><input type="range" id="sndv" aria-label="Sound volume" min="10" max="100" value="${Math.round(SFX.pref().v*100)}" style="width:180px"></div></div>
- <div class="card rise" style="margin-top:18px"><h3>About NorthStep</h3><div class="sline"><div><b>How NorthStep stays honest</b><br><small>What the numbers mean, what is still a stand-in, and what is coming.</small></div><button class="btn ghost" id="stt" type="button">Read</button></div>${CFG.prepay?'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Pre-pay for early access</b><br><small>Hold your place in the closed beta.</small></div><button class="btn ghost" id="stp" type="button">Open</button></div>':''}</div>
+ <div class="card rise" style="margin-top:18px"><h3>About NorthStep</h3><div class="sline"><div><b>How NorthStep stays honest</b><br><small>What the numbers mean, what is still a stand-in, and what is coming.</small></div><button class="btn ghost" id="stt" type="button">Read</button></div>${user.guest?'':'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Send feedback</b><br><small>Report a problem or share an idea. We read every note.</small></div><button class="btn ghost" id="sfb" type="button">Write</button></div>'}${CFG.prepay?'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Pre-pay for early access</b><br><small>Hold your place in the closed beta.</small></div><button class="btn ghost" id="stp" type="button">Open</button></div>':''}</div>
  <div class="card rise" style="margin-top:18px"><h3>Profile</h3><div class="sline"><div style="display:flex;align-items:center;gap:14px"><button class="avb" id="savb" type="button" aria-label="Upload photo"><span class="av lg" id="sav" aria-hidden="true"></span><span class="avh" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></button><div style="min-width:0"><b dir="auto" style="overflow-wrap:anywhere">${esc(user.name)}</b><br><small dir="auto" style="overflow-wrap:anywhere">${esc(user.guest?'Saved on this device':user.email)}</small></div></div><div style="display:flex;gap:8px;flex:none"><button class="btn ghost sm" id="sph" data-phl type="button">Upload photo</button><button class="btn ghost sm" id="spr" data-phr type="button" hidden>Remove</button></div></div><div class="err" id="spe" role="alert"></div><input type="file" id="spf" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="sline" style="border-top:1px solid var(--line)"><div><b>Name</b><br><small>How we greet you</small></div><button class="btn ghost sm" id="sen" type="button">Edit</button></div>
   ${user.guest?'':'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Password</b><br><small>Use at least 10 characters.</small></div><button class="btn ghost sm" id="spw" type="button">Change</button></div><div class="sline" style="border-top:1px solid var(--line)"><div><b>Two-step sign-in</b><br><small>Ask for a code from an authenticator app when you sign in.</small></div><button class="btn ghost sm" id="smfa" type="button" disabled>…</button></div>'}</div>
@@ -1125,7 +1134,8 @@ VIEWS.settings=m=>{
  $('#calm').onclick=e=>{theme.calm=!theme.calm;e.currentTarget.classList.toggle('on',theme.calm);e.currentTarget.setAttribute('aria-checked',String(theme.calm));applyTheme()};
  $$('#tsz button',m).forEach(b=>b.onclick=()=>{theme.ts=+b.dataset.ts;applyTheme();$$('#tsz button',m).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})});
  paintAv($('#sav'));bindPhoto($('#sph'),$('#spr'),$('#spf'),$('#spe'));$('#savb').onclick=()=>$('#sph').click();$('#sen').onclick=askName;{const spw=$('#spw');if(spw)spw.onclick=askPassword;const sm=$('#smfa');if(sm){mfaLabel(sm);sm.onclick=()=>mfaSettings(sm)}}renderMe();
- $('#so').onclick=()=>logout();$('#stt').onclick=()=>go('trust');const stp=$('#stp');if(stp)stp.onclick=()=>go('pay');const rsb=$('#rs');if(rsb)rsb.onclick=()=>{LS.del('reports');go('settings')};
+ $('#so').onclick=()=>logout();{const sf=$('#sfb');if(sf)sf.onclick=openFeedback}
+ $('#stt').onclick=()=>go('trust');const stp=$('#stp');if(stp)stp.onclick=()=>go('pay');const rsb=$('#rs');if(rsb)rsb.onclick=()=>{LS.del('reports');go('settings')};
  $('#dz').onclick=askDelete;{const dl=$('#dl');if(dl)dl.onclick=()=>downloadMine('docx');const dp=$('#dlp');if(dp)dp.onclick=()=>downloadMine('pdf')}
 };
 
@@ -1625,7 +1635,13 @@ function renderMe(){const u=me(),b=$('#meb');if(!$('#av'))return;paintAv($('#av'
  if(b){b.title=u.name+(u.guest?'':' · '+u.email);b.setAttribute('aria-label','Your profile: '+u.name)}
  paintAv($('#sav'));paintAv($('#pavi'));const has=!!avatarSrc();
  $$('[data-phl]').forEach(e=>e.textContent=has?'Change photo':'Upload photo');$$('[data-phr]').forEach(e=>e.hidden=!has);$$('.avb').forEach(e=>e.setAttribute('aria-label',has?'Change photo':'Upload photo'));fitMe()}
-function avatarFrom(file){return new Promise((res,rej)=>{
+/* Phone photos carry a rotation flag; read it so the picture is never sideways. Falls back to the plain image path. */
+function avatarFrom(file){
+ if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>8*1024*1024||!window.createImageBitmap)return avatarFromImg(file);
+ return createImageBitmap(file,{imageOrientation:'from-image'}).then(bm=>{const S=192,w=bm.width,h=bm.height;if(!w||!h)throw 0;
+  const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(w,h);x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(bm,(w-m)/2,(h-m)/2,m,m,0,0,S,S);if(bm.close)bm.close();
+  const d=c.toDataURL('image/jpeg',.85);if(!okAvatar(d))throw 0;return d}).catch(()=>avatarFromImg(file))}
+function avatarFromImg(file){return new Promise((res,rej)=>{
  if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))return rej('Choose a JPG, PNG or WebP picture.');
  if(file.size>8*1024*1024)return rej('That picture is too big. Choose one under 8 MB.');
  const fr=new FileReader();fr.onerror=()=>rej('We couldn’t read that file.');
@@ -1906,7 +1922,7 @@ $('#lf').onsubmit=async e=>{e.preventDefault();if(busy)return;
    if(r.error)msg=authMsg(r.error);else{if(!await mfaGate())msg='Sign-in was cancelled. Enter your password to try again.';else{await cloudEnter(r.data.user);done=true}}}}
  catch(x){msg=x&&x.message==='incomplete'?'Your account is missing some sign-up details. Please create it again.':'We couldn’t finish signing you in. Check your connection and try again.'}
  busy=false;btn.removeAttribute('aria-busy');btn.style.pointerEvents='';btn.innerHTML=`<span>${mode==='up'?'Create account':'Sign in'}</span>`;
- if(done){$('#lp').value='';return}
+ if(done){$('#lp').value='';DR.set('le','');DR.set('ln','');return}
  if(sent){setMode('in');$('#le').value=em;$('#lp').value='';ok.textContent='We sent a link to '+em+'. Open it to confirm your email, then sign in here. If you already have an account, just sign in.';return}
  fail(msg)};
 /* Day-21 check-in: the label (did this path work for you?) needs it, so it is asked for as soon as it opens. */
@@ -1920,12 +1936,13 @@ async function renderCheckin(m,rep){const host=$('#ckp',m);if(!host||!rep||!rep.
  ${rate('ck1','How well does this path fit you now?')}${rate('ck2','Did this field feel right? (optional)')}
  <div class="field"><label for="ckc">Anything you want to add? (optional)</label><textarea class="input" id="ckc" maxlength="1000" rows="3" style="resize:vertical"></textarea></div>
  <div class="err" id="cke" role="alert"></div><button class="btn" id="cks" type="button" disabled style="margin-top:8px">Send check-in</button></div>`;
+ DR.bind($('#ckc',host),'ckc');
  const pick={};$$('.days',host).forEach(g=>$$('button',g).forEach(b=>b.onclick=()=>{pick[g.id]=+b.dataset.n;$$('button',g).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',String(on))});$('#cks',host).disabled=!pick.ck1}));
  $('#cks',host).onclick=async()=>{const b=$('#cks',host);b.disabled=true;$('#cke',host).textContent='';
   const row={user_id:cuid(),roadmap_id:rep.cid,fit_rating:pick.ck1,niche_felt_right:pick.ck2||null,comment:cleanText($('#ckc',host).value,1000)||null};
   let er=null;try{const r=await CLOUD.from('checkins').insert(row);er=r.error}catch(x){er={code:''}}
   if(er&&er.code!=='23505'){$('#cke',host).textContent=er.code==='22023'?'The check-in opens on day 21. Please come back then.':'We couldn’t send that. Check your connection and try again.';b.disabled=false;return}
-  host.innerHTML='<div class="card rise" style="padding:14px 20px;margin-bottom:18px"><div class="rrow"><span class="tag">Day 21</span><span class="grow">Thanks, your check-in is in.</span></div></div>';refreshFV();CKD=false;CKT=Date.now();setDue()}}
+  DR.set('ckc','');host.innerHTML='<div class="card rise" style="padding:14px 20px;margin-bottom:18px"><div class="rrow"><span class="tag">Day 21</span><span class="grow">Thanks, your check-in is in.</span></div></div>';refreshFV();CKD=false;CKT=Date.now();setDue()}}
 {const _h=VIEWS.home;VIEWS.home=(m,x)=>{_h(m,x);renderCheckin(m,reports().filter(r=>r.type==='roadmap')[0])}}
 /* Two tabs open: signing out or changing data in one is reflected in the other. */
 window.addEventListener('storage',e=>{if(!e.key||e.key.indexOf('pb_')!==0)return;
@@ -2094,16 +2111,17 @@ function openFeedback(){
   <div class="field"><label for="fbt">Your note</label><textarea class="input" id="fbt" maxlength="1000" rows="5" style="resize:vertical" placeholder="What happened, and what did you expect?"></textarea><small id="fbc" style="display:block;text-align:right">0 / 1000</small></div>
   <div class="err" id="fbe" role="alert"></div>`,actions:'<button class="btn ghost" type="button" data-x>Cancel</button><button class="btn" type="button" id="fbs" data-first>Send</button>'});
  $$('.fkind .chip',sc).forEach(b=>b.onclick=()=>{kind=b.dataset.k;$$('.fkind .chip',sc).forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-checked',String(x===b))})});
- const ta=$('#fbt',sc);ta.oninput=()=>{$('#fbc',sc).textContent=ta.value.length+' / 1000'};setTimeout(()=>ta.focus(),40);
+ const ta=$('#fbt',sc);DR.bind(ta,'fbt');ta.oninput=()=>{$('#fbc',sc).textContent=ta.value.length+' / 1000'};setTimeout(()=>ta.focus(),40);
  $('#fbs',sc).onclick=async()=>{if(sending)return;const msg=cleanText(ta.value,1000);const er=$('#fbe',sc);er.textContent='';
   if(msg.length<5){er.textContent='Please write at least a few words.';return}
   sending=true;const b=$('#fbs',sc);b.disabled=true;let f=null;
   try{const r=await CLOUD.from('feedback').insert({user_id:me().uid,kind,message:msg,page:(state.view||'').replace(/[^a-z0-9_-]/g,'').slice(0,30)||null});f=r.error}catch(x){f=x||{}}
   sending=false;
   if(f){b.disabled=false;er.textContent=/too many/i.test(String(f.message||''))?'You’ve sent a lot of notes this hour. Please try again later.':'We couldn’t send that. Check your connection and try again.';return}
-  const md=$('.mdl');md.querySelectorAll(':scope > :not(h3):not(.mdl-act)').forEach(e=>e.remove());md.querySelector('h3').insertAdjacentHTML('afterend','<p style="margin:10px 0"><b>Thank you.</b> Your note is in. We read every one.</p>');
+  DR.set('fbt','');const md=$('.mdl');md.querySelectorAll(':scope > :not(h3):not(.mdl-act)').forEach(e=>e.remove());md.querySelector('h3').insertAdjacentHTML('afterend','<p style="margin:10px 0"><b>Thank you.</b> Your note is in. We read every one.</p>');
   b.remove();const c=md.querySelector('[data-x]');if(c){c.textContent='Close';c.classList.remove('ghost');c.focus()}}}
 $('#fdb').onclick=openFeedback;
+DR.bind($('#le'),'le');DR.bind($('#ln'),'ln');
 (async()=>{let note='';
  {const SHM=/^#\/s\/([A-Za-z0-9_-]{22})$/.exec(location.hash);if(SHM){showShared(SHM[1]);return}}
  if(REC0&&CLOUD){let ses=null;try{const g=await CLOUD.auth.getSession();ses=g.data&&g.data.session}catch(e){}
