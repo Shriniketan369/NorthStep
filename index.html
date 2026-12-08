@@ -140,16 +140,9 @@ aside .brand{font-size:1.625rem;padding:0 12px 22px}
 .ppa.split{justify-content:space-between}
 .pp .mt b,.pp .mt small{display:block}.pp .mt b{line-height:1.25}
 .pp .btn.sm{padding:5px 10px}
-/* ---- Ring counter loader ---- */
-.ring{position:relative;width:min(7rem,56vw);aspect-ratio:1;margin:0 auto 22px}
-.ring .rg{width:100%;height:100%;transform:rotate(-90deg);display:block}
-.ring .rt,.ring .rf{fill:none;stroke-width:5}.ring .rt{stroke:var(--line)}
-.ring .rf{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0));transition:stroke-dashoffset .6s var(--ease)}
-.ring .rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:600;font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1}
-.ring .rc small{font-size:.75rem;color:var(--muted);font-weight:500;margin-top:2px}
-.ring.run .rg{animation:rgspin 6s linear infinite}@keyframes rgspin{to{transform:rotate(270deg)}}
-.nomo .ring .rf,.nomo .ring.run .rg{transition:none;animation:none}
-@media(prefers-reduced-motion:reduce){.ring .rf{transition:none}.ring.run .rg{animation:none}}
+/* ---- Percent loader: just a number and a percent sign ---- */
+.pct{font-weight:600;font-size:1.25rem;font-variant-numeric:tabular-nums;white-space:nowrap;margin:10px 0 6px;color:var(--text)}
+.load .nsm{display:block;margin:0 auto 18px}
 html{touch-action:manipulation}
 /* ---- UI patterns: bottom sheet, tooltip, popover, breadcrumbs, skeleton, empty state, pager ---- */
 [data-tip]{position:relative}
@@ -407,7 +400,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:calc(100% * v
 .nsm .nss{fill:currentColor;transform-box:fill-box;transform-origin:center;animation:nspop .5s cubic-bezier(.34,1.56,.64,1) 1.05s backwards}
 @keyframes nsdraw{from{stroke-dashoffset:1.1}}
 @keyframes nspop{from{transform:scale(0);opacity:0}}
-.ldlogo{font-size:2.75rem;animation:nsfade .6s ease 1.35s backwards}
+.ldlogo{font-size:min(2.75rem,12vw);animation:nsfade .6s ease 1.35s backwards}
 @keyframes nsfade{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){.nsm .nsc,.nsm .nss,.ldlogo{animation-delay:0s!important}}
 main,.card,.row,.tip,.l-form,h1,h2,h3,.sk,.tag{overflow-wrap:anywhere}
@@ -449,7 +442,7 @@ body:not(.guest) .gdm{display:none!important}
 <div id="bn" class="bn" role="status" aria-live="polite" hidden></div>
 
 <!-- LOGIN -->
-<div id="ld" role="status" aria-live="polite"><div class="lw"><div class="ring run" id="ldr" role="progressbar" aria-label="Loading NorthStep" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle class="rt" cx="50" cy="50" r="46" pathLength="100"/><circle class="rf" cx="50" cy="50" r="46" pathLength="100"/></svg><div class="rc" aria-hidden="true"><span id="ldn">0</span><small>%</small></div></div><div class="logo ldlogo">NorthStep<i>.</i></div><p id="ldc" class="muted">Finding your bearings…</p></div></div>
+<div id="ld" role="status" aria-live="polite"><div class="lw"><svg class="nsm" viewBox="16 16 210 196" aria-hidden="true"><path class="nsc" pathLength="1" d="M28 192 C 60 194, 80 162, 100 144 C 122 124, 146 136, 170 130"/><path class="nss" d="M172 22 C 176 52, 188 64, 218 68 C 188 72, 176 84, 172 114 C 168 84, 156 72, 126 68 C 156 64, 168 52, 172 22 Z"/></svg><div class="logo ldlogo">NorthStep<i>.</i></div><div class="pct" id="ldr" role="progressbar" aria-label="Loading NorthStep" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ldn">0</span>%</div><p id="ldc" class="muted">Finding your bearings…</p></div></div>
 <button class="thm" id="thm2" type="button" style="position:fixed;top:16px;right:16px;z-index:60"></button>
 <div id="login">
   <div class="l-art"><div class="blob b1"></div><div class="blob b2"></div>
@@ -962,7 +955,7 @@ function drawQ(dir){
 }
 function analyse(host,msgs,done,title='Calculating your fit'){
  if(!host||host.dataset.busy)return;host.dataset.busy='1';
- host.innerHTML=`<div class="load"><div class="ring run" id="anr" role="progressbar" aria-label="${esc(title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle class="rt" cx="50" cy="50" r="46" pathLength="100"/><circle class="rf" cx="50" cy="50" r="46" pathLength="100"/></svg><div class="rc" aria-hidden="true"><span id="ann">0</span><small>%</small></div></div><h2>${title}</h2><div class="msg" id="lm" role="status" aria-live="polite"></div></div>`;
+ host.innerHTML=`<div class="load"><svg class="nsm" viewBox="16 16 210 196" aria-hidden="true"><path class="nsc" pathLength="1" d="M28 192 C 60 194, 80 162, 100 144 C 122 124, 146 136, 170 130"/><path class="nss" d="M172 22 C 176 52, 188 64, 218 68 C 188 72, 176 84, 172 114 C 168 84, 156 72, 126 68 C 156 64, 168 52, 172 22 Z"/></svg><h2>${title}</h2><div class="pct" id="anr" role="progressbar" aria-label="${esc(title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ann">0</span>%</div><div class="msg" id="lm" role="status" aria-live="polite"></div></div>`;
  const rg=$('#anr',host),an=$('#ann',host),n=msgs.length,pr=v=>{if(!rg)return;rg.style.setProperty('--p',v);rg.setAttribute('aria-valuenow',String(v));an.textContent=v};
  let i=0;const lm=$('#lm',host),tick=()=>{if(!lm)return;pr(Math.round(100*i/(n+1)));lm.style.opacity=0;setTimeout(()=>{lm.textContent=msgs[i++]||'';lm.style.opacity=1},300)};tick();
  const iv=setInterval(()=>{if(i<msgs.length)tick()},800);setTimeout(()=>{clearInterval(iv);pr(100);if(rg)rg.classList.remove('run');setTimeout(()=>{if(document.body.contains(host)){done();SFX.play('success')}},350)},msgs.length*800+500);
@@ -1236,10 +1229,10 @@ VIEWS.trust=m=>{
 (()=>{const c=['Finding your bearings…','Charting your first steps…','Matching resources to your budget…'],e=$('#ldc'),r=$('#ldr'),nn=$('#ldn');let i=0,done=false;const t0=Date.now();
  const set=v=>{v=Math.max(0,Math.min(100,v));if(r){r.style.setProperty('--p',v);r.setAttribute('aria-valuenow',String(Math.round(v)))}if(nn)nn.textContent=Math.round(v)};
  /* Climbs towards 92% while the app starts, and only reaches 100% when it is really ready. */
- const tk=setInterval(()=>set(92*(1-Math.exp(-(Date.now()-t0)/650))),100);set(4);
+ const tk=setInterval(()=>set(92*(1-Math.exp(-(Date.now()-t0)/1000))),100);set(4);
  const t=setInterval(()=>{if(i<c.length-1&&!done){i++;if(e){e.style.opacity=0;setTimeout(()=>{e.textContent=c[i];e.style.opacity=1},220)}}},900);
  window.__ready=()=>{if(done)return;done=true;setTimeout(()=>{clearInterval(tk);clearInterval(t);set(100);if(e)e.textContent='Your path is ready.';if(r)r.classList.remove('run');
-  setTimeout(()=>{const ld=$('#ld');if(ld){ld.classList.add('out');setTimeout(()=>ld.remove(),800)}},450)},Math.max(0,1400-(Date.now()-t0)))};
+  setTimeout(()=>{const ld=$('#ld');if(ld){ld.classList.add('out');setTimeout(()=>ld.remove(),800)}},450)},Math.max(0,2400-(Date.now()-t0)))};
  setTimeout(()=>window.__ready(),5200)})();
 
 
