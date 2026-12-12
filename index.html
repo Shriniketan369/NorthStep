@@ -459,6 +459,58 @@ body.guest :is(#pr,#rp,#rc,#pgo,#savb,#sph,#pav,#ppc,#sen,#stp){opacity:.6}
 @media(max-width:860px){body.signed .wrap>.head,body.signed .wrap>.noprint:first-child{padding-right:52px}.wrap>.noprint:first-child>span[style*="flex:1"]{display:none}.wrap>.noprint:first-child .btn{flex:1 1 140px;justify-content:center}}
 .stack>#ckp:empty{display:none}.gbn{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px;background:var(--soft)}.gbn>div{flex:1 1 260px}
 body:not(.guest) .gdm{display:none!important}
+/* quick search (Ctrl/Cmd+K) and assistant (Ctrl/Cmd+J) */
+.qk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.qk-kbd,.qk kbd{font:inherit;font-size:.6875rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:transparent;white-space:nowrap}
+.qk-nav span{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qk-scrim{position:fixed;inset:0;z-index:210;display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 16px;background:rgba(0,0,0,.45);animation:fade .15s both}
+.qk{width:min(640px,100%);background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 24px 64px -16px rgba(0,0,0,.45);overflow:hidden;display:flex;flex-direction:column;max-height:min(520px,76vh)}
+.qk-in{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);color:var(--muted)}
+.qk-in:focus-within{box-shadow:inset 0 -2px 0 var(--accent)}
+.qk-in svg{width:20px;height:20px;flex:none}
+.qk-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:1rem}
+.qk-in input::placeholder{color:var(--muted);opacity:1}
+.qk-l{list-style:none;overflow-y:auto;padding:6px;margin:0;flex:1}
+.qk-o{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.qk-o[aria-selected=true]{background:var(--soft)}
+.qk-ic{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.qk-ic svg{width:17px;height:17px}
+.qk-tx{flex:1;min-width:0}
+.qk-tx b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qk-tx small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qk-f{display:flex;gap:16px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--line);font-size:.75rem;color:var(--muted)}
+.qk-none{padding:18px;color:var(--muted)}
+.step.qk-hit{background:var(--soft);border-radius:10px;outline:2px solid var(--accent);outline-offset:2px}
+.qa{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:205;display:flex;flex-direction:column;background:var(--surface);color:var(--text);border-left:1px solid var(--line);box-shadow:-18px 0 48px -20px rgba(0,0,0,.35);animation:qain .28s var(--ease) both}
+@keyframes qain{from{transform:translateX(24px);opacity:0}}
+@keyframes qaup{from{transform:translateY(40px);opacity:0}}
+.qa-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.qa-h b{font-family:var(--serif);font-weight:500;font-size:1.125rem}
+.qa-h small{display:block;color:var(--muted);font-size:.75rem;margin-top:2px}
+.qa-m{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.qa-b{max-width:94%;background:var(--soft);border-radius:14px 14px 14px 4px;padding:10px 14px;font-size:.9375rem;overflow-wrap:anywhere}
+.qa-b p+p{margin-top:8px}
+.qa-b ul{margin:6px 0 0;padding-left:18px}
+.qa-b li{margin-top:3px}
+.qa-b a{color:var(--ink-accent);text-decoration:underline}
+.qa-u{align-self:flex-end;max-width:85%;background:var(--accent);color:var(--on-accent);border-radius:14px 14px 4px 14px;padding:10px 14px;overflow-wrap:anywhere;font-size:.9375rem}
+.qa-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qa-a .btn,.qa-c .chip{padding:7px 12px;font-size:.8125rem}
+.qa-c{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 10px}
+.qa-f{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.qa-f .input{flex:1;min-width:0}
+.qa-n{padding:0 18px 12px;color:var(--muted);font-size:.75rem}
+.qa-fab{display:none;position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:80;width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 24px -8px rgba(0,0,0,.45);place-items:center}
+.qa-fab svg{width:22px;height:22px}
+@media(max-width:860px){.qk-nav{display:none!important}body.signed .qa-fab{display:grid}body.qa-open .qa-fab{display:none}}
+@media(max-width:600px){
+ .qk-scrim{padding:0}
+ .qk{width:100%;border-radius:0 0 var(--radius) var(--radius);max-height:80vh}
+ .qa{top:auto;height:86vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;animation-name:qaup}
+ .qk-f span:nth-child(3){display:none}
+}
+@supports(height:100dvh){@media(max-width:600px){.qa{height:86dvh}.qk{max-height:80dvh}}}
+@media print{.qk-scrim,.qa,.qa-fab{display:none!important}}
 </style>
 </head>
 <body>
@@ -2165,6 +2217,284 @@ DR.bind($('#le'),'le');DR.bind($('#ln'),'ln');
  const saved=LS.get('user',null);
  if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&saved.guest){if(guestBegin()){LS.del('user');showLogin('Your guest data was erased after 10 days. You can start again as a guest, or create a free account.');return}enter(saved);return}
  if(saved||note)showLogin(note||'Please sign in again.')})().finally(()=>{window.__ready&&window.__ready()});
+
+/* ================= Quick search (Ctrl/Cmd+K) and helper (Ctrl/Cmd+J) =================
+   Rule-based: no AI service and no cost. It reads the person's own roadmap on this device.
+   Nothing typed here is saved or sent anywhere. The fit score is only mentioned when compute() says it may be shown. */
+(()=>{
+const MAC=/Mac|iPhone|iPad/i.test(navigator.platform||navigator.userAgent||'');
+const KEY=MAC?'⌘':'Ctrl ';
+const signed=()=>document.body.classList.contains('signed');
+const norm=s=>String(s==null?'':s).replace(/[‘’]/g,"'").toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'');
+const words=s=>norm(s).split(/[^a-z0-9+#]+/).filter(Boolean);
+const subseq=(w,t)=>{let i=0;for(const ch of t){if(ch===w[i])i++;if(i===w.length)return true}return false};
+const small=()=>matchMedia('(max-width:600px)').matches;
+const guest=()=>{try{return typeof GU==='function'&&GU()}catch(e){return false}};
+ICON.search='<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>';
+ICON.chat='<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>';
+
+/* ---------- what the person has right now ---------- */
+function ctx(){
+ let rms=[];try{rms=reports().filter(r=>r.type==='roadmap')}catch(e){}
+ const rep=rms[0]||null;if(!rep)return {rms,rep:null};
+ try{
+  const r=compute(rep.a),ph=buildPhases(rep.a,r),done=rep.done||{};
+  const tot=ph.reduce((s,p)=>s+p.s.length,0),d=Object.keys(done).filter(k=>done[k]).length;
+  return {rms,rep,a:rep.a,r,ph,D:r.D,done,tot,d,pc:tot?Math.round(d/tot*100):0,ns:nextStep(rep)};
+ }catch(e){return {rms,rep:null}}
+}
+function goStep(id,i,j){
+ go('roadmap',id);let n=0,opened=false;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const t=setInterval(()=>{n++;
+  if(state.view!=='roadmap'||main.classList.contains('out')){if(n>60)clearInterval(t);return}
+  const acc=$('.acc[data-p="'+i+'"]',main);
+  if(acc&&!acc.classList.contains('open')&&!opened){const bt=acc.querySelector(':scope>button');if(bt){bt.click();opened=true}}
+  const el=j<0?acc:$('.step[data-k="'+i+'-'+j+'"]',main);
+  if(el&&(j<0||el)){clearInterval(t);setTimeout(()=>{el.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});if(j>=0){el.classList.add('qk-hit');try{el.focus({preventScroll:true})}catch(e){}}setTimeout(()=>el.classList.remove('qk-hit'),2600)},opened?420:80)}
+  else if(n>60){clearInterval(t);if(acc)acc.scrollIntoView({block:'center'})}},50)}
+function afterNav(){setTimeout(()=>{const h=$('h1,h2',main);if(h&&!main.contains(document.activeElement)){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},480)}
+const nav=(v,p)=>{go(v,p);afterNav()};
+
+/* ---------- search palette ---------- */
+let pal=null;
+function buildItems(){
+ const c=ctx(),out=[],add=o=>out.push(o);
+ if(c.ns)add({t:'Your next step: '+c.ns.txt,s:'Phase '+(c.ns.i+1)+' · '+c.ns.ph.t,k:'Next',ic:'arrow',w:3,top:1,f:()=>goStep(c.rep.id,c.ns.i,c.ns.j)});
+ [['home','Today','Your next step and progress','home','today home overview dashboard'],['roadmap','Roadmap','Your phased plan','route','roadmap plan phases steps progress'],['pivot','Pivot','See what carries over if you change field','swap','pivot switch change field career move'],['reports','Reports','Your roadmaps and niche results','file','reports history results'],['settings','Settings','Theme, sounds, account and security','gear','settings preferences account']].forEach(p=>add({t:p[1],s:p[2],k:'Go to',ic:p[3],kw:p[4],w:2,top:1,f:()=>nav(p[0])}));
+ add({t:'New roadmap',s:'Answer a few questions for a phased plan',k:'Action',ic:'route',kw:'build create generate start roadmap',w:2,top:1,f:()=>nav('builder')});
+ add({t:'Find my niche',s:'Short scenarios that show which field stands out',k:'Action',ic:'compass',kw:'niche finder discover not sure quiz scenarios',w:2,top:1,f:()=>nav('discover')});
+ add({t:'Ask the assistant',s:'Questions about your roadmap and progress',k:'Assistant',ic:'chat',kw:'help chat ask question bot helper',w:2,top:1,f:()=>openBot()});
+ add({t:'How NorthStep stays honest',s:'What the numbers mean and what is still a stand-in',k:'Go to',ic:'shield',kw:'trust honest fit indicator calibration preview',f:()=>nav('trust')});
+ add({t:'Switch light or dark theme',s:'Appearance',k:'Action',ic:isDark()?'sun':'moon',kw:'theme dark light mode appearance night',top:1,f:()=>{Object.assign(theme,PRESETS[isDark()?'Mist':'Midnight']);applyTheme()}});
+ add({t:'Send feedback',s:'Tell us what broke or what you wish it did',k:'Action',ic:'mail',kw:'feedback bug idea report problem',top:1,f:()=>openFeedback()});
+ [['Change your name','name profile'],['Change your password','password security'],['Two-step sign-in','two step 2fa authenticator mfa security'],['Export or print your data','export download pdf word data'],['Calm mode','calm animations motion reduce'],['Sound effects','sound volume mute audio']].forEach(x=>add({t:x[0],s:'Settings',k:'Setting',ic:'gear',kw:x[1],f:()=>nav('settings')}));
+ add({t:'Sign out',s:'Leave this account on this device',k:'Action',ic:'lock',kw:'logout log out leave',f:()=>$('#out').click()});
+ DK.forEach(k=>{const D=DOMAINS[k];
+  add({t:D.name,s:'Field · start a roadmap here',k:'Field',ic:'compass',kw:D.roles.join(' '),f:()=>nav('builder',{domain:k})});
+  Object.values(D.tracks).forEach(v=>add({t:v[0],s:D.name+' · direction',k:'Niche',ic:'compass',f:()=>nav('builder',{domain:k})}))});
+ c.rms.forEach(rep=>{let r,ph;try{r=compute(rep.a);ph=buildPhases(rep.a,r)}catch(e){return}
+  add({t:rep.title,s:'Roadmap · '+progressOf(rep)+'% complete',k:'Roadmap',ic:'file',w:1,f:()=>nav('roadmap',rep.id)});
+  ph.forEach((p,i)=>{add({t:'Phase '+(i+1)+': '+p.t,s:(c.rms.length>1?rep.title+' · ':'')+'about '+p.w+' week'+(p.w>1?'s':'')+', '+p.s.length+' steps'+(guest()&&i>0?' · free account':''),k:'Phase',ic:'route',kw:'phase stage '+(i+1),f:()=>goStep(rep.id,i,-1)})});
+  ph.forEach((p,i)=>guest()&&i>0?0:p.s.forEach((st,j)=>{const dn=!!(rep.done||{})[i+'-'+j];add({t:st,s:(c.rms.length>1?rep.title+' · ':'')+'Phase '+(i+1)+': '+p.t+(dn?' · done':''),k:'Step',ic:dn?'check':'route',kw:p.t+' '+p.r.join(' '),f:()=>goStep(rep.id,i,j)})}))});
+ try{reports().filter(r=>r.type==='niche').forEach(rep=>add({t:rep.title,s:'Niche result · '+fmt(rep.created),k:'Report',ic:'compass',w:1,f:()=>nav('report',rep.id)}))}catch(e){}
+ return out;
+}
+function rank(q,list){
+ const tk=words(q);
+ if(!tk.length)return list.filter(x=>x.top).slice(0,10);
+ const res=[];
+ for(const it of list){
+  const t=norm(it.t),tw=words(it.t),sw=norm(it.s||''),kw=norm(it.kw||''),kws=words(it.kw||'');
+  let sc=0,ok=true;
+  for(const w of tk){
+   let p=0;
+   if(t.startsWith(w))p=6;else if(tw.some(x=>x.startsWith(w)))p=5;else if(t.includes(w))p=3;else if(kws.some(x=>x.startsWith(w)))p=2;else if(sw.includes(w)||kw.includes(w))p=1;else if(w.length>2&&subseq(w,t))p=.4;
+   if(!p){ok=false;break}sc+=p}
+  if(ok)res.push([sc+(it.w||0),it])}
+ res.sort((a,b)=>b[0]-a[0]);
+ return res.slice(0,30).map(x=>x[1]);
+}
+function openPal(){
+ if(pal||!signed()||$('#mdl'))return;
+ closeBot(false);
+ const prev=document.activeElement,items=buildItems();let list=[],idx=0,q='';
+ const s=document.createElement('div');s.className='qk-scrim';s.id='qk';
+ s.innerHTML=`<div class="qk" role="dialog" aria-modal="true" aria-label="Quick search"><div class="qk-in">${svg('search')}<input id="qki" type="text" role="combobox" aria-expanded="true" aria-controls="qkl" aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Search steps, reports, settings, or ask a question" aria-label="Search"><kbd>Esc</kbd></div><ul class="qk-l" id="qkl" role="listbox" aria-label="Results"></ul><div class="qk-sr" id="qks" aria-live="polite"></div><div class="qk-f"><span>↑↓ to move</span><span>Enter to open</span><span>${KEY}J for the assistant</span></div></div>`;
+ document.body.appendChild(s);pal=s;s._prev=prev;const ap=$('#app');if(ap)ap.inert=true;
+ const inp=$('#qki',s),ul=$('#qkl',s);
+ const setIdx=n=>{if(!list.length)return;idx=(n+list.length)%list.length;$$('.qk-o',ul).forEach((li,i)=>li.setAttribute('aria-selected',String(i===idx)));inp.setAttribute('aria-activedescendant','qko'+idx);const a=$('#qko'+idx,ul);if(a)a.scrollIntoView({block:'nearest'})};
+ const draw=()=>{
+  list=rank(q,items);
+  if(q.trim())list.push({t:'Ask the assistant: “'+q.trim().slice(0,60)+'”',s:'Get an answer from your roadmap',k:'Assistant',ic:'chat',f:()=>openBot(q.trim())});
+  idx=0;
+  ul.innerHTML=list.map((it,i)=>`<li class="qk-o" role="option" id="qko${i}" aria-selected="${i===0}" data-i="${i}"><span class="qk-ic">${svg(it.ic||'arrow')}</span><span class="qk-tx"><b>${esc(it.t)}</b><small>${esc(it.s||'')}</small></span><span class="tag n">${esc(it.k||'')}</span></li>`).join('');
+  inp.setAttribute('aria-activedescendant',list.length?'qko0':'');
+  $('#qks',s).textContent=(list.length-(q.trim()?1:0))+' results';
+ };
+ const run=it=>{if(!it)return;closePal(false);try{it.f&&it.f()}catch(e){}};
+ inp.oninput=()=>{q=inp.value;draw()};
+ inp.onkeydown=e=>{if(e.isComposing)return;
+  if(e.key==='ArrowDown'){e.preventDefault();setIdx(idx+1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();setIdx(idx-1)}
+  else if(e.key==='Enter'){e.preventDefault();run(list[idx])}
+  else if(e.key==='Escape'){e.preventDefault();closePal(true)}
+  else if(e.key==='Tab'){e.preventDefault()}};
+ ul.onclick=e=>{const li=e.target.closest('.qk-o');if(li)run(list[+li.dataset.i])};
+ ul.onmousemove=e=>{const li=e.target.closest('.qk-o');if(li&&+li.dataset.i!==idx)setIdx(+li.dataset.i)};
+ s.addEventListener('mousedown',e=>{if(e.target===s)closePal(true)});
+ draw();inp.focus();
+}
+function closePal(restore){
+ if(!pal)return;const p=pal._prev;pal.remove();pal=null;const ap=$('#app');if(ap)ap.inert=false;
+ if(restore&&p&&p.focus&&document.contains(p))p.focus();
+}
+
+/* ---------- assistant ---------- */
+let bot=null,botPrev=null,chat=[],lastIntent='';
+const P=(...x)=>x.filter(Boolean).map(s=>`<p>${s}</p>`).join('');
+const LNK=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+const act=(l,f)=>({l,f:()=>{if(small())closeBot(false);f()}});
+const STOP=new Set('the and for with are you your this that what how does can step steps about from have not but just they them will would should could into out get got'.split(' '));
+const toks=s=>words(s).filter(w=>w.length>2&&!STOP.has(w));
+function findStep(q,c){
+ if(!c.rep)return null;const qt=new Set(toks(q));let best=null,bs=0;
+ c.ph.forEach((p,i)=>guest()&&i>0?0:p.s.forEach((s,j)=>{const st=toks(s);if(!st.length)return;const hit=st.filter(w=>qt.has(w)).length,sc=hit/st.length;if(hit>=2&&sc>=.3&&sc>bs){bs=sc;best={i,j,txt:s}}}));
+ return best;
+}
+const TIP={'Programming':'Type the code yourself instead of pasting it, and run it after every few lines.','Mathematics':'Work one solved example, then one on your own.','Data analysis':'Start with a tiny dataset and answer just one question.','Communication':'Write what you will say in three sentences, then say it out loud once.','Writing':'Write a rough draft in ten minutes. Edit it later.','Visual design':'Copy a design you like first, then change one thing.','Research methods':'Read the abstract and the conclusion first, then the middle.','Project management':'Name the smallest thing you can finish and give it a date.','Systems thinking':'Draw boxes and arrows for how the parts connect.','Finance basics':'Pick one real business and write in two lines how it makes money.','Biology basics':'Use flashcards for the terms, then explain one idea out loud.'};
+const NUM={one:1,two:2,three:3,four:4,five:5,first:1,second:2,third:3,fourth:4,fifth:5};
+const DEMO=/\b(gender|girls?|boys?|women|woman|men|male|female|caste|religion|muslim|hindu|christian|sikh|race|racial|nationality|skin|accent|disabled|disability)\b/;
+const SUIT=/\b(suit|suits|better|worse|can|cannot|can't|should|shouldn't|allowed|good at|fit|able|capable|meant for|made for|natural)\b/;
+const INTENTS=[
+ ['crisis',q=>/\b(suicid|kill myself|end my life|want to die|self.?harm|hurt myself|no reason to live)/.test(q)],
+ ['bias',q=>DEMO.test(q)&&SUIT.test(q)],
+ ['money',q=>/\b(salary|salaries|earn|earning|earnings|income|pay ?scale|ctc|lpa|package|stipend|wage|wages)\b|how much (money|will i (make|get|earn))|\b(will|can|gonna) i (get|land|find|be)\b.*\b(job|hired|placed|offer|work)\b|guarantee|placement|job (chances|prospects|security)|chances of (getting|landing)|in demand|job market|future scope|scope of|demand for|how many jobs|hiring/.test(q)],
+ ['price',q=>/\b(price|pricing|subscription|refund)\b|how much does (it|this|northstep) cost|is (it|this|northstep) free|does (it|this) cost/.test(q)],
+ ['fitscore',q=>/fit (score|indicator|number|result)|my (score|fit)\b|what('s| is) my fit|how good (a fit|am i)|am i (a )?(good|right) (fit|for)|score (low|high|mean)|why .*score/.test(q)],
+ ['low',q=>/\b(motivat|give up|quit|burn(ed|t)? ?out|tired|can't (keep|continue)|procrastinat|lazy|bored|discourag|hopeless|worthless|stressed|stress|anxious|anxiety|overwhelm)/.test(q)],
+ ['stuck',q=>/\b(stuck|don't understand|do not understand|confus|too (hard|difficult|much)|can't (do|figure|finish|follow|get)|struggl|difficult|no idea|hard to)/.test(q)],
+ ['why',q=>(/\b(why not|vs\.?|versus|better than|different from|compared to|instead of)\b/.test(q)&&/\b(chatgpt|chat gpt|claude|gemini|copilot|ai|chatbot|google|youtube)\b/.test(q))||/why (use|should i use) northstep|what makes (this|northstep) different/.test(q)],
+ ['pivot',q=>/\b(pivot|switch|change (my )?(field|career|path|direction|domain|roadmap)|move (to|into|from)|different (field|path|career)|wrong (field|path)|try something else)/.test(q)],
+ ['niche',q=>/\b(niche|not sure (what|which|about)|don't know (what|which)|which (field|career|path)|what (field|career|job) (suits|fits|is right)|find my (path|field|direction))/.test(q)],
+ ['phase',q=>/\b(phase|stage)\s*(\d|one|two|three|four|five)|\b(first|second|third|fourth|fifth)\s+phase|explain (the )?(roadmap|plan|phases)|overview/.test(q)],
+ ['next',q=>/\b(next step|what (now|next|should i do)|where (do|should) i (start|begin)|how (do|can) i (start|begin|get started)|get started)\b/.test(q)],
+ ['progress',q=>/\b(progress|how (am i|far)|how('s| is) it going|on track|behind|ahead|steps? (done|left|completed|remaining))/.test(q)],
+ ['time',q=>/\b(how long|how many (weeks|months)|when (will|can|do) i (finish|be done|complete|be ready)|timeline|deadline|how many hours|hours? (a|per) week|by when)\b/.test(q)],
+ ['resources',q=>/\b(resource|course|tutorial|book|youtube|where (can|do|should) i learn|what (should|can) i (learn|study|read|watch)|learn from|certificat|platform)/.test(q)],
+ ['privacy',q=>/\b(privacy|my data|delete (my )?(data|account)|who (can see|sees)|data safe|secure|security)\b/.test(q)],
+ ['what',q=>/\b(what can you do|help|how (do|does) (you|this) work|what are you|who are you|are you (an )?(ai|bot|robot|human|real))\b/.test(q)],
+ ['hello',q=>/^(hi|hello|hey|hola|namaste|good (morning|afternoon|evening)|yo)\b/.test(q)&&q.split(/\s+/).length<=4],
+ ['thanks',q=>/\b(thanks|thank you|thx|cheers)\b/.test(q)&&q.split(/\s+/).length<=5]
+];
+function noRoadmap(){return P('You don’t have a roadmap yet. You can build one in a few minutes, or find your niche first if you’re not sure which field to pick.')}
+const START=()=>[act('Build a roadmap',()=>nav('builder')),act('Find my niche',()=>nav('discover'))];
+function answer(raw){
+ const q=norm(raw),c=ctx();
+ let id=(INTENTS.find(x=>x[1](q))||[''])[0];
+ const st=findStep(q,c);
+ if(!id&&st&&/\b(mean|explain|how (do|to|can)|what is|what does)\b/.test(q))id='stepHelp';
+ lastIntent=id||'fallback';
+ const gen=[];
+ switch(id){
+ case 'crisis':return {h:P('I’m glad you said it, and I’m sorry it feels this heavy. NorthStep can’t give you the support you deserve here, but people can.','If you might act on these thoughts or you’re in danger, contact local emergency services right now. In India you can call Tele-MANAS on <b>14416</b>. In the US you can call or text <b>988</b>. If you’re somewhere else, a local crisis line or emergency number can help.','Please also tell someone you trust, a friend, a family member or a teacher, so you’re not alone with it.')};
+ case 'bias':return {h:P('Your fit indicator uses your interests, field of study, time, experience and budget. It doesn’t use your gender, caste, religion, race or disability, and I won’t rank careers by who someone is.','If someone told you a path isn’t for “people like you”, that’s an opinion, not a measurement.')};
+ case 'money':{const roles=c.D?c.D.roles.slice(0,3).join(', '):'';
+  return {h:P('I can’t promise a job or a salary, and neither can NorthStep. Pay depends on the country, city, employer, your experience and the market at the time.','For real numbers, use official sources. US: '+LNK('https://www.bls.gov/ooh/','BLS Occupational Outlook Handbook')+' and '+LNK('https://www.onetonline.org/','O*NET OnLine')+'. India: '+LNK('https://ncs.gov.in/','National Career Service')+' and the '+LNK('https://mospi.gov.in/','Periodic Labour Force Survey')+'.',roles?'Search those sites for roles like '+esc(roles)+'.':'','What I can help with is the part you control: what to learn next and whether your plan fits your time.'),a:c.ns?[act('Show my next step',()=>openBot('what is my next step'))]:START()}}
+ case 'price':return {h:P('NorthStep has no payments in the closed beta, and pricing isn’t final. Nothing here will charge you.')};
+ case 'fitscore':{
+  if(!c.rep)return {h:P('The fit indicator estimates how well a path matches your answers and your time. It isn’t a prediction of jobs or pay.','Build a roadmap and it appears there, if it’s unlocked for you.'),a:START()};
+  const r=c.r;
+  if(r.score==null)return {h:P(esc(FIT_MSG()),'It’s an estimate of how well a path matches your answers and time. It isn’t a prediction of jobs or pay.'),a:[act('How NorthStep stays honest',()=>nav('trust'))]};
+  const lo=clamp(r.score-r.margin,0,100),hi=clamp(r.score+r.margin,0,100);
+  return {h:P('Your fit indicator for '+esc(c.D.name)+' is about <b>'+r.score+'</b>, with an indicative range of '+lo+' to '+hi+'.','It’s a preview and not yet calibrated. It shows how well this path matches your answers and time. It does not predict whether you’ll get a job or what you’ll earn.'),a:[act('Open my roadmap',()=>nav('roadmap',c.rep.id)),act('How NorthStep stays honest',()=>nav('trust'))]}}
+ case 'low':{const days=getDays().filter(Boolean).length;
+  return {h:P('That’s okay, and it happens to almost everyone partway through. Shrink the plan, don’t drop it: pick one step, do 20 minutes, then stop.',esc(BLOCK['Staying consistent']),c.ns?'Smallest next step: <b>'+esc(c.ns.txt)+'</b>':'',c.rep&&!days?'You haven’t marked a practice day this week. One short session counts.':'','If it’s heavier than study stress, talking to someone you trust helps.'),a:c.ns?[act('Open that step',()=>goStep(c.rep.id,c.ns.i,c.ns.j))]:START()}}
+ case 'stuck':case 'stepHelp':{
+  const s=st||(c.ns?{i:c.ns.i,j:c.ns.j,txt:c.ns.txt}:null);
+  if(!s)return {h:P('Tell me what you’re stuck on, or build a roadmap and I can point at a specific step.'),a:START()};
+  const tips=tagsOf(s.txt).map(t=>TIP[t]).filter(Boolean).slice(0,2),res=c.ph[s.i].r;
+  return {h:P('Step: <b>'+esc(s.txt)+'</b>','<ul><li>Say in one sentence what “done” looks like.</li><li>Do only the first 20 minutes, then reassess.</li>'+tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'<li>Use a resource from this phase: '+esc(res.join(', '))+'.</li><li>Still stuck? Shrink it to a smaller version, or ask someone who has done it.</li></ul>'),a:[act('Open this step',()=>goStep(c.rep.id,s.i,s.j))]}}
+ case 'why':return {h:P('A chatbot gives you a plan once and forgets you. NorthStep keeps your roadmap, tracks what you finish, and re-plans when you change direction. Pivot carries your earlier work over.','The fit indicator is still a preview until we check it against real outcomes.')};
+ case 'pivot':return {h:P('Pivot shows what you’ve already learned that carries over to a new field, and shortens the new roadmap by that much. It counts the steps you’ve completed, so tick off steps first.',guest()?'Pivot is part of a free account.':''),a:guest()?[]:[act('Open Pivot',()=>nav('pivot'))]};
+ case 'niche':return {h:P('Not sure yet? The niche finder asks short scenario questions and shows which field stands out in your answers.','“Result clarity” shows how clear the result is. It doesn’t measure how well you’d do there.'),a:[act('Find my niche',()=>nav('discover'))]};
+ case 'phase':{
+  if(!c.rep)return {h:noRoadmap(),a:START()};
+  const m=q.match(/phase\s*(\d|one|two|three|four|five)|(first|second|third|fourth|fifth)\s+phase/),n=m?(NUM[m[1]||m[2]]||+m[1]||+m[2]):0;
+  if(n&&c.ph[n-1]&&guest()&&n>1){const p=c.ph[n-1];return {h:P('<b>Phase '+n+': '+esc(p.t)+'</b> \u00b7 about '+p.w+' week'+(p.w>1?'s':'')+'.','The steps and resources for this phase unlock with a free account.')}}
+  if(n&&c.ph[n-1]){const p=c.ph[n-1];return {h:P('<b>Phase '+n+': '+esc(p.t)+'</b> · about '+p.w+' week'+(p.w>1?'s':'')+'<ul>'+p.s.map((s,j)=>'<li>'+(c.done[(n-1)+'-'+j]?'✓ ':'')+esc(s)+'</li>').join('')+'</ul>'),a:[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]}}
+  return {h:P('Your '+esc(c.D.name)+' roadmap has '+c.ph.length+' phases:','<ul>'+c.ph.map((p,i)=>'<li><b>'+esc(p.t)+'</b> · about '+p.w+' week'+(p.w>1?'s':'')+', '+p.s.length+' steps</li>').join('')+'</ul>','Ask about any phase, for example “what is in phase 2?”'),a:[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]}}
+ case 'next':{
+  if(!c.rep)return {h:noRoadmap(),a:START()};
+  if(!c.ns)return {h:P('Every step in this roadmap is done. Nice work.','You could explore a pivot, or build a new roadmap.'),a:[act('New roadmap',()=>nav('builder')),act('Explore Pivot',()=>nav('pivot'))]};
+  return {h:P('Your next step is in <b>phase '+(c.ns.i+1)+' of '+c.ns.n+': '+esc(c.ns.ph.t)+'</b>.','<b>'+esc(c.ns.txt)+'</b>'),a:[act('Open this step',()=>goStep(c.rep.id,c.ns.i,c.ns.j)),act('I’m stuck on this',()=>openBot('I’m stuck'))]}}
+ case 'progress':{
+  if(!c.rep)return {h:noRoadmap(),a:START()};
+  const dn=c.ph.filter((p,i)=>p.s.every((_,j)=>c.done[i+'-'+j])).length,days=getDays().filter(Boolean).length;
+  return {h:P('You’ve done <b>'+c.d+' of '+c.tot+' steps</b> ('+c.pc+'%) and finished '+dn+' of '+c.ph.length+' phases.',days?'You’ve marked '+days+' practice day'+(days>1?'s':'')+' this week.':'No practice days marked this week yet. One short session counts.',c.ns?'Next: '+esc(c.ns.txt):''),a:[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]}}
+ case 'time':{
+  if(!c.rep)return {h:noRoadmap(),a:START()};
+  const hrs=c.a.hours||8,late=hrs<c.r.need*.9,tg=new Date(Date.now()+c.r.weeks*7*864e5).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  return {h:P('At '+hrs+' hours a week, about <b>'+c.r.weeks+' weeks</b>, so around '+tg+'.',late?'That’s later than your '+esc(c.a.goal)+' target. About <b>'+Math.ceil(c.r.need)+' hours a week</b> would meet it.':'That fits your '+esc(c.a.goal)+' target.','It’s an estimate and it changes as you retake the questions.')}}
+ case 'resources':{
+  const p=c.ns?c.ns.ph:(c.ph&&c.ph[0]);
+  if(!p)return {h:P('Build a roadmap and I’ll point you to the resources for each phase.'),a:START()};
+  return {h:P('For <b>'+esc(p.t)+'</b>: '+esc(p.r.join(', '))+'.',c.a&&c.a.budget==='Free resources only'?'You chose free resources only, so check each one’s page for what’s free.':'','I can’t check these live, so look at each one’s page before you commit time or money.'),a:[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]}}
+ case 'privacy':return {h:P('Guest data stays on this device and is erased after 10 days. With an account, your answers and progress are saved to your account so they sync across devices.','The full privacy policy is still being finalised. You can delete your own roadmaps and reports any time from Reports.'),a:[act('Open Settings',()=>nav('settings'))]};
+ case 'what':return {h:P('I’m a guided helper, not an AI model yet. I answer from your own roadmap: your next step, progress, timeline, resources, getting unstuck, and what Pivot does.','I can’t promise jobs or pay, and I can’t change your plan or your score.')};
+ case 'hello':return {h:greetHTML(c),a:greetActs(c)};
+ case 'thanks':return {h:P('Anytime.'),a:c.ns?[act('Show my next step',()=>openBot('what is my next step'))]:[]};
+ }
+ return {h:P('I’m not sure I got that. I can help with your next step, progress, timeline, resources, or getting unstuck.','If it’s something else, you can send it to us as feedback.'),a:[act('Send as feedback',()=>{try{if(typeof DR!=='undefined')DR.set('fbt','Assistant could not answer: '+raw.trim().slice(0,300))}catch(e){}openFeedback()})]};
+}
+function greetHTML(c){
+ if(!c.rep)return P('Hi, I’m the NorthStep helper.','You don’t have a roadmap yet. Want to build one, or find your niche first?');
+ return P('Hi. You’re <b>'+c.pc+'%</b> through your '+esc(c.D.name)+' roadmap.',c.ns?'Next up: <b>'+esc(c.ns.txt)+'</b>':'Every step is done.');
+}
+function greetActs(c){return c.rep?(c.ns?[act('Open this step',()=>goStep(c.rep.id,c.ns.i,c.ns.j))]:[]):START()}
+function suggestions(){
+ const c=ctx();let s;
+ if(!c.rep)s=['How do I start?','I’m not sure what field','Why not just use ChatGPT?','What can you do?'];
+ else s=[c.d===0?'Where do I start?':'What is my next step?','How am I doing?','How long will this take?','I’m stuck','Free resources for this phase','Will I get a job after this?','I want to switch field'];
+ const k=norm(lastIntent);
+ return s.filter(x=>!(k==='next'&&/next step|start/i.test(x))&&!(k==='progress'&&/doing/i.test(x))&&!(k==='time'&&/how long/i.test(x))).slice(0,4);
+}
+function nodeFor(c){
+ const d=document.createElement('div');
+ if(c.r==='u'){d.className='qa-u';d.textContent=c.h;return d}
+ d.className='qa-b';d.innerHTML=c.h;
+ if(c.a&&c.a.length){const w=document.createElement('div');w.className='qa-a';c.a.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent=x.l;b.onclick=()=>{try{x.f&&x.f()}catch(e){}};w.appendChild(b)});d.appendChild(w)}
+ return d;
+}
+function push(c){const m=$('#qam');chat.push(c);if(chat.length>40){chat.shift();if(m&&m.firstChild)m.firstChild.remove()}if(m){m.appendChild(nodeFor(c));m.scrollTop=m.scrollHeight}}
+function chips(){const w=$('#qach');if(!w)return;w.innerHTML='';suggestions().forEach(t=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.onclick=()=>ask(t);w.appendChild(b)})}
+function ask(text){
+ text=String(text||'').trim().slice(0,300);if(!text)return;
+ push({r:'u',h:text});
+ let a;try{a=answer(text)}catch(e){a={h:P('Something went wrong on my side. Please try asking another way.')}}
+ push({r:'b',h:a.h,a:a.a||[]});chips();
+}
+function greet(){const c=ctx();push({r:'b',h:greetHTML(c),a:greetActs(c)});chips()}
+function buildBot(){
+ const p=document.createElement('section');p.id='qa';p.className='qa';p.setAttribute('role','dialog');p.setAttribute('aria-label','NorthStep assistant');p.hidden=true;
+ p.innerHTML=`<header class="qa-h"><div><b>Ask NorthStep</b><small>Guided helper · answers from your roadmap · not an AI model yet</small></div><button class="link" id="qac" type="button">Close</button></header><div class="qa-m" id="qam" role="log" aria-live="polite" aria-label="Conversation"></div><div class="qa-c" id="qach"></div><form class="qa-f" id="qaf" autocomplete="off"><label class="qk-sr" for="qai">Your question</label><input class="input" id="qai" maxlength="300" placeholder="Ask about your roadmap…"><button class="btn" type="submit">Send</button></form><small class="qa-n">I can’t promise jobs or pay. <button type="button" class="link" id="qat">Clear chat</button></small>`;
+ document.body.appendChild(p);
+ $('#qac',p).onclick=()=>closeBot(true);
+ $('#qaf',p).onsubmit=e=>{e.preventDefault();const i=$('#qai',p),v=i.value;i.value='';ask(v)};
+ $('#qat',p).onclick=()=>{chat=[];$('#qam',p).innerHTML='';greet()};
+ p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeBot(true)}});
+ return p;
+}
+function openBot(q){
+ if(!signed())return;closePal(false);
+ if(!bot)bot=buildBot();
+ if(bot.hidden){botPrev=document.activeElement;bot.hidden=false;document.body.classList.add('qa-open')}
+ if(!chat.length)greet();else chips();
+ if(q)ask(q);
+ if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>{const i=$('#qai',bot);if(i)i.focus()},30);
+}
+function closeBot(restore){
+ if(!bot||bot.hidden)return;bot.hidden=true;document.body.classList.remove('qa-open');
+ if(restore&&botPrev&&botPrev.focus&&document.contains(botPrev))botPrev.focus();
+}
+
+/* ---------- entry points ---------- */
+(()=>{
+ const sp=$('aside .spacer');
+ const mk=(id,ic,label,kbd,fn)=>{const b=document.createElement('button');b.className='nav qk-nav';b.id=id;b.type='button';b.title=label+' ('+kbd+')';b.setAttribute('aria-label',label+', shortcut '+kbd);b.innerHTML=svg(ic)+'<span>'+label+'<kbd class="qk-kbd">'+kbd+'</kbd></span>';b.onclick=fn;return b};
+ if(sp)sp.before(mk('qkb','search','Search',KEY+'K',()=>pal?closePal(true):openPal()),mk('qab','chat','Ask NorthStep',KEY+'J',()=>bot&&!bot.hidden?closeBot(true):openBot()));
+ const f=document.createElement('button');f.type='button';f.className='qa-fab';f.id='qaf2';f.setAttribute('aria-label','Ask NorthStep');f.innerHTML=svg('chat');f.onclick=()=>openBot();document.body.appendChild(f);
+})();
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.altKey||e.shiftKey||!(e.ctrlKey||e.metaKey))return;
+ const k=(e.key||'').toLowerCase();if(k!=='k'&&k!=='j')return;
+ if(!signed()||$('#mdl'))return;
+ e.preventDefault();
+ if(k==='k')pal?closePal(true):openPal();else bot&&!bot.hidden?closeBot(true):openBot();
+},true);
+/* signing out wipes the conversation so nothing is left on a shared device */
+new MutationObserver(()=>{if(!signed()){closePal(false);closeBot(false);chat=[];lastIntent='';const m=$('#qam');if(m)m.innerHTML=''}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+})();
 
 /* Installable app: register the service worker so NorthStep opens offline and can be added to the home screen. */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}

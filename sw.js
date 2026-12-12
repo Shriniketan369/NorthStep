@@ -2,7 +2,7 @@
    Goal: the app shell opens instantly and works offline.
    Rule: it NEVER caches anything from Supabase or any other site, only this app's own files,
    so sign-in tokens and user data are never stored by the worker. */
-const VERSION = 'ns-v1';
+const VERSION = 'ns-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
