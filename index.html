@@ -2264,7 +2264,7 @@ function buildItems(){
  [['home','Today','Your next step and progress','home','today home overview dashboard'],['roadmap','Roadmap','Your phased plan','route','roadmap plan phases steps progress'],['pivot','Pivot','See what carries over if you change field','swap','pivot switch change field career move'],['reports','Reports','Your roadmaps and niche results','file','reports history results'],['settings','Settings','Theme, sounds, account and security','gear','settings preferences account']].forEach(p=>add({t:p[1],s:p[2],k:'Go to',ic:p[3],kw:p[4],w:2,top:1,f:()=>nav(p[0])}));
  add({t:'New roadmap',s:'Answer a few questions for a phased plan',k:'Action',ic:'route',kw:'build create generate start roadmap',w:2,top:1,f:()=>nav('builder')});
  add({t:'Find my niche',s:'Short scenarios that show which field stands out',k:'Action',ic:'compass',kw:'niche finder discover not sure quiz scenarios',w:2,top:1,f:()=>nav('discover')});
- add({t:'Ask the assistant',s:'Questions about your roadmap and progress',k:'Assistant',ic:'chat',kw:'help chat ask question bot helper',w:2,top:1,f:()=>openBot()});
+ add({t:'Ask Polaris',s:'Questions about your roadmap and progress',k:'Assistant',ic:'chat',kw:'help chat ask question bot helper',w:2,top:1,f:()=>openBot()});
  add({t:'How NorthStep stays honest',s:'What the numbers mean and what is still a stand-in',k:'Go to',ic:'shield',kw:'trust honest fit indicator calibration preview',f:()=>nav('trust')});
  add({t:'Switch light or dark theme',s:'Appearance',k:'Action',ic:isDark()?'sun':'moon',kw:'theme dark light mode appearance night',top:1,f:()=>{Object.assign(theme,PRESETS[isDark()?'Mist':'Midnight']);applyTheme()}});
  add({t:'Send feedback',s:'Tell us what broke or what you wish it did',k:'Action',ic:'mail',kw:'feedback bug idea report problem',top:1,f:()=>openFeedback()});
@@ -2300,13 +2300,13 @@ function openPal(){
  closeBot(false);
  const prev=document.activeElement,items=buildItems();let list=[],idx=0,q='';
  const s=document.createElement('div');s.className='qk-scrim';s.id='qk';
- s.innerHTML=`<div class="qk" role="dialog" aria-modal="true" aria-label="Quick search"><div class="qk-in">${svg('search')}<input id="qki" type="text" role="combobox" aria-expanded="true" aria-controls="qkl" aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Search steps, reports, settings, or ask a question" aria-label="Search"><kbd>Esc</kbd></div><ul class="qk-l" id="qkl" role="listbox" aria-label="Results"></ul><div class="qk-sr" id="qks" aria-live="polite"></div><div class="qk-f"><span>↑↓ to move</span><span>Enter to open</span><span>${KEY}J for the assistant</span></div></div>`;
+ s.innerHTML=`<div class="qk" role="dialog" aria-modal="true" aria-label="Quick search"><div class="qk-in">${svg('search')}<input id="qki" type="text" role="combobox" aria-expanded="true" aria-controls="qkl" aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Search steps, reports, settings, or ask a question" aria-label="Search"><kbd>Esc</kbd></div><ul class="qk-l" id="qkl" role="listbox" aria-label="Results"></ul><div class="qk-sr" id="qks" aria-live="polite"></div><div class="qk-f"><span>↑↓ to move</span><span>Enter to open</span><span>${KEY}J for Polaris</span></div></div>`;
  document.body.appendChild(s);pal=s;s._prev=prev;const ap=$('#app');if(ap)ap.inert=true;
  const inp=$('#qki',s),ul=$('#qkl',s);
  const setIdx=n=>{if(!list.length)return;idx=(n+list.length)%list.length;$$('.qk-o',ul).forEach((li,i)=>li.setAttribute('aria-selected',String(i===idx)));inp.setAttribute('aria-activedescendant','qko'+idx);const a=$('#qko'+idx,ul);if(a)a.scrollIntoView({block:'nearest'})};
  const draw=()=>{
   list=rank(q,items);
-  if(q.trim())list.push({t:'Ask the assistant: “'+q.trim().slice(0,60)+'”',s:'Get an answer from your roadmap',k:'Assistant',ic:'chat',f:()=>openBot(q.trim())});
+  if(q.trim())list.push({t:'Ask Polaris: “'+q.trim().slice(0,60)+'”',s:'Get an answer from your roadmap',k:'Assistant',ic:'chat',f:()=>openBot(q.trim())});
   idx=0;
   ul.innerHTML=list.map((it,i)=>`<li class="qk-o" role="option" id="qko${i}" aria-selected="${i===0}" data-i="${i}"><span class="qk-ic">${svg(it.ic||'arrow')}</span><span class="qk-tx"><b>${esc(it.t)}</b><small>${esc(it.s||'')}</small></span><span class="tag n">${esc(it.k||'')}</span></li>`).join('');
   inp.setAttribute('aria-activedescendant',list.length?'qko0':'');
@@ -2421,15 +2421,15 @@ function answer(raw){
   if(!p)return {h:P('Build a roadmap and I’ll point you to the resources for each phase.'),a:START()};
   return {h:P('For <b>'+esc(p.t)+'</b>: '+esc(p.r.join(', '))+'.',c.a&&c.a.budget==='Free resources only'?'You chose free resources only, so check each one’s page for what’s free.':'','I can’t check these live, so look at each one’s page before you commit time or money.'),a:[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]}}
  case 'privacy':return {h:P('Guest data stays on this device and is erased after 10 days. With an account, your answers and progress are saved to your account so they sync across devices.','The full privacy policy is still being finalised. You can delete your own roadmaps and reports any time from Reports.'),a:[act('Open Settings',()=>nav('settings'))]};
- case 'what':return {h:P('I’m a guided helper, not an AI model yet. I answer from your own roadmap: your next step, progress, timeline, resources, getting unstuck, and what Pivot does.','I can’t promise jobs or pay, and I can’t change your plan or your score.')};
+ case 'what':return {h:P('I’m Polaris, a guided helper and not an AI model yet. I answer from your own roadmap: your next step, progress, timeline, resources, getting unstuck, and what Pivot does.','I can’t promise jobs or pay, and I can’t change your plan or your score.')};
  case 'hello':return {h:greetHTML(c),a:greetActs(c)};
  case 'thanks':return {h:P('Anytime.'),a:c.ns?[act('Show my next step',()=>openBot('what is my next step'))]:[]};
  }
  return {h:P('I’m not sure I got that. I can help with your next step, progress, timeline, resources, or getting unstuck.','If it’s something else, you can send it to us as feedback.'),a:[act('Send as feedback',()=>{try{if(typeof DR!=='undefined')DR.set('fbt','Assistant could not answer: '+raw.trim().slice(0,300))}catch(e){}openFeedback()})]};
 }
 function greetHTML(c){
- if(!c.rep)return P('Hi, I’m the NorthStep helper.','You don’t have a roadmap yet. Want to build one, or find your niche first?');
- return P('Hi. You’re <b>'+c.pc+'%</b> through your '+esc(c.D.name)+' roadmap.',c.ns?'Next up: <b>'+esc(c.ns.txt)+'</b>':'Every step is done.');
+ if(!c.rep)return P('Hi, I’m Polaris, your NorthStep guide.','You don’t have a roadmap yet. Want to build one, or find your niche first?');
+ return P('Hi, I’m Polaris. You’re <b>'+c.pc+'%</b> through your '+esc(c.D.name)+' roadmap.',c.ns?'Next up: <b>'+esc(c.ns.txt)+'</b>':'Every step is done.');
 }
 function greetActs(c){return c.rep?(c.ns?[act('Open this step',()=>goStep(c.rep.id,c.ns.i,c.ns.j))]:[]):START()}
 function suggestions(){
@@ -2456,8 +2456,8 @@ function ask(text){
 }
 function greet(){const c=ctx();push({r:'b',h:greetHTML(c),a:greetActs(c)});chips()}
 function buildBot(){
- const p=document.createElement('section');p.id='qa';p.className='qa';p.setAttribute('role','dialog');p.setAttribute('aria-label','NorthStep assistant');p.hidden=true;
- p.innerHTML=`<header class="qa-h"><div><b>Ask NorthStep</b><small>Guided helper · answers from your roadmap · not an AI model yet</small></div><button class="link" id="qac" type="button">Close</button></header><div class="qa-m" id="qam" role="log" aria-live="polite" aria-label="Conversation"></div><div class="qa-c" id="qach"></div><form class="qa-f" id="qaf" autocomplete="off"><label class="qk-sr" for="qai">Your question</label><input class="input" id="qai" maxlength="300" placeholder="Ask about your roadmap…"><button class="btn" type="submit">Send</button></form><small class="qa-n">I can’t promise jobs or pay. <button type="button" class="link" id="qat">Clear chat</button></small>`;
+ const p=document.createElement('section');p.id='qa';p.className='qa';p.setAttribute('role','dialog');p.setAttribute('aria-label','Polaris, NorthStep guide');p.hidden=true;
+ p.innerHTML=`<header class="qa-h"><div><b>Ask Polaris</b><small>Guided helper · answers from your roadmap · not an AI model yet</small></div><button class="link" id="qac" type="button">Close</button></header><div class="qa-m" id="qam" role="log" aria-live="polite" aria-label="Conversation"></div><div class="qa-c" id="qach"></div><form class="qa-f" id="qaf" autocomplete="off"><label class="qk-sr" for="qai">Your question</label><input class="input" id="qai" maxlength="300" placeholder="Ask about your roadmap…"><button class="btn" type="submit">Send</button></form><small class="qa-n">I can’t promise jobs or pay. <button type="button" class="link" id="qat">Clear chat</button></small>`;
  document.body.appendChild(p);
  $('#qac',p).onclick=()=>closeBot(true);
  $('#qaf',p).onsubmit=e=>{e.preventDefault();const i=$('#qai',p),v=i.value;i.value='';ask(v)};
@@ -2482,8 +2482,8 @@ function closeBot(restore){
 (()=>{
  const sp=$('aside .spacer');
  const mk=(id,ic,label,kbd,fn)=>{const b=document.createElement('button');b.className='nav qk-nav';b.id=id;b.type='button';b.title=label+' ('+kbd+')';b.setAttribute('aria-label',label+', shortcut '+kbd);b.innerHTML=svg(ic)+'<span>'+label+'<kbd class="qk-kbd">'+kbd+'</kbd></span>';b.onclick=fn;return b};
- if(sp)sp.before(mk('qkb','search','Search',KEY+'K',()=>pal?closePal(true):openPal()),mk('qab','chat','Ask NorthStep',KEY+'J',()=>bot&&!bot.hidden?closeBot(true):openBot()));
- const f=document.createElement('button');f.type='button';f.className='qa-fab';f.id='qaf2';f.setAttribute('aria-label','Ask NorthStep');f.innerHTML=svg('chat');f.onclick=()=>openBot();document.body.appendChild(f);
+ if(sp)sp.before(mk('qkb','search','Search',KEY+'K',()=>pal?closePal(true):openPal()),mk('qab','chat','Ask Polaris',KEY+'J',()=>bot&&!bot.hidden?closeBot(true):openBot()));
+ const f=document.createElement('button');f.type='button';f.className='qa-fab';f.id='qaf2';f.setAttribute('aria-label','Ask Polaris');f.innerHTML=svg('chat');f.onclick=()=>openBot();document.body.appendChild(f);
 })();
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.isComposing||e.altKey||e.shiftKey||!(e.ctrlKey||e.metaKey))return;
