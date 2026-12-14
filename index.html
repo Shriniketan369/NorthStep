@@ -2218,6 +2218,114 @@ DR.bind($('#le'),'le');DR.bind($('#ln'),'ln');
  if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&saved.guest){if(guestBegin()){LS.del('user');showLogin('Your guest data was erased after 10 days. You can start again as a guest, or create a free account.');return}enter(saved);return}
  if(saved||note)showLogin(note||'Please sign in again.')})().finally(()=>{window.__ready&&window.__ready()});
 
+/* ================= Phase quizzes =================
+   A short practice check after every two phases. Rule-based: questions are written by hand, nothing is generated or sent anywhere.
+   Results are kept in their own saved item ("quiz") on this device, are only shown to the person, and never feed the fit score. */
+(()=>{
+const Q=(q,o,w)=>({q,o,w});   /* first option is always the right one; options are shuffled when shown */
+const BANK={
+tech:[
+ Q('What does Git mainly let you do?',['Track changes to your code and go back to earlier versions','Make your code run faster','Host your website for free','Fix bugs automatically'],'Git is version control: it records changes so you can compare, undo and work with others.'),
+ Q('An API is best described as…',['A way for one program to ask another for data or actions','A type of database','A programming language','A design tool'],'Apps use APIs to talk to each other, for example to fetch weather data.'),
+ Q('You need to find a name in a sorted list of 1,000 names. Which approach needs the fewest checks?',['Check the middle, then keep halving the part that can hold the name','Check every name from the start','Pick names at random','Shuffle the list first'],'This is binary search. It works only because the list is sorted, and it needs about 10 checks here.'),
+ Q('Your program crashes with an error. What do you do first?',['Read the error message and go to the line it points to','Rewrite the whole program','Delete the last file you changed','Restart your computer'],'Error messages usually say what failed and where. Reading them first saves hours.'),
+ Q('What is a database mainly used for in an app?',['Storing data so it is still there after the app closes','Drawing the screen','Compiling the code','Making the app load faster only'],'Variables vanish when a program stops. A database keeps data safe between runs.')],
+design:[
+ Q('Which choice most improves how readable body text is?',['Strong contrast between the text and its background','Using many different fonts','Writing in all capital letters','Light grey text on white'],'Contrast is the biggest single factor in readability.'),
+ Q('Visual hierarchy means…',['Using size, weight, colour and spacing so the most important thing is noticed first','Using as many colours as possible','Putting everything in the centre','Making every element the same size'],'Hierarchy tells the eye where to start and where to go next.'),
+ Q('What is the usual order of the UX process?',['Research, flows, wireframes, prototypes','Prototypes, research, wireframes, flows','Colours, logo, research, launch','Wireframes, launch, research, flows'],'You learn the problem first, then plan the journey, then sketch, then test a prototype.'),
+ Q('What is a wireframe?',['A low-detail sketch of a screen’s structure and layout','A final polished visual design','A logo file','A finished coded website'],'Wireframes let you test structure before spending time on visual detail.'),
+ Q('A redesign case study is strongest when it shows…',['The problem, your process and the reasons behind your decisions','Only the final screens','Only the tools you used','A list of fonts'],'People hiring want to see how you think, not just what it looks like.')],
+business:[
+ Q('Unit economics asks…',['Does the business make or lose money on each unit it sells, such as each customer?','How many employees are needed?','What colour should the brand be?','How big should the office be?'],'If each sale loses money, selling more makes things worse.'),
+ Q('A marketing funnel describes…',['The stages a person passes through from first hearing about you to buying','A machine for packing products','A type of discount','A company’s org chart'],'Looking at where people drop off shows what to fix first.'),
+ Q('Positioning is…',['How you want customers to see your product compared with the alternatives','Where the office is','Only the price of the product','Where the logo goes'],'Good positioning answers: why choose this one over the others?'),
+ Q('A product sells for ₹500 and costs ₹300 to make and deliver. What is the gross profit per unit?',['₹200','₹300','₹500','₹800'],'Gross profit is the selling price minus the direct cost: 500 − 300 = 200.'),
+ Q('Why run a small experiment, such as a landing page test, before building more?',['It tests whether people want the thing, cheaply','It guarantees success','It replaces the need for customers','It removes all risk'],'Small tests cut the cost of being wrong. They do not remove risk.')],
+health:[
+ Q('Why confirm your regulated pathway (degree, licence) early?',['Many health roles legally require specific qualifications, and the rules differ by country','So you can skip studying','Because all health jobs have the same route','It only matters after you are hired'],'Starting on the wrong route can cost years, so check your country’s official requirements first.'),
+ Q('Spaced repetition means…',['Reviewing material at growing intervals so you remember it longer','Reading everything once the night before','Studying one topic for ten hours straight','Re-reading without testing yourself'],'Spreading reviews over time beats cramming for long-term memory.'),
+ Q('Why shadow or interview professionals before committing to a path?',['To see the real day-to-day work and check it suits you','To get a guaranteed job offer','To avoid needing qualifications','To skip volunteering'],'Job titles hide what the days are actually like. Seeing it first helps you decide.'),
+ Q('How should you treat health information you read online while studying?',['Check it against reliable sources such as official health bodies or peer-reviewed work','Trust the most shared post','Trust any site that looks professional','Skip checking if it sounds confident'],'Confident does not mean correct. Check the source.'),
+ Q('Why do volunteering or clinical exposure hours matter?',['They show commitment and give you real experience of care settings','They replace your qualification','They are only paperwork','They guarantee admission'],'They help you test your interest and show seriousness. They do not replace the required qualification.')],
+research:[
+ Q('What is a review paper?',['A paper that summarises and organises many earlier studies on a topic','A paper reporting only one new experiment','A peer’s feedback on your essay','A news article'],'Review papers are a fast way to map a field and find open questions.'),
+ Q('A good reading log records…',['What the paper claimed, how it tested it, the key results and your own questions','Only the title','Only the author’s name','Only the page count'],'Writing the method and your questions turns reading into something you can use later.'),
+ Q('What does replicating a published result teach you most?',['How the method really works, and whether the result holds up','How to copy text','Nothing, it is wasted time','How to avoid statistics'],'Replication exposes the details papers leave out.'),
+ Q('Two things move together in your data. What can you conclude by that alone?',['They are related, but this alone does not show one causes the other','One definitely causes the other','The data must be wrong','Nothing at all'],'Correlation is a clue, not proof of cause.'),
+ Q('Why use a reference manager?',['To store sources and create citations consistently','To write the paper for you','To run your statistics','To remove the need to read'],'It saves time and avoids citation mistakes.')],
+education:[
+ Q('Which approach helps learners remember best?',['Asking them to recall what they learned, spaced out over time','Reading the same notes again and again in one sitting','Longer lectures only','Giving the answer before they try'],'Trying to recall, with gaps between sessions, strengthens memory.'),
+ Q('Clear learning outcomes should describe…',['What learners will be able to do by the end','What the teacher will talk about','How long the slides are','How the room is laid out'],'Outcomes focus on what the learner can do, and everything else is planned from them.'),
+ Q('Useful feedback is…',['Specific, timely and about how to improve','Only a grade','Only praise','Given months later'],'Learners can act on specific, quick feedback.'),
+ Q('Why choose your audience (kids, teens, adults) first?',['Their needs, pace and motivation differ, so the design must too','It makes no difference','Only the price changes','Only the font changes'],'A lesson that works for adults can fail for children, and the reverse.'),
+ Q('Why observe other teachers or coaches?',['To notice what works in practice and adapt it to your own style','To copy everything exactly','To find mistakes to criticise','To skip planning'],'Watching real sessions shows details no book covers.')],
+proof:[
+ Q('What makes a portfolio project stronger?',['It is finished, shown publicly and explains the problem and your decisions','It is one of many half-finished pieces','It uses as many tools as possible','It has no explanation'],'A finished, explained project shows you can follow through.'),
+ Q('A good case study includes…',['The problem, what you did, the result and what you learned','Only screenshots','Only a list of tools','Only the final result, with no process'],'The process is what people hiring want to understand.'),
+ Q('You get critical feedback on your project. What is the best response?',['Look for patterns, pick the points that matter and improve one thing at a time','Ignore it','Defend every choice','Start over from scratch every time'],'Patterns across several people are the most reliable signal.'),
+ Q('You are messaging a practitioner for advice. What works best?',['A short, specific message that shows you have done some homework','A long message asking for a job','The same copied note sent to hundreds of people','A vague “can I pick your brain?”'],'Specific and respectful of their time gets answers.'),
+ Q('Why do mock interviews help?',['They let you practise explaining your work aloud and find weak answers early','They guarantee you pass the real one','They replace the need for projects','They are only for experts'],'Saying it out loud shows what you cannot explain yet.')]
+};
+const SETS=[{id:'q1',ph:[0,1],bank:d=>BANK[d]||BANK.tech},{id:'q2',ph:[2,3],bank:()=>BANK.proof}];
+const guest=()=>{try{return GU()}catch(e){return false}};
+const rd=()=>{const o=LS.get('quiz',{});return o&&typeof o==='object'&&!Array.isArray(o)?o:{}};
+const cleanRes=r=>({hist:(Array.isArray(r&&r.hist)?r.hist:[]).slice(-10).map(h=>({s:Math.max(0,Math.min(9,+h.s|0)),n:Math.max(1,Math.min(9,+h.n|0)),t:+h.t||0})),best:Math.max(0,+(r&&r.best)|0)});
+function save(rid,sid,s,n){const all=rd(),k=rid+'.'+sid,r=cleanRes(all[k]);r.hist.push({s,n,t:Date.now()});r.hist=r.hist.slice(-10);r.best=Math.max(r.best,s);all[k]=r;LS.set('quiz',all)}
+const get=(rid,sid)=>cleanRes(rd()[rid+'.'+sid]);
+function rms(){try{return reports().filter(r=>r.type==='roadmap')}catch(e){return []}}
+function shuffled(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function info(rep){
+ const r=compute(rep.a),ph=buildPhases(rep.a,r),done=rep.done||{};
+ return SETS.map(S=>{const ps=S.ph.filter(i=>ph[i]),ready=ps.length===S.ph.length&&ps.every(i=>ph[i].s.every((_,j)=>done[i+'-'+j]));
+  return {S,ps,ph,ready,names:ps.map(i=>ph[i].t),qs:S.bank(rep.a.domain),res:get(rep.id,S.id)}});
+}
+const fmtD=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
+let QS=null;
+
+/* a card on the Roadmap page */
+{const _r=VIEWS.roadmap;VIEWS.roadmap=(m,id)=>{_r(m,id);
+ try{const list=rms();if(!list.length)return;const cur=list.find(r=>r.id===id)||list[0],pg=$('#prog-sec',m);if(!pg)return;
+  const inf=info(cur),nx=inf.find(x=>!x.res.hist.length&&x.ready)||inf.find(x=>x.ready)||inf[0];
+  pg.insertAdjacentHTML('afterend',`<div class="card rise" id="qz-card" style="padding:18px 22px;margin-bottom:14px"><div class="row" style="padding:0;border:0;gap:14px"><div class="grow"><b>Check what you’ve learned</b><br><small class="muted">${nx.ready?(nx.res.hist.length?'Quiz '+(inf.indexOf(nx)+1)+' · best '+nx.res.best+' of '+nx.qs.length:'Quiz '+(inf.indexOf(nx)+1)+' is ready. It covers '+esc(nx.names.join(' and '))+'.'):'A short quiz after every two phases. The first covers '+esc(inf[0].names.join(' and '))+'.'}</small></div><button class="btn ghost" id="qz-go" type="button">${nx.ready?'Open quizzes':'See quizzes'}</button></div></div>`);
+  $('#qz-go',m).onclick=()=>go('quiz')}catch(e){}}}
+
+VIEWS.quiz=(m)=>{
+ QS=null;const list=rms();
+ const shell=h=>{m.innerHTML=`<div class="wrap" style="max-width:760px"><div class="noprint rise" style="margin-bottom:18px"><button class="link" id="qzb" type="button">← Roadmap</button></div>${h}</div>`;$('#qzb',m).onclick=()=>go('roadmap');reveal(m)};
+ if(!list.length){shell(`<div class="head rise"><h1>Quizzes</h1><p>Build a roadmap first. A short quiz comes after every two phases.</p></div><div class="card rise"><button class="btn" id="qzn" type="button">Build a roadmap</button></div>`);$('#qzn',m).onclick=()=>go('builder');return}
+ const rep=list[0];
+ if(guest()){shell(`<div class="head rise"><h1>Quizzes</h1><p>A short practice quiz after every two phases of your roadmap.</p></div><div class="card rise"><div class="glock"><div><b>Unlocks with a free account</b><small>Guest mode covers phase 1 only. With an account you get the quizzes, and your results are saved.</small></div><button class="btn sm" type="button" data-up="acct">Create free account</button></div></div>`);return}
+ const inf=info(rep);
+ const hub=()=>{
+  shell(`<div class="head rise"><h1>Quizzes</h1><p>${esc(DOMAINS[rep.a.domain].name)} · a short practice check after every two phases.</p></div>
+  ${inf.map((x,k)=>`<div class="card rise" style="margin-bottom:14px"><div class="row" style="padding:0;border:0;gap:14px;align-items:flex-start"><div class="grow"><b>Quiz ${k+1} · Phases ${x.S.ph[0]+1} and ${x.S.ph[1]+1}</b><br><small class="muted">${esc(x.names.join(' + '))}<br>${x.qs.length} questions · about 3 minutes${x.res.hist.length?` · best ${x.res.best} of ${x.qs.length} · taken ${x.res.hist.length} time${x.res.hist.length>1?'s':''}, last on ${fmtD(x.res.hist[x.res.hist.length-1].t)}`:''}</small>${x.ready?'':`<br><small class="muted">Unlocks when you finish both phases. You can try it early as practice.</small>`}</div><button class="btn${x.ready?'':' ghost'}" data-qs="${k}" type="button">${x.res.hist.length?'Take again':x.ready?'Start':'Try early'}</button></div></div>`).join('')}
+  <p class="muted rise" style="font-size:0.8438rem;margin-top:6px">This is a practice check, not an exam or certificate, and it says nothing about jobs or pay. Only you can see your results. They are saved on this device, separate from your roadmap, and they don’t change your fit indicator. ${Object.keys(rd()).length?'<button class="link" id="qzc" type="button">Delete my quiz results</button>':''}</p>`);
+  $$('[data-qs]',m).forEach(b=>b.onclick=()=>start(+b.dataset.qs));
+  const c=$('#qzc',m);if(c)c.onclick=()=>{if(c.dataset.s){LS.set('quiz',{});hub();notice('Quiz results deleted.')}else{c.dataset.s='1';c.textContent='Tap again to delete all your quiz results'}}};
+ const start=k=>{const x=inf[k];QS={k,i:0,a:[],ord:x.qs.map(q=>shuffled(q.o.length))};ask()};
+ const ask=()=>{
+  const x=inf[QS.k],q=x.qs[QS.i],ord=QS.ord[QS.i],n=x.qs.length;
+  shell(`<div class="head rise"><h1>Quiz ${QS.k+1}</h1><p>Question ${QS.i+1} of ${n}</p></div><div class="card rise"><div class="bar" style="margin-bottom:18px" aria-hidden="true"><i style="width:${Math.round(QS.i/n*100)}%"></i></div><h3 id="qzq" style="margin-bottom:14px">${esc(q.q)}</h3><div role="radiogroup" aria-labelledby="qzq" style="display:grid;gap:10px">${ord.map((oi,p)=>`<button class="opt" type="button" role="radio" aria-checked="false" data-o="${oi}">${esc(q.o[oi])}</button>`).join('')}</div><div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" id="qzx" type="button" disabled>${QS.i+1<n?'Next':'See result'}</button><button class="link" id="qzq2" type="button">Stop quiz</button></div></div>`);
+  let pick=null;const nx=$('#qzx',m);
+  $$('.opt',m).forEach(b=>b.onclick=()=>{pick=+b.dataset.o;$$('.opt',m).forEach(o=>{const on=o===b;o.classList.toggle('sel',on);o.setAttribute('aria-checked',String(on))});nx.disabled=false});
+  nx.onclick=()=>{if(pick==null)return;QS.a.push(pick);QS.i++;if(QS.i<n)ask();else done()};
+  $('#qzq2',m).onclick=hub;const h=$('#qzq',m);if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}};
+ const done=()=>{
+  const x=inf[QS.k],n=x.qs.length,right=QS.a.filter(a=>a===0).length,wrong=x.qs.map((q,i)=>({q,i})).filter(o=>QS.a[o.i]!==0);
+  save(rep.id,x.S.id,right,n);
+  const msg=right===n?'Everything correct. You know this material well.':right>=Math.ceil(n*.6)?'A good result. Look over the ones you missed.':'Worth another pass at phases '+(x.S.ph[0]+1)+' and '+(x.S.ph[1]+1)+' before you move on. That’s normal and useful.';
+  shell(`<div class="head rise"><h1>${right} of ${n}</h1><p>${esc(msg)}</p></div>
+  ${wrong.length?`<div class="card rise"><h3>To review</h3>${wrong.map(o=>`<div class="tip" style="margin-top:12px"><b>${esc(o.q.q)}</b>Your answer: ${esc(o.q.o[QS.a[o.i]])}<br>Better answer: <b style="display:inline">${esc(o.q.o[0])}</b><br><small>${esc(o.q.w)}</small></div>`).join('')}</div>`:''}
+  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="qza" type="button">Take it again</button><button class="btn ghost" id="qzh" type="button">All quizzes</button><button class="btn ghost" id="qzp" type="button">Ask Polaris for help</button></div>
+  <p class="muted" style="font-size:0.8438rem;margin-top:14px">Practice check only. It doesn’t change your fit indicator and it isn’t shared with anyone.</p>`);
+  inf[QS.k].res=get(rep.id,x.S.id);const k=QS.k;
+  $('#qza',m).onclick=()=>start(k);$('#qzh',m).onclick=hub;$('#qzp',m).onclick=()=>{const b=$('#qab');if(b)b.click()}};
+ hub();
+};
+NAVOF.quiz='roadmap';
+})();
+
 /* ================= Quick search (Ctrl/Cmd+K) and helper (Ctrl/Cmd+J) =================
    Rule-based: no AI service and no cost. It reads the person's own roadmap on this device.
    Nothing typed here is saved or sent anywhere. The fit score is only mentioned when compute() says it may be shown. */
@@ -2262,6 +2370,7 @@ function buildItems(){
  const c=ctx(),out=[],add=o=>out.push(o);
  if(c.ns)add({t:'Your next step: '+c.ns.txt,s:'Phase '+(c.ns.i+1)+' · '+c.ns.ph.t,k:'Next',ic:'arrow',w:3,top:1,f:()=>goStep(c.rep.id,c.ns.i,c.ns.j)});
  [['home','Today','Your next step and progress','home','today home overview dashboard'],['roadmap','Roadmap','Your phased plan','route','roadmap plan phases steps progress'],['pivot','Pivot','See what carries over if you change field','swap','pivot switch change field career move'],['reports','Reports','Your roadmaps and niche results','file','reports history results'],['settings','Settings','Theme, sounds, account and security','gear','settings preferences account']].forEach(p=>add({t:p[1],s:p[2],k:'Go to',ic:p[3],kw:p[4],w:2,top:1,f:()=>nav(p[0])}));
+ add({t:'Quizzes',s:'A short practice check after every two phases',k:'Go to',ic:'check',kw:'quiz test practice questions check knowledge learn',w:2,top:1,f:()=>nav('quiz')});
  add({t:'New roadmap',s:'Answer a few questions for a phased plan',k:'Action',ic:'route',kw:'build create generate start roadmap',w:2,top:1,f:()=>nav('builder')});
  add({t:'Find my niche',s:'Short scenarios that show which field stands out',k:'Action',ic:'compass',kw:'niche finder discover not sure quiz scenarios',w:2,top:1,f:()=>nav('discover')});
  add({t:'Ask Polaris',s:'Questions about your roadmap and progress',k:'Assistant',ic:'chat',kw:'help chat ask question bot helper',w:2,top:1,f:()=>openBot()});
@@ -2352,6 +2461,7 @@ const INTENTS=[
  ['money',q=>/\b(salary|salaries|earn|earning|earnings|income|pay ?scale|ctc|lpa|package|stipend|wage|wages)\b|how much (money|will i (make|get|earn))|\b(will|can|gonna) i (get|land|find|be)\b.*\b(job|hired|placed|offer|work)\b|guarantee|placement|job (chances|prospects|security)|chances of (getting|landing)|in demand|job market|future scope|scope of|demand for|how many jobs|hiring/.test(q)],
  ['price',q=>/\b(price|pricing|subscription|refund)\b|how much does (it|this|northstep) cost|is (it|this|northstep) free|does (it|this) cost/.test(q)],
  ['fitscore',q=>/fit (score|indicator|number|result)|my (score|fit)\b|what('s| is) my fit|how good (a fit|am i)|am i (a )?(good|right) (fit|for)|score (low|high|mean)|why .*score/.test(q)],
+ ['quiz',q=>/\b(quiz|quizzes|test me|practice (test|questions)|check (my )?(knowledge|understanding)|am i ready)\b/.test(q)],
  ['low',q=>/\b(motivat|give up|quit|burn(ed|t)? ?out|tired|can't (keep|continue)|procrastinat|lazy|bored|discourag|hopeless|worthless|stressed|stress|anxious|anxiety|overwhelm)/.test(q)],
  ['stuck',q=>/\b(stuck|don't understand|do not understand|confus|too (hard|difficult|much)|can't (do|figure|finish|follow|get)|struggl|difficult|no idea|hard to)/.test(q)],
  ['why',q=>(/\b(why not|vs\.?|versus|better than|different from|compared to|instead of)\b/.test(q)&&/\b(chatgpt|chat gpt|claude|gemini|copilot|ai|chatbot|google|youtube)\b/.test(q))||/why (use|should i use) northstep|what makes (this|northstep) different/.test(q)],
@@ -2388,6 +2498,7 @@ function answer(raw){
   if(r.score==null)return {h:P(esc(FIT_MSG()),'It’s an estimate of how well a path matches your answers and time. It isn’t a prediction of jobs or pay.'),a:[act('How NorthStep stays honest',()=>nav('trust'))]};
   const lo=clamp(r.score-r.margin,0,100),hi=clamp(r.score+r.margin,0,100);
   return {h:P('Your fit indicator for '+esc(c.D.name)+' is about <b>'+r.score+'</b>, with an indicative range of '+lo+' to '+hi+'.','It’s a preview and not yet calibrated. It shows how well this path matches your answers and time. It does not predict whether you’ll get a job or what you’ll earn.'),a:[act('Open my roadmap',()=>nav('roadmap',c.rep.id)),act('How NorthStep stays honest',()=>nav('trust'))]}}
+ case 'quiz':return {h:P('After every two phases of your roadmap there is a short practice quiz of about 5 questions, based on what those phases cover. You can try one early, even before you finish the phases.','Only you see your results. It\u2019s a practice check, not an exam or certificate, and it doesn\u2019t change your fit indicator.',guest()?'Quizzes are part of a free account.':''),a:guest()?[]:[act('Open quizzes',()=>nav('quiz'))]};
  case 'low':{const days=getDays().filter(Boolean).length;
   return {h:P('That’s okay, and it happens to almost everyone partway through. Shrink the plan, don’t drop it: pick one step, do 20 minutes, then stop.',esc(BLOCK['Staying consistent']),c.ns?'Smallest next step: <b>'+esc(c.ns.txt)+'</b>':'',c.rep&&!days?'You haven’t marked a practice day this week. One short session counts.':'','If it’s heavier than study stress, talking to someone you trust helps.'),a:c.ns?[act('Open that step',()=>goStep(c.rep.id,c.ns.i,c.ns.j))]:START()}}
  case 'stuck':case 'stepHelp':{
