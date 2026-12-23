@@ -797,11 +797,14 @@ const W={A:.29,I:.29,T:.21,P:.14,R:.07};   /* stage 1 of the algorithm spec: fiv
 /* ================= Fit-score gate (the hidden-score test) =================
    Some people in the closed beta get no fit number until their day-21 check-in. The server decides who (score function +
    row-level security). Until the server has answered, the number stays hidden, so a slow connection never reveals it early. */
+/* Display switches. The server still records every roadmap's score for the calibration test; these only control what people can see. */
+const SHOW_FIT=false;   /* fit score, its explanation and its labels */
+const SHOW_SRC=false;   /* per-phase resource tags */
 let FVS=null;   /* true: may see it · false: in the test group, locked · null: not known yet */
 /* round halves to the even number, the way the Python spec code does, so range widths match everywhere */
 function rhe(x){const f=Math.floor(x),d=x-f;return d===.5?(f%2===0?f:f+1):Math.round(x)}
 /* 'fvhold' is kept for the whole device: if the last account here is in the test group (or not known yet), guest mode hides the score too */
-function fitVis(){const u=me();if(u.guest){if(LS.get('fvhold',0)===1){FVS=false;return false}return true}if(FVS===true)return true;if(LS.get('fv',0)===1){FVS=true;return true}return false}
+function fitVis(){if(!SHOW_FIT)return false;const u=me();if(u.guest){if(LS.get('fvhold',0)===1){FVS=false;return false}return true}if(FVS===true)return true;if(LS.get('fv',0)===1){FVS=true;return true}return false}
 const FIT_TAG=()=>FVS===false?'Fit locked':'Fit pending';
 const FIT_MSG=()=>FVS===false?'Your fit score is part of a short test. It unlocks after your day-21 check-in. Your roadmap, steps and progress work as normal.':'We are checking whether your fit score can be shown. It will appear here as soon as that is confirmed.';
 
@@ -950,19 +953,17 @@ VIEWS.home=m=>{
  m.innerHTML=`<div class="wrap">
  <div class="head rise"><h1>${esc(g)}</h1><p>Here’s where your plans stand today.</p></div>
  <div class="grid g3">
-  <div class="card lift rise" data-go="builder" role="button" tabindex="0"><div class="ico">${svg('route')}</div><h3>Build a roadmap</h3><p class="muted">Answer an adaptive questionnaire and get a step-by-step plan with a fit indicator.</p></div>
+  <div class="card lift rise" data-go="builder" role="button" tabindex="0"><div class="ico">${svg('route')}</div><h3>Build a roadmap</h3><p class="muted">Answer an adaptive questionnaire and get a step-by-step plan.</p></div>
   <div class="card lift rise" data-go="discover" role="button" tabindex="0"><div class="ico">${svg('compass')}</div><h3>Find my niche</h3><p class="muted">Not sure what you want? Eight short scenarios reveal where you’d fit.</p></div>
   <div class="card lift rise" data-go="reports" role="button" tabindex="0"><div class="ico">${svg('file')}</div><h3>Your reports</h3><p class="muted">Revisit analyses, tick off steps and track your progress.</p></div>
  </div>
  <div class="grid g3" style="margin-top:18px">
   <div class="card stat rise"><b data-count="${reps.length}">0</b><small>Reports created</small></div>
-  <div class="card stat rise"><b ${avg==null?'':`data-count="${avg}" data-suf="%"`}>${avg==null?'–':'0%'}</b><small>${fitVis()?'Average fit (roadmaps)':FVS===false?'Fit score locked':'Fit score pending'}</small></div>
+  <div class="card stat rise"><b data-count="${reps.filter(r=>r.type==='niche').length}">0</b><small>Niche analyses</small></div>
   <div class="card stat rise"><b data-count="${prog}" data-suf="%">0%</b><small>Roadmap steps completed</small></div>
  </div>
- <div class="grid g21" style="margin-top:18px">
-  <div class="card rise"><h3>Fit trend</h3><small>Your latest roadmaps</small>
-   ${!fitVis()?`<p class="muted" style="margin-top:14px">${FIT_MSG()}</p>`:last.length?`<div class="trend" role="img" aria-label="Fit indicator of your latest roadmaps: ${last.map(r=>r.score+'%').join(', ')}">${last.map(r=>`<div>${r.score}<i data-h="${r.score}"></i></div>`).join('')}</div>`:'<p style="margin-top:14px"><small>No roadmaps yet.</small></p>'}</div>
-  <div class="card rise"><h3>Recent</h3>${reps.slice(0,3).map(r=>`<div class="row" role="button" tabindex="0" style="cursor:pointer" data-open="${r.id}"><div class="grow"><b>${esc(r.title)}</b><br><small>${fmt(r.created)}</small></div>${r.score==null?`<span class="tag n">${FIT_TAG()}</span>`:`<span class="tag n">${r.score}% ${r.type==='roadmap'?'fit':'clarity'}</span>`}</div>`).join('')||'<small>No reports yet.</small>'}</div>
+ <div class="grid" style="margin-top:18px">
+  <div class="card rise"><h3>Recent</h3>${reps.slice(0,3).map(r=>`<div class="row" role="button" tabindex="0" style="cursor:pointer" data-open="${r.id}"><div class="grow"><b>${esc(r.title)}</b><br><small>${fmt(r.created)}</small></div>${r.type==='roadmap'?`<span class="tag n">${progressOf(r)}% complete</span>`:`<span class="tag n">${r.score}% clarity</span>`}</div>`).join('')||'<small>No reports yet.</small>'}</div>
  </div></div>`;
  $$('[data-go]',m).forEach(e=>e.onclick=()=>go(e.dataset.go));
  $$('[data-open]',m).forEach(e=>e.onclick=()=>go('report',e.dataset.open));
@@ -986,7 +987,7 @@ const Q=[
  {id:'domain',t:'single',q:'Where do you want to end up?',sub:'Your aspiration, in broad strokes.',opts:()=>[...DK.map(k=>({v:k,l:DOMAINS[k].name})),{v:'unsure',l:'I’m not sure yet'}]},
  {id:'track',t:'single',q:a=>`Which direction in ${DOMAINS[a.domain].name} pulls you most?`,show:a=>a.domain&&a.domain!=='unsure',opts:a=>Object.entries(DOMAINS[a.domain].tracks).map(([k,v])=>({v:k,l:v[0]}))},
  {id:'goal',t:'single',q:'By when do you want to be in that role?',opts:()=>opt(Object.keys(TIMELINE))},
- {id:'hours',t:'slider',q:'How many hours a week can you commit?',sub:'Be honest. It shapes the timeline and your fit indicator.',min:2,max:40,def:8,unit:' h/week'},
+ {id:'hours',t:'slider',q:'How many hours a week can you commit?',sub:'Be honest. It shapes your timeline.',min:2,max:40,def:8,unit:' h/week'},
  {id:'budget',t:'single',q:'What’s your budget for learning?',sub:'Amounts are in USD.',opts:()=>opt(Object.keys(BUDGET))},
  {id:'blockers',t:'multi',max:3,q:'What usually gets in your way?',sub:'Pick up to 3. We’ll add targeted advice.',opts:()=>opt(Object.keys(BLOCK))},
  {id:'tp',t:'single',q:'Which part of the week is easiest for you to study?',sub:'We’ll build your first weeks around it.',show:a=>(a.hours!=null&&a.hours<6)||(a.blockers||[]).includes('Finding time'),opts:()=>opt(['Weekday mornings','Weekday evenings','Weekends','Short bursts through the day']),why:a=>'Asked because your weekly time is tight'}];
@@ -996,7 +997,7 @@ VIEWS.builder=(m,pre)=>{
  B={a:pre?{domain:pre}:{},cur:'name'};
  m.innerHTML=`<div class="wrap"><div class="stage">
  <div class="card rise" style="padding:38px"><div class="ico">${svg('route')}</div><h1 style="font-size:1.875rem">Let’s map your path.</h1>
- <p class="muted" style="margin:12px 0 22px">About two minutes. Your answers decide which questions come next, then we calculate a roadmap and a fit indicator from five personal factors.</p>
+ <p class="muted" style="margin:12px 0 22px">About two minutes. Your answers decide which questions come next, then we build your roadmap.</p>
  ${pre?`<div class="tip"><b>Prefilled from Niche Finder</b>Aspiration set to ${DOMAINS[pre].name}. You can change it later.</div>`:''}
  <button class="btn" id="st">Start ${svg('arrow','').replace('<svg','<svg width="18" height="18"')}</button></div></div></div>`;
  $('#st').onclick=()=>{m.innerHTML=`<div class="wrap"><div class="stage"><div class="prog"><span id="bs"></span><span id="bp"></span></div><div class="bar"><i id="bf"></i></div><div id="qc"></div></div></div>`;drawQ(1)};
@@ -1032,7 +1033,7 @@ function drawQ(dir){
  if(q.t==='slider')$('#sl').oninput=e=>{a[q.id]=+e.target.value;$('#sv').textContent=e.target.value;saveDraft()};
  if($('#tofind'))$('#tofind').onclick=()=>go('discover');
 }
-function analyse(host,msgs,done,title='Calculating your fit'){
+function analyse(host,msgs,done,title='Building your roadmap'){
  if(!host||host.dataset.busy)return;host.dataset.busy='1';
  host.innerHTML=`<div class="load"><svg class="nsm" viewBox="16 16 210 196" aria-hidden="true"><path class="nsc" pathLength="1" d="M28 192 C 60 194, 80 162, 100 144 C 122 124, 146 136, 170 130"/><path class="nss" d="M172 22 C 176 52, 188 64, 218 68 C 188 72, 176 84, 172 114 C 168 84, 156 72, 126 68 C 156 64, 168 52, 172 22 Z"/></svg><h2>${title}</h2><div class="pct" id="anr" role="progressbar" aria-label="${esc(title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ann">0</span>%</div><div class="msg" id="lm" role="status" aria-live="polite"></div></div>`;
  const rg=$('#anr',host),an=$('#ann',host),n=msgs.length,pr=v=>{if(!rg)return;rg.style.setProperty('--p',v);rg.setAttribute('aria-valuenow',String(v));an.textContent=v};
@@ -1041,7 +1042,7 @@ function analyse(host,msgs,done,title='Calculating your fit'){
 }
 function finishBuilder(){
  if(B.fin||!$('.stage'))return;B.fin=1;
- const stage=$('.stage');analyse(stage,['Weighing education alignment…','Comparing interests with the field…','Checking time against what’s needed…','Calculating fit…'],()=>{
+ const stage=$('.stage');analyse(stage,['Reading your answers…','Matching steps to your field…','Checking time against what’s needed…','Putting your roadmap together…'],()=>{
   LS.del('draft_b');if(!B.pre.profile)LS.set('profile',{...LS.get('profile',{}),...profOf(B.a)});
   const r=compute(B.a),rep={id:uid(),type:'roadmap',created:Date.now(),title:`${DOMAINS[B.a.domain].name} roadmap${B.a.pivot?' (pivot)':''}`,score:r.score,a:{...B.a},done:{}};
   cloudRoadmap(rep,buildPhases(B.a,r));
@@ -1087,7 +1088,7 @@ VIEWS.reports=m=>{
  m.innerHTML=`<div class="wrap"><div class="head rise"><h1>Reports</h1><p>Everything you’ve generated, saved on this device.</p></div>
  ${reps.length?`<div class="grid">${reps.map(r=>`<div class="card lift rise" data-open="${r.id}"><div class="row rrow" style="padding:0;border:0"><div class="ico" style="margin:0">${svg(r.type==='roadmap'?'route':'compass')}</div>
   <div class="grow"><button type="button" class="rlink"><b style="font-size:1rem">${esc(r.title)}</b><br><small>${r.type==='roadmap'?'Roadmap':'Niche analysis'} · ${fmt(r.created)}${r.type==='roadmap'?` · ${progressOf(r)}% complete`:''}</small></button></div>
-  ${r.score==null?`<span class="tag n">${FIT_TAG()}</span>`:`${levelTag(r.score,r.type)}<b style="font-family:var(--serif);font-size:1.5rem;min-width:56px;text-align:right" aria-label="${r.score} percent ${r.type==='roadmap'?'fit':'clarity'}">${r.score}%</b>`}
+  ${r.type==='roadmap'?'':`${levelTag(r.score,r.type)}<b style="font-family:var(--serif);font-size:1.5rem;min-width:56px;text-align:right" aria-label="${r.score} percent ${r.type==='roadmap'?'fit':'clarity'}">${r.score}%</b>`}
   <button class="link" data-del="${r.id}" aria-label="Delete report: ${esc(r.title)}" style="margin-left:8px;color:var(--muted)">Delete</button></div></div>`).join('')}</div>`:`<div class="card rise"><p class="muted">Nothing here yet. Build a roadmap or take the Niche Finder.</p></div>`}</div>`;
  $$('[data-open]',m).forEach(e=>e.onclick=()=>go('report',e.dataset.open));
  $$('[data-del]',m).forEach(e=>e.onclick=ev=>{ev.stopPropagation();saveReports(reports().filter(r=>r.id!==e.dataset.del));go('reports')});
@@ -1142,14 +1143,11 @@ function roadmapReport(m,rep){
  const tot=ph.reduce((s,p)=>s+p.s.length,0),OI=a.lvl==='Skip ahead, I have the basics'&&ph.length>1?1:0;
  m.innerHTML=`<div class="wrap">
  <div class="noprint rise" style="margin-bottom:18px"><button class="link" id="bk">← All reports</button></div>
- <div class="card rise"><div class="hero">${lk?'':gaugeHTML(r.score,170,`Fit indicator: ${r.score} percent`)}<div class="grow">
-  ${lk?`<span class="tag n">${FVS===false?'Fit score locked':'Fit score pending'}</span>`:`<span class="tag">${r.level} · indicative range ${lo}–${hi}%</span> <span class="tag n" style="margin-left:4px">Preview, not yet calibrated</span>`}
+ <div class="card rise"><div class="hero"><div class="grow">
   <h1>${esc(a.name||'Your')}${a.name?'’s':''} path into ${D.name}</h1>
   <p class="muted">Focus: ${tr[0]} · ${a.hours||8} hours a week · Target: ${a.goal}. At this pace, you could finish the roadmap around <b style="color:var(--text)">${target}</b> (~${r.weeks} weeks).${(a.hours||8)<r.need*.9?` That is later than your ${a.goal} target. To meet it, plan for about <b style="color:var(--text)">${Math.ceil(r.need)} hours a week</b>.`:''}</p>
-  <div class="tip" style="margin-top:14px;margin-bottom:0">${lk?`<b>${FVS===false?'Your fit score is locked':'Checking your fit score'}</b>${FIT_MSG()}`:`<b>What this number means</b>The fit indicator shows how well this path matches your answers and constraints. It is not a prediction of whether you will get a job or what you will earn.`}<div style="margin-top:6px"><button class="link" data-trust type="button">How NorthStep stays honest</button></div></div>
   <div class="noprint" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="pr">Save as PDF</button><button class="btn ghost" id="rt">Retake</button></div></div></div></div>
- <div class="grid g2" style="margin-top:18px">
-  ${lk?'':`<div class="card rise"><h3>How your score is calculated</h3><small>Each factor is rated 0–100% and multiplied by its weight.</small><div style="margin-top:8px">${factorRows(r.f)}</div><small style="display:block;margin-top:14px">Field context, shown for reference only. It does not affect your score.</small><div>${factorRows(r.ctx)}</div></div>`}
+ <div class="grid" style="margin-top:18px">
   <div class="card rise"><h3>Typical roles</h3><small>Common jobs in this field</small>
    <div class="res" style="margin-top:12px">${D.roles.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
    <p style="margin-top:16px" class="muted">${D.day}</p>
@@ -1158,7 +1156,7 @@ function roadmapReport(m,rep){
  <div class="card rise" id="prog-sec" style="padding:18px 22px;margin-bottom:14px"><div class="row" style="padding:0;border:0"><b>Progress</b><div class="grow"><div class="bar" id="pgbar"><i id="pgb" data-w="0"></i></div></div><small id="pgt"></small></div></div>
  <div id="phases">${ph.map((p,i)=>`<div class="acc rise ${i===OI?'open':''}" data-p="${i}"><button aria-expanded="${i===OI}" aria-controls="ph-${i}"><span class="num">${i+1}</span><span class="grow"><b>${esc(p.t)}</b><br><small>~${p.w} week${p.w>1?'s':''} · ${p.s.length} steps</small></span>${svg('chev','chev')}</button>
   <div class="in" id="ph-${i}"><div><div class="pad">${p.s.map((s,j)=>`<button class="step ${rep.done[i+'-'+j]?'on':''}" role="checkbox" aria-checked="${!!rep.done[i+'-'+j]}" data-k="${i}-${j}"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>${esc(s)}</span></button>`).join('')}
-  <div class="res">${p.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div></div></div></div>`).join('')}</div>
+  ${SHOW_SRC?`<div class="res">${p.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div>`:''}</div></div></div></div>`).join('')}</div>
  </div>`;
  const upd=()=>{const d=Object.values(rep.done).filter(Boolean).length,pc=Math.round(d/tot*100);sty('#pgb','width',pc+'%');const pgt=$('#pgt');if(pgt)pgt.textContent=`${d}/${tot} steps · ${pc}%`;setProg($('#pgbar'),pc,'Roadmap progress');
   $$('.acc',m).forEach((acc,i)=>acc.classList.toggle('done',ph[i].s.every((_,j)=>rep.done[i+'-'+j])))};
@@ -1210,7 +1208,7 @@ VIEWS.settings=m=>{
  <details class="card rise cust" style="margin-top:18px"><summary><span class="grow"><b>Custom colors</b><br><small>Fine-tune each color and the corner radius.</small></span></summary><div class="cgrid" style="margin-top:16px">
   ${C.map(([k,l])=>`<label class="cpick"><input type="color" data-k="${k}" value="${theme[k]}"><span><b>${l}</b><small id="h-${k}">${theme[k]}</small></span></label>`).join('')}</div>
   <div class="sline" style="margin-top:10px"><div><b>Corner radius</b><br><small>Rounder or sharper cards</small></div><input type="range" id="rad" aria-label="Corner radius" min="4" max="28" value="${theme.radius}" style="width:180px"></div></details>
- <div class="card rise" style="margin-top:18px"><h3>About NorthStep</h3><div class="sline"><div><b>How NorthStep stays honest</b><br><small>What each number means, what is still a placeholder, and what is coming next.</small></div><button class="btn ghost" id="stt" type="button">Read</button></div>${user.guest?'':'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Send feedback</b><br><small>Report a problem or share an idea. We read every note.</small></div><button class="btn ghost" id="sfb" type="button">Write</button></div>'}${CFG.prepay?'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Pre-pay for early access</b><br><small>Hold your place in the closed beta.</small></div><button class="btn ghost" id="stp" type="button">Open</button></div>':''}</div>
+ <div class="card rise" style="margin-top:18px"><h3>About NorthStep</h3><div class="sline"><div><b>How NorthStep stays honest</b><br><small>What is still a placeholder, and what is coming next.</small></div><button class="btn ghost" id="stt" type="button">Read</button></div>${user.guest?'':'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Send feedback</b><br><small>Report a problem or share an idea. We read every note.</small></div><button class="btn ghost" id="sfb" type="button">Write</button></div>'}${CFG.prepay?'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Pre-pay for early access</b><br><small>Hold your place in the closed beta.</small></div><button class="btn ghost" id="stp" type="button">Open</button></div>':''}</div>
 </div>`;
  const mark=()=>$$('.preset',m).forEach(b=>{const on=Object.keys(PRESETS[b.dataset.p]).every(k=>PRESETS[b.dataset.p][k]===theme[k]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});mark();
  $$('.preset',m).forEach(b=>b.onclick=()=>{Object.assign(theme,PRESETS[b.dataset.p]);applyTheme();$$('[data-k]',m).forEach(i=>{i.value=theme[i.dataset.k];$('#h-'+i.dataset.k).textContent=theme[i.dataset.k]});mark()});
@@ -1308,7 +1306,7 @@ VIEWS.trust=m=>{
  <div class="sec">Path to launch</div><div class="card rise">${tl.map(x=>`<div class="row"><b style="min-width:150px">${x[0]}</b><span class="grow muted">${x[1]}</span></div>`).join('')}</div></div>`;
 };
 /* ================= Loader ================= */
-(()=>{const c=['Finding your bearings…','Charting your first steps…','Matching resources to your budget…'],e=$('#ldc'),r=$('#ldr'),nn=$('#ldn');let i=0,done=false;const t0=Date.now();
+(()=>{const c=['Finding your bearings…','Charting your first steps…','Lining up your next step…'],e=$('#ldc'),r=$('#ldr'),nn=$('#ldn');let i=0,done=false;const t0=Date.now();
  const set=v=>{v=Math.max(0,Math.min(100,v));if(r){r.style.setProperty('--p',v);r.setAttribute('aria-valuenow',String(Math.round(v)))}if(nn)nn.textContent=Math.round(v)};
  /* Climbs towards 92% while the app starts, and only reaches 100% when it is really ready. */
  const tk=setInterval(()=>set(92*(1-Math.exp(-(Date.now()-t0)/1000))),100);set(4);
@@ -1357,7 +1355,7 @@ function buildB(pre){
 VIEWS.builder=(m,pre)=>{
  B=buildB(pre);const pr=B.pre,dom=B.a.domain?DOMAINS[B.a.domain].name:'',dr=getDraft();
  const n=visQ().length+(visQ().some(q=>q.id==='dq1')?1:0);
- const st=[['About you','Background, time and budget'],['Your field','Questions written for the field you pick'],['Your plan','Phases, resources and a fit range']];
+ const st=[['About you','Background, time and budget'],['Your field','Questions written for the field you pick'],['Your plan','Phases and steps for your field']];
  const reused=B.prof?[['name','Name'],['edu','Education'],['status','Doing now'],['budget','Budget']].filter(x=>B.a[x[0]]!=null).map(x=>`<span class="sk c">${x[1]}: ${esc(B.a[x[0]])}</span>`).join(''):'';
  const lead=pr.pivot?`Your progress in ${DOMAINS[pr.pivot.from].name} is already counted. `:pr.nicheFit!=null?'Your niche result already sets your field and interests. ':'';
  const para=B.prof?`${lead}We’re reusing your saved details, so it’s just ${n} short questions about this path: your focus, what you’ve tried, your target date and your weekly hours.`:pr.from?`${lead}Answer a short set of questions about you once. We save them, so next time it’s only a few questions about the path.`:`About three minutes. Each answer decides what we ask next, so you only see questions that fit you. <span class="tag n">Rule-based now · AI-written questions coming soon</span>`;
@@ -1367,7 +1365,7 @@ VIEWS.builder=(m,pre)=>{
  ${B.prof?`<div class="tip"><b>Saved details we’ll reuse</b>${reused}<div style="margin-top:8px"><button class="link" id="ed" type="button">Change saved details</button></div></div>`:''}
  ${!B.prof&&!pr.from?`<div class="grid g3">${st.map((x,i)=>`<div class="tip" style="margin:0"><b style="display:block">${i+1}. ${x[0]}</b>${x[1]}</div>`).join('')}</div>`:''}
  ${!pr.domain?`<div class="sec" style="margin:24px 0 10px">Already know your field? Start there</div><div class="chips">${DK.map(k=>`<button class="chip ${B.a.domain===k?'sel':''}" data-pre="${k}" aria-pressed="${B.a.domain===k}">${DOMAINS[k].name}</button>`).join('')}</div><p class="muted" style="margin-top:12px;font-size:0.8438rem">Not sure of your field? <button class="link" id="tfn" type="button">Try the niche finder</button></p>`:''}
- <p class="muted" style="margin:18px 0;font-size:0.8438rem">You’ll get a phased roadmap, resources matched to your budget, a fit range with its factor breakdown, and a report you can print.</p>
+ <p class="muted" style="margin:18px 0;font-size:0.8438rem">You’ll get a phased roadmap matched to your time and budget, and a report you can print.</p>
  <button class="btn" id="st">${B.prof||pr.from?'Generate my roadmap':'Start'} ${svg('arrow','')}</button></div></div></div>`;
  $$('[data-pre]',m).forEach(b=>b.onclick=()=>{B.a.domain=b.dataset.pre;delete B.a.track;delete B.a.dq1;delete B.a.dq2;$$('[data-pre]',m).forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))})});
  const go2=()=>{m.innerHTML=`<div class="wrap"><div class="stage"><div class="prog"><span id="bs"></span><span id="bp"></span></div><div class="bar"><i id="bf"></i></div><div id="qc"></div></div></div>`;B.cur=(visQ()[0]||{id:'name'}).id;drawQ(1)};
@@ -1381,7 +1379,7 @@ VIEWS.discover=m=>{
  N={i:0,picks:[],extra:[]};const dn=getDraftN();
  m.innerHTML=`<div class="wrap"><div class="stage"><div class="card rise" style="padding:38px"><div class="ico">${svg('compass')}</div><h1 style="font-size:1.875rem">Not sure which field fits you?</h1>
  <p class="muted" style="margin:12px 0 18px">Answer eight short scenarios. There are no right or wrong answers. We look at your instincts, not your résumé.</p>
- <div class="grid g3">${[['Scenarios','Everyday situations instead of “what do you want to do?”'],['Result clarity','How clearly one field stands out. This is not a fit score.'],['Adaptive follow-up','If two fields are close, we add tie-break scenarios. If Technology & AI wins, 9 more questions pick your software path.']].map(x=>`<div class="tip" style="margin:0"><b style="display:block">${x[0]}</b>${x[1]}</div>`).join('')}</div>
+ <div class="grid g3">${[['Scenarios','Everyday situations instead of “what do you want to do?”'],['Result clarity','How clearly one field stands out.'],['Adaptive follow-up','If two fields are close, we add tie-break scenarios. If Technology & AI wins, 9 more questions pick your software path.']].map(x=>`<div class="tip" style="margin:0"><b style="display:block">${x[0]}</b>${x[1]}</div>`).join('')}</div>
  <div class="sec" style="margin:22px 0 10px">Fields we compare</div>${DK.map(k=>`<span class="sk c">${DOMAINS[k].name}</span>`).join('')}
  ${dn?`<div class="tip" style="margin-top:18px"><b>You left a niche check unfinished</b>${dn.picks.length} of ${NQ.length} answered.<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="nrs">Resume</button><button class="link" id="nrx" type="button">Start over</button></div></div>`:''}
  <div style="margin-top:22px"><button class="btn" id="ns">Begin</button><span class="tag n" style="margin-left:12px">AI-generated scenarios · coming soon</span></div></div></div></div>`;
@@ -1424,10 +1422,9 @@ VIEWS.home=m=>{
  <div class="grid g21"><div class="card rise">${ns?`<small>Your next step</small><h2 class="nst">${esc(ns.txt)}</h2><p class="muted nsmeta">${esc(ns.ph.t)} · Step ${ns.j+1} of ${ns.ph.s.length} · about ${ns.ph.w} week${ns.ph.w>1?'s':''} at ${rep.a.hours||8} hours a week</p><div class="nsa"><button class="btn" id="nd">Mark as done</button><button class="link" data-go="roadmap" type="button">View roadmap</button></div>
  <details class="nsdet"><summary>What comes next</summary><div class="nsx"><div><h4>After this step</h4><p>Your progress moves from ${prog}% to ${Math.round((doneS+1)/totS*100)}%.</p></div>
   ${upNext.length?`<div><h4>Up next</h4><ol class="nsl">${upNext.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:`<div><h4>Up next</h4><p>${nextPh?'This is the last step of the phase. Next phase: '+esc(nextPh.t)+'.':'This is the last step of your roadmap.'}</p></div>`}
-  ${ns.ph.r&&ns.ph.r.length?`<div><h4>Resources for this phase</h4><div class="res">${ns.ph.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div>`:''}</div></details>`:rep?'<h2>Every step is complete.</h2><p class="muted" style="margin:8px 0 16px">Re-check your fit, or explore a pivot to a new path.</p><button class="btn" data-go="pivot">Explore a pivot</button>':'<h2>You have no roadmap yet.</h2><p class="muted" style="margin:8px 0 16px">Answer a few questions and NorthStep will plan your first phase.</p><button class="btn" data-go="builder">Build a roadmap</button>'}</div>
+  ${SHOW_SRC&&ns.ph.r&&ns.ph.r.length?`<div><h4>Resources for this phase</h4><div class="res">${ns.ph.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div>`:''}</div></details>`:rep?'<h2>Every step is complete.</h2><p class="muted" style="margin:8px 0 16px">Explore a pivot to a new path.</p><button class="btn" data-go="pivot">Explore a pivot</button>':'<h2>You have no roadmap yet.</h2><p class="muted" style="margin:8px 0 16px">Answer a few questions and NorthStep will plan your first phase.</p><button class="btn" data-go="builder">Build a roadmap</button>'}</div>
  ${progCard}</div>
- <div class="grid g2"><div class="card rise"><h3>Practice days</h3><p class="muted" id="dc" style="margin:4px 0 14px">${days.filter(Boolean).length} of 5 days this week. Tap each day you practiced.</p><div class="days">${['M','T','W','T','F','S','S'].map((d,i)=>`<button data-d="${i}" aria-pressed="${!!days[i]}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]}" class="${days[i]?'on':''}">${d}</button>`).join('')}</div></div>
- <div class="card rise"><h3>Fit range</h3>${rep&&rep.score==null?`<p class="muted" style="margin-top:12px">${FIT_MSG()}</p>`:rep?`<div class="bar" style="margin:16px 0 10px;position:relative"><i style="position:absolute;left:${lo}%;width:${hi-lo}%"></i></div><b>Likely range: ${lo} to ${hi}</b><p style="margin-top:8px"><span class="tag n">Preview, not yet calibrated</span></p><p style="margin-top:8px"><button class="link" data-go="trust" type="button">What does this mean?</button></p>`:'<p class="muted" style="margin-top:12px">Your fit range appears after you build your first roadmap.</p>'}</div></div>
+ <div class="grid"><div class="card rise"><h3>Practice days</h3><p class="muted" id="dc" style="margin:4px 0 14px">${days.filter(Boolean).length} of 5 days this week. Tap each day you practiced.</p><div class="days">${['M','T','W','T','F','S','S'].map((d,i)=>`<button data-d="${i}" aria-pressed="${!!days[i]}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]}" class="${days[i]?'on':''}">${d}</button>`).join('')}</div></div></div>
  ${devFold(rep?rep.a.domain:'tech')}</div></div>`;
  $$('[data-go]',m).forEach(e=>e.onclick=()=>go(e.dataset.go));
  const pcd=$('[data-prog]',m);if(pcd){pcd.onclick=jumpProg;pcd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpProg()}}}
@@ -1439,7 +1436,7 @@ VIEWS.home=m=>{
 VIEWS.roadmap=(m,id)=>{
  const rms=reports().filter(r=>r.type==='roadmap');
  if(!rms.length){
-  m.innerHTML=`<div class="wrap" style="max-width:860px"><div class="head rise"><h1>Roadmap</h1><p>Your plan will appear here once you create one.</p></div><div class="grid g2"><div class="card lift rise" data-go="builder" role="button" tabindex="0"><div class="ico">${svg('route')}</div><h3>I know my field</h3><p class="muted">Answer a few questions to get a phased plan and a fit range.</p></div><div class="card lift rise" data-go="discover" role="button" tabindex="0"><div class="ico">${svg('compass')}</div><h3>I’m not sure yet</h3><p class="muted">Eight short scenarios show which field suits you best.</p></div></div></div>`;
+  m.innerHTML=`<div class="wrap" style="max-width:860px"><div class="head rise"><h1>Roadmap</h1><p>Your plan will appear here once you create one.</p></div><div class="grid g2"><div class="card lift rise" data-go="builder" role="button" tabindex="0"><div class="ico">${svg('route')}</div><h3>I know my field</h3><p class="muted">Answer a few questions to get a phased plan.</p></div><div class="card lift rise" data-go="discover" role="button" tabindex="0"><div class="ico">${svg('compass')}</div><h3>I’m not sure yet</h3><p class="muted">Eight short scenarios show which field suits you best.</p></div></div></div>`;
   $$('[data-go]',m).forEach(e=>e.onclick=()=>go(e.dataset.go));return}
  const cur=rms.find(r=>r.id===id)||rms[0];
  VIEWS.report(m,cur.id);
@@ -1500,13 +1497,11 @@ VIEWS.pay=m=>{
 };
 /* ================= v4: Trust ================= */
 VIEWS.trust=m=>{
- const roadmap=[['Adaptive AI questions','Next question chosen by a model from your earlier answers','Rule-based now','Planned'],['Resources grounded by RAG','Each suggestion links to a checked source','Not built yet','Planned'],['Accounts and sync','Same journey on every device','Sign-in and syncing are working','Live'],['Calibrated fit indicator','Fit range checked against real outcomes','Early match score, not yet tested on real results','Planned'],['Course discounts','Partner prices, always disclosed','Neutrality to be solved first','On hold'],['Payments and invoices','Real checkout with receipts','Provider not chosen','Planned']];
- m.innerHTML=`<div class="wrap" style="max-width:860px">${crumbs([['Settings','settings'],['How NorthStep stays honest','']])}<div class="head rise"><h1>How NorthStep stays honest</h1><p>What the numbers mean, what is still a stand-in, and what is coming.</p></div>
- <div class="grid g2"><div class="card rise"><div class="ico">${svg('target')}</div><h3>What the fit indicator is</h3><p class="muted">An early match score for how well a path suits your answers and limits. We want to learn whether it matches who completes their roadmap and says it fits. That has not been tested on real results yet. It never predicts jobs or pay.</p></div>
- <div class="card rise"><div class="ico">${svg('chart')}</div><h3>How we plan to test it</h3><p class="muted">The goal is calibration: if we later give a 70% chance, about 70 in 100 such people should succeed. We will check this against real results using Brier score and calibration error.</p></div>
- <div class="card rise"><div class="ico">${svg('shield')}</div><h3>Known limits</h3><p class="muted">There are not enough real results to test the score yet, and each one takes at least three weeks to arrive. Early testers may not represent everyone. Until the score passes its checks, it stays marked “Preview, not yet calibrated”.</p></div>
- <div class="card rise"><div class="ico">${svg('compass')}</div><h3>Result clarity is different</h3><p class="muted">The niche finder shows how clearly your answers point one way. A high number is a clear result, not a better fit.</p></div></div>
- <div class="sec">Neutrality and privacy</div><div class="card rise"><div class="row"><span class="grow">Resources are matched to your budget, never to commission</span></div><div class="row"><span class="grow">For ages 16 and over</span></div><div class="row"><span class="grow">Signed-in answers and progress are saved to your account. Guest data stays in your browser.</span></div><div class="row"><span class="grow">Anything tagged Demo data is a stand-in</span></div></div>
+ const roadmap=[['Adaptive AI questions','Next question chosen by a model from your earlier answers','Rule-based now','Planned'],['Accounts and sync','Same journey on every device','Sign-in and syncing are working','Live'],['Course discounts','Partner prices, always disclosed','Neutrality to be solved first','On hold'],['Payments and invoices','Real checkout with receipts','Provider not chosen','Planned']];
+ m.innerHTML=`<div class="wrap" style="max-width:860px">${crumbs([['Settings','settings'],['How NorthStep stays honest','']])}<div class="head rise"><h1>How NorthStep stays honest</h1><p>What is still a stand-in, and what is coming.</p></div>
+ <div class="grid g2"><div class="card rise"><div class="ico">${svg('compass')}</div><h3>What result clarity means</h3><p class="muted">The niche finder shows how clearly your answers point one way. A high number is a clear result, not a better fit.</p></div>
+ <div class="card rise"><div class="ico">${svg('shield')}</div><h3>Demo data</h3><p class="muted">Anything tagged “Demo data” is a stand-in. Real datasets and the finished algorithm will replace it without changing how the app works.</p></div></div>
+ <div class="sec">Neutrality and privacy</div><div class="card rise"><div class="row"><span class="grow">For ages 16 and over</span></div><div class="row"><span class="grow">Signed-in answers and progress are saved to your account. Guest data stays in your browser.</span></div><div class="row"><span class="grow">Anything tagged Demo data is a stand-in</span></div></div>
  <div class="sec">What’s coming</div><div class="card rise">${roadmap.map(x=>`<div class="row"><div class="grow"><b>${x[0]}</b><br><small>${x[1]} · Today: ${x[2]}</small></div><span class="tag n">${x[3]}</span></div>`).join('')}</div></div>`;
 };
 /* Pre-pay and Trust are reached from Today, Settings and the fit indicator, so they get a Back link */
@@ -1515,14 +1510,14 @@ function backBar(m,def){const w=$('.wrap',m);if(!w)return;const p=prevV&&prevV.v
 {const _p=VIEWS.pay,_t=VIEWS.trust;VIEWS.pay=(m,x)=>{_p(m,x);backBar(m,{v:'home',p:null})};VIEWS.trust=(m,x)=>{_t(m,x);backBar(m,{v:'settings',p:null})}}
 /* ================= v4: Reports ================= */
 let RF='all';
-const summary=r=>r.type==='roadmap'?(r.score==null?`${r.title}: ${progressOf(r)}% complete.`:`${r.title}: fit indicator around ${r.score} (preview, not yet calibrated), ${progressOf(r)}% complete.`):`${r.title}: result clarity ${r.score}%.`;
+const summary=r=>r.type==='roadmap'?`${r.title}: ${progressOf(r)}% complete.`:`${r.title}: result clarity ${r.score}%.`;
 let RPG=0;
 VIEWS.reports=m=>{
  const all=reports(),list=RF==='all'?all:all.filter(r=>r.type===RF),PER=6,pages=Math.max(1,Math.ceil(list.length/PER)),pg=Math.min(RPG,pages-1),show=list.slice(pg*PER,pg*PER+PER),loading=cloudOn()&&!smeta().pulled&&!all.length&&!(SYNC.fail>=1),rm=all.filter(r=>r.type==='roadmap'),steps=rm.reduce((s,r)=>s+Object.keys(r.done||{}).length,0);
  m.innerHTML=`<div class="wrap"><div class="head rise"><h1>Reports</h1><p>${me().guest?'Everything you’ve generated, saved on this device.':'Everything you’ve generated, saved to your account.'}${me().guest&&all.some(isDemo)?' <span class="tag dm">Demo data</span>':''}</p></div>
  <div class="grid g3 k3"><div class="card rise stat"><b>${all.length}</b><small>reports</small></div><div class="card rise stat"><b>${steps}</b><small>steps completed</small></div><div class="card rise stat"><b>${all.filter(r=>r.type==='niche').length}</b><small>niche analyses</small></div></div>
  <div class="seg" style="margin-top:20px" id="rf">${[['all','All'],['roadmap','Roadmaps'],['niche','Niche analyses']].map(x=>`<button data-f="${x[0]}" class="${RF===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
- ${loading?(window.__skel=1,skelCards(3)):list.length?`<div class="grid">${show.map(r=>`<div class="card lift rise" data-open="${r.id}"><div class="row rrow" style="padding:0;border:0"><div class="ico" style="margin:0">${svg(r.type==='roadmap'?'route':'compass')}</div><div class="grow"><button type="button" class="rlink"><b style="font-size:1rem">${esc(r.title)}</b><br><small>${r.type==='roadmap'?'Roadmap':'Niche analysis'} · ${fmt(r.created)}</small></button></div>${r.score==null?`<span class="tag n">${FIT_TAG()}</span>`:`${levelTag(r.score,r.type)}${r.type==='roadmap'?'<span class="tag n">Preview</span>':''}<b class="rpct" aria-label="${r.score} percent ${r.type==='roadmap'?'fit':'clarity'}">${r.score}%</b>`}<span class="racts"><button class="link" data-copy="${r.id}">Copy</button><button class="link" data-del="${r.id}" aria-label="Delete ${esc(r.title)}" style="color:var(--muted)">Delete</button></span></div>${r.type==='roadmap'?`<div class="bar" style="margin-top:14px"><i data-w="${progressOf(r)}"></i></div><small>${progressOf(r)}% complete</small>`:''}</div>`).join('')}</div>${pages>1?`<nav class="pager" aria-label="Pages of reports"><button class="btn ghost sm" id="pgp" type="button" ${pg===0?'disabled':''}>Previous</button><small aria-live="polite">Page ${pg+1} of ${pages}</small><button class="btn ghost sm" id="pgn" type="button" ${pg>=pages-1?'disabled':''}>Next</button></nav>`:''}`:RF==='all'?emptyState('file','No reports yet','Build a roadmap or take the Niche Finder and it will show up here.','Build a roadmap','builder'):emptyState('compass','Nothing in this filter','Try another filter, or create a new one.','Show all','reports')}</div>`;
+ ${loading?(window.__skel=1,skelCards(3)):list.length?`<div class="grid">${show.map(r=>`<div class="card lift rise" data-open="${r.id}"><div class="row rrow" style="padding:0;border:0"><div class="ico" style="margin:0">${svg(r.type==='roadmap'?'route':'compass')}</div><div class="grow"><button type="button" class="rlink"><b style="font-size:1rem">${esc(r.title)}</b><br><small>${r.type==='roadmap'?'Roadmap':'Niche analysis'} · ${fmt(r.created)}</small></button></div>${r.type==='roadmap'?'':`${levelTag(r.score,r.type)}${r.type==='roadmap'?'<span class="tag n">Preview</span>':''}<b class="rpct" aria-label="${r.score} percent ${r.type==='roadmap'?'fit':'clarity'}">${r.score}%</b>`}<span class="racts"><button class="link" data-copy="${r.id}">Copy</button><button class="link" data-del="${r.id}" aria-label="Delete ${esc(r.title)}" style="color:var(--muted)">Delete</button></span></div>${r.type==='roadmap'?`<div class="bar" style="margin-top:14px"><i data-w="${progressOf(r)}"></i></div><small>${progressOf(r)}% complete</small>`:''}</div>`).join('')}</div>${pages>1?`<nav class="pager" aria-label="Pages of reports"><button class="btn ghost sm" id="pgp" type="button" ${pg===0?'disabled':''}>Previous</button><small aria-live="polite">Page ${pg+1} of ${pages}</small><button class="btn ghost sm" id="pgn" type="button" ${pg>=pages-1?'disabled':''}>Next</button></nav>`:''}`:RF==='all'?emptyState('file','No reports yet','Build a roadmap or take the Niche Finder and it will show up here.','Build a roadmap','builder'):emptyState('compass','Nothing in this filter','Try another filter, or create a new one.','Show all','reports')}</div>`;
  $$('[data-open]',m).forEach(e=>e.onclick=()=>go('report',e.dataset.open));
  $$('[data-del]',m).forEach(e=>e.onclick=ev=>{ev.stopPropagation();saveReports(reports().filter(r=>r.id!==e.dataset.del));go('reports')});
  $$('[data-copy]',m).forEach(e=>e.onclick=ev=>{ev.stopPropagation();const r=all.find(x=>x.id===e.dataset.copy);copyTxt(r?summary(r):'').then(ok=>{e.textContent=ok?'Copied':'Unavailable';setTimeout(()=>e.textContent='Copy',1800)})});
@@ -1832,7 +1827,7 @@ function exportModel(d){d=d&&typeof d==='object'?d:{};const u=me(),M=[],kv=(k,v)
  M.push(['h','Account']);kv('Name',u.name);kv('Email',u.email);if(d.profile&&typeof d.profile==='object')Object.keys(d.profile).forEach(k=>kv(k.replace(/_/g,' '),d.profile[k]));
  const st=d.saved_state?normState(d.saved_state):null;
  if(st){M.push(['h','Your roadmaps and progress']);if(!st.reports.length)M.push(['p','No reports saved.']);
-  st.reports.forEach(r=>{M.push(['h2',r.title]);kv('Type',r.type==='roadmap'?'Roadmap':'Niche analysis');kv('Created',fmt(r.created));if(r.score!=null)kv(r.type==='roadmap'?'Fit indicator':'Result clarity',r.score+'%');
+  st.reports.forEach(r=>{M.push(['h2',r.title]);kv('Type',r.type==='roadmap'?'Roadmap':'Niche analysis');kv('Created',fmt(r.created));if(r.score!=null&&r.type!=='roadmap')kv('Result clarity',r.score+'%');
    if(r.type==='roadmap'){let ph=[];try{ph=buildPhases(r.a,compute(r.a))}catch(e){}ph.forEach((p,i)=>{M.push(['p',`Phase ${i+1}: ${p.t}`]);p.s.forEach((s,j)=>M.push(['p',`   ${(r.done||{})[i+'-'+j]?'[done]':'[ ]'} ${s}`]))});
     M.push(['p','Your answers: '+JSON.stringify(r.a)])}});
   if(st.pivots.length){M.push(['h','Pivots']);st.pivots.forEach(p=>M.push(['p',`${new Date(p.at).toLocaleDateString()}: ${p.f} to ${p.t}`]))}}
@@ -2089,7 +2084,7 @@ const isDemo=r=>r.demo===1||(r.type==='roadmap'&&r.title==='Technology & AI road
 const gOwn=t=>reports().filter(r=>r.type===t&&!isDemo(r)).length;
 const GMSG={photo:['Add a profile photo','Profile photos are saved to your account, so you need an account to add one.'],name:['Change your name','Your name belongs to your account. Guests stay as “Guest”.'],
  export:['Save, print or copy your roadmap','Taking your roadmap with you is part of the free account.'],phase:['Unlock every phase','Phase 1 is free to try. A free account unlocks every phase and keeps your progress on all your devices.'],
- more:['See the full breakdown','A free account shows how your score is worked out and the full results.'],limit:['Build more roadmaps','Guests can build one roadmap. A free account lets you build more and keeps them safe.'],
+ more:['See the full breakdown','A free account shows the full results.'],limit:['Build more roadmaps','Guests can build one roadmap. A free account lets you build more and keeps them safe.'],
  limitn:['Run the Niche Finder again','Guests can run the Niche Finder once. A free account lets you run it as often as you like.'],pivot:['Save a pivot','Pivot saves your skills and builds a new roadmap, which needs an account.'],
  share:['Share a read-only link','Share links are part of the free account.'],
  feedback:['Send feedback','Feedback goes to your account so we can reply. Email getnorthstep@gmail.com, or create a free account to send it here.'],
@@ -2109,7 +2104,7 @@ function guestPost(k,m){
  if(k==='home')put(cta('You’re exploring as a guest','Create a free account to save your progress on every device and unlock all phases.'+(guestLeft()!==null&&guestLeft()<=GUEST_WARN?` <b>Your guest data will be erased in ${Math.max(1,guestLeft())} day${guestLeft()>1?'s':''}.</b>`:' Guest data on this device is erased after 10 days.')));
  if(k==='settings'){put(cta('Create a free account','Add a photo, change your name and keep your data beyond this device.'));const sp=$('#spr',m);if(sp)sp.style.display='none'}
  if(k==='report'||k==='roadmap'){
-  $$('.acc',m).forEach((acc,i)=>{if(i===0||acc.dataset.gl)return;acc.dataset.gl='1';const inn=$('.in > div',acc);if(!inn)return;const n=$$('.step',acc).length;inn.innerHTML=`<div class="pad">${lockCard('Unlocks with a free account',n+' steps and the resources for this phase.','phase')}</div>`});
+  $$('.acc',m).forEach((acc,i)=>{if(i===0||acc.dataset.gl)return;acc.dataset.gl='1';const inn=$('.in > div',acc);if(!inn)return;const n=$$('.step',acc).length;inn.innerHTML=`<div class="pad">${lockCard('Unlocks with a free account',n+' steps for this phase.','phase')}</div>`});
   $$('.card',m).forEach(c=>{const h=$('h3',c);if(!h||c.dataset.gl)return;const t=h.textContent.trim();
    if(t==='Why this score'){c.dataset.gl='1';c.innerHTML=`<h3>${esc(t)}</h3><div style="margin-top:12px">${lockCard('See what shapes your score','The five factors behind it and how much each one matters.','more')}</div>`}
    else if(t==='Fit across all fields'){c.dataset.gl='1';$$('.frow',c).slice(1).forEach(x=>x.remove());c.insertAdjacentHTML('beforeend',`<div style="margin-top:12px">${lockCard('See every field','Compare your fit across all the other fields.','more')}</div>`)}});
@@ -2136,7 +2131,7 @@ function cleanSnap(o){if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)retu
 async function openShare(rep){
  if(!cloudOn()){openModal({title:'Share a read-only link',body:'<p class="muted">Sharing needs your account and an internet connection. Please sign in and try again.</p>',actions:'<button class="btn" type="button" data-x data-first>OK</button>'});return}
  const kind=rep.type==='roadmap'?'roadmap':'niche result';
- const sc=openModal({title:'Share a read-only link',body:`<p class="muted">Anyone with the link can see a read-only copy of this ${kind}. It never includes your name, email, photo or fit score. The link stops working after 30 days, and you can turn it off at any time.</p><div id="shb" style="margin-top:14px"><small>Checking…</small></div><div class="err" id="she" role="alert" style="min-height:0"></div>`,actions:'<button class="btn ghost" type="button" data-x data-first>Close</button>'});
+ const sc=openModal({title:'Share a read-only link',body:`<p class="muted">Anyone with the link can see a read-only copy of this ${kind}. It never includes your name, email or photo. The link stops working after 30 days, and you can turn it off at any time.</p><div id="shb" style="margin-top:14px"><small>Checking…</small></div><div class="err" id="she" role="alert" style="min-height:0"></div>`,actions:'<button class="btn ghost" type="button" data-x data-first>Close</button>'});
  const box=$('#shb',sc),er=$('#she',sc);let busyS=false;
  const draw=async()=>{let row=null;
   try{const r=await CLOUD.from('shares').select('token,expires_at').eq('report_id',rep.id).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);if(r.error)throw r.error;row=r.data&&r.data[0]}
@@ -2167,7 +2162,7 @@ async function showShared(tok){window.__ready&&window.__ready();
   el.innerHTML=`<div class="shw">${head}<div class="card rise"><h1>${esc(snap.title)}</h1><p class="muted" style="margin-top:6px">Focus: ${esc(snap.focus)} · ${snap.hours} h/week${snap.goal?` · target: ${esc(snap.goal)}`:''} · about ${snap.weeks} weeks of work.</p></div>
   <div class="card rise" style="margin-top:18px"><h3>Typical roles</h3><small>Common jobs in this field</small><div class="res" style="margin-top:12px">${tags(snap.roles)}</div><p class="muted" style="margin-top:16px">${esc(snap.day)}</p></div>
   <div class="sec rise">The roadmap</div>
-  <div id="phases">${snap.ph.map((p,i)=>`<div class="acc rise ${i===0?'open':''}"><button type="button" aria-expanded="${i===0}" aria-controls="sp-${i}"><span class="num">${i+1}</span><span class="grow"><b>${esc(p.t)}</b><br><small>~${p.w} week${p.w>1?'s':''} · ${p.s.length} steps</small></span>${svg('chev','chev')}</button><div class="in" id="sp-${i}"><div><div class="pad"><ul class="gl-list" style="margin-left:18px">${p.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="res" style="margin-top:10px">${p.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div></div></div></div>`).join('')}</div>${cta}
+  <div id="phases">${snap.ph.map((p,i)=>`<div class="acc rise ${i===0?'open':''}"><button type="button" aria-expanded="${i===0}" aria-controls="sp-${i}"><span class="num">${i+1}</span><span class="grow"><b>${esc(p.t)}</b><br><small>~${p.w} week${p.w>1?'s':''} · ${p.s.length} steps</small></span>${svg('chev','chev')}</button><div class="in" id="sp-${i}"><div><div class="pad"><ul class="gl-list" style="margin-left:18px">${p.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${SHOW_SRC?`<div class="res" style="margin-top:10px">${p.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div>`:''}</div></div></div></div>`).join('')}</div>${cta}
   <p class="disc">A read-only copy of a NorthStep roadmap. It is a starting plan, not a promise of a job or an income.</p></div>`;
   $$('.acc>button',el).forEach(b=>b.onclick=()=>{const acc=b.parentElement;acc.classList.toggle('open');b.setAttribute('aria-expanded',String(acc.classList.contains('open')))})}
  else{
@@ -2303,7 +2298,7 @@ VIEWS.quiz=(m)=>{
  const hub=()=>{
   shell(`<div class="head rise"><h1>Quizzes</h1><p>${esc(DOMAINS[rep.a.domain].name)} · a short practice check after every two phases.</p></div>
   ${inf.map((x,k)=>`<div class="card rise" style="margin-bottom:14px"><div class="row" style="padding:0;border:0;gap:14px;align-items:flex-start"><div class="grow"><b>Quiz ${k+1} · Phases ${x.S.ph[0]+1} and ${x.S.ph[1]+1}</b><br><small class="muted">${esc(x.names.join(' + '))}<br>${x.qs.length} questions · about 3 minutes${x.res.hist.length?` · best ${x.res.best} of ${x.qs.length} · taken ${x.res.hist.length} time${x.res.hist.length>1?'s':''}, last on ${fmtD(x.res.hist[x.res.hist.length-1].t)}`:''}</small>${x.ready?'':`<br><small class="muted">Unlocks when you finish both phases. You can try it early as practice.</small>`}</div><button class="btn${x.ready?'':' ghost'}" data-qs="${k}" type="button">${x.res.hist.length?'Take again':x.ready?'Start':'Try early'}</button></div></div>`).join('')}
-  <p class="muted rise" style="font-size:0.8438rem;margin-top:6px">This is a practice check, not an exam or certificate, and it says nothing about jobs or pay. Only you can see your results. They are saved on this device, separate from your roadmap, and they don’t change your fit indicator. ${Object.keys(rd()).length?'<button class="link" id="qzc" type="button">Delete my quiz results</button>':''}</p>`);
+  <p class="muted rise" style="font-size:0.8438rem;margin-top:6px">This is a practice check, not an exam or certificate, and it says nothing about jobs or pay. Only you can see your results. They are saved on this device, separate from your roadmap. ${Object.keys(rd()).length?'<button class="link" id="qzc" type="button">Delete my quiz results</button>':''}</p>`);
   $$('[data-qs]',m).forEach(b=>b.onclick=()=>start(+b.dataset.qs));
   const c=$('#qzc',m);if(c)c.onclick=()=>{if(c.dataset.s){LS.set('quiz',{});hub();notice('Quiz results deleted.')}else{c.dataset.s='1';c.textContent='Tap again to delete all your quiz results'}}};
  const start=k=>{const x=inf[k];QS={k,i:0,a:[],ord:x.qs.map(q=>shuffled(q.o.length))};ask()};
@@ -2321,7 +2316,7 @@ VIEWS.quiz=(m)=>{
   shell(`<div class="head rise"><h1>${right} of ${n}</h1><p>${esc(msg)}</p></div>
   ${wrong.length?`<div class="card rise"><h3>To review</h3>${wrong.map(o=>`<div class="tip" style="margin-top:12px"><b>${esc(o.q.q)}</b>Your answer: ${esc(o.q.o[QS.a[o.i]])}<br>Better answer: <b style="display:inline">${esc(o.q.o[0])}</b><br><small>${esc(o.q.w)}</small></div>`).join('')}</div>`:''}
   <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="qza" type="button">Take it again</button><button class="btn ghost" id="qzh" type="button">All quizzes</button><button class="btn ghost" id="qzp" type="button">Ask Polaris for help</button></div>
-  <p class="muted" style="font-size:0.8438rem;margin-top:14px">Practice check only. It doesn’t change your fit indicator and it isn’t shared with anyone.</p>`);
+  <p class="muted" style="font-size:0.8438rem;margin-top:14px">Practice check only. It isn’t shared with anyone.</p>`);
   inf[QS.k].res=get(rep.id,x.S.id);const k=QS.k;
   $('#qza',m).onclick=()=>start(k);$('#qzh',m).onclick=hub;$('#qzp',m).onclick=()=>{const b=$('#qab');if(b)b.click()}};
  hub();
@@ -2377,7 +2372,7 @@ function buildItems(){
  add({t:'New roadmap',s:'Answer a few questions for a phased plan',k:'Action',ic:'route',kw:'build create generate start roadmap',w:2,top:1,f:()=>nav('builder')});
  add({t:'Find my niche',s:'Short scenarios that show which field stands out',k:'Action',ic:'compass',kw:'niche finder discover not sure quiz scenarios',w:2,top:1,f:()=>nav('discover')});
  add({t:'Ask Polaris',s:'Questions about your roadmap and progress',k:'Assistant',ic:'chat',kw:'help chat ask question bot helper',w:2,top:1,f:()=>openBot()});
- add({t:'How NorthStep stays honest',s:'What the numbers mean and what is still a stand-in',k:'Go to',ic:'shield',kw:'trust honest fit indicator calibration preview',f:()=>nav('trust')});
+ add({t:'How NorthStep stays honest',s:'What the numbers mean and what is still a stand-in',k:'Go to',ic:'shield',kw:'trust honest stand-in demo data',f:()=>nav('trust')});
  add({t:'Switch light or dark theme',s:'Appearance',k:'Action',ic:isDark()?'sun':'moon',kw:'theme dark light mode appearance night',top:1,f:()=>{Object.assign(theme,PRESETS[isDark()?'Mist':'Midnight']);applyTheme()}});
  add({t:'Send feedback',s:'Tell us what broke or what you wish it did',k:'Action',ic:'mail',kw:'feedback bug idea report problem',top:1,f:()=>openFeedback()});
  [['Change your name','name profile'],['Change your password','password security'],['Two-step sign-in','two step 2fa authenticator mfa security'],['Export or print your data','export download pdf word data'],['Calm mode','calm animations motion reduce'],['Sound effects','sound volume mute audio']].forEach(x=>add({t:x[0],s:'Settings',k:'Setting',ic:'gear',kw:x[1],f:()=>nav('settings')}));
@@ -2388,7 +2383,7 @@ function buildItems(){
  c.rms.forEach(rep=>{let r,ph;try{r=compute(rep.a);ph=buildPhases(rep.a,r)}catch(e){return}
   add({t:rep.title,s:'Roadmap · '+progressOf(rep)+'% complete',k:'Roadmap',ic:'file',w:1,f:()=>nav('roadmap',rep.id)});
   ph.forEach((p,i)=>{add({t:'Phase '+(i+1)+': '+p.t,s:(c.rms.length>1?rep.title+' · ':'')+'about '+p.w+' week'+(p.w>1?'s':'')+', '+p.s.length+' steps'+(guest()&&i>0?' · free account':''),k:'Phase',ic:'route',kw:'phase stage '+(i+1),f:()=>goStep(rep.id,i,-1)})});
-  ph.forEach((p,i)=>guest()&&i>0?0:p.s.forEach((st,j)=>{const dn=!!(rep.done||{})[i+'-'+j];add({t:st,s:(c.rms.length>1?rep.title+' · ':'')+'Phase '+(i+1)+': '+p.t+(dn?' · done':''),k:'Step',ic:dn?'check':'route',kw:p.t+' '+p.r.join(' '),f:()=>goStep(rep.id,i,j)})}))});
+  ph.forEach((p,i)=>guest()&&i>0?0:p.s.forEach((st,j)=>{const dn=!!(rep.done||{})[i+'-'+j];add({t:st,s:(c.rms.length>1?rep.title+' · ':'')+'Phase '+(i+1)+': '+p.t+(dn?' · done':''),k:'Step',ic:dn?'check':'route',kw:p.t,f:()=>goStep(rep.id,i,j)})}))});
  try{reports().filter(r=>r.type==='niche').forEach(rep=>add({t:rep.title,s:'Niche result · '+fmt(rep.created),k:'Report',ic:'compass',w:1,f:()=>nav('report',rep.id)}))}catch(e){}
  return out;
 }
@@ -2491,31 +2486,26 @@ function answer(raw){
  const gen=[];
  switch(id){
  case 'crisis':return {h:P('I’m glad you said it, and I’m sorry it feels this heavy. NorthStep can’t give you the support you deserve here, but people can.','If you might act on these thoughts or you’re in danger, contact local emergency services right now. In India you can call Tele-MANAS on <b>14416</b>. In the US you can call or text <b>988</b>. If you’re somewhere else, a local crisis line or emergency number can help.','Please also tell someone you trust, a friend, a family member or a teacher, so you’re not alone with it.')};
- case 'bias':return {h:P('Your fit indicator uses your interests, field of study, time, experience and budget. It doesn’t use your gender, caste, religion, race or disability, and I won’t rank careers by who someone is.','If someone told you a path isn’t for “people like you”, that’s an opinion, not a measurement.')};
+ case 'bias':return {h:P('Your roadmap is built from your interests, field of study, time, experience and budget. It doesn’t use your gender, caste, religion, race or disability, and I won’t rank careers by who someone is.','If someone told you a path isn’t for “people like you”, that’s an opinion, not a measurement.')};
  case 'money':{const roles=c.D?c.D.roles.slice(0,3).join(', '):'';
   return {h:P('I can’t promise a job or a salary, and neither can NorthStep. Pay depends on the country, city, employer, your experience and the market at the time.','For real numbers, use official sources. US: '+LNK('https://www.bls.gov/ooh/','BLS Occupational Outlook Handbook')+' and '+LNK('https://www.onetonline.org/','O*NET OnLine')+'. India: '+LNK('https://ncs.gov.in/','National Career Service')+' and the '+LNK('https://mospi.gov.in/','Periodic Labour Force Survey')+'.',roles?'Search those sites for roles like '+esc(roles)+'.':'','What I can help with is the part you control: what to learn next and whether your plan fits your time.'),a:c.ns?[act('Show my next step',()=>openBot('what is my next step'))]:START()}}
  case 'price':return {h:P('NorthStep has no payments in the closed beta, and pricing isn’t final. Nothing here will charge you.')};
- case 'fitscore':{
-  if(!c.rep)return {h:P('The fit indicator estimates how well a path matches your answers and your time. It isn’t a prediction of jobs or pay.','Build a roadmap and it appears there, if it’s unlocked for you.'),a:START()};
-  const r=c.r;
-  if(r.score==null)return {h:P(esc(FIT_MSG()),'It’s an estimate of how well a path matches your answers and time. It isn’t a prediction of jobs or pay.'),a:[act('How NorthStep stays honest',()=>nav('trust'))]};
-  const lo=clamp(r.score-r.margin,0,100),hi=clamp(r.score+r.margin,0,100);
-  return {h:P('Your fit indicator for '+esc(c.D.name)+' is about <b>'+r.score+'</b>, with an indicative range of '+lo+' to '+hi+'.','It’s a preview and not yet calibrated. It shows how well this path matches your answers and time. It does not predict whether you’ll get a job or what you’ll earn.'),a:[act('Open my roadmap',()=>nav('roadmap',c.rep.id)),act('How NorthStep stays honest',()=>nav('trust'))]}}
- case 'quiz':return {h:P('After every two phases of your roadmap there is a short practice quiz of about 5 questions, based on what those phases cover. You can try one early, even before you finish the phases.','Only you see your results. It\u2019s a practice check, not an exam or certificate, and it doesn\u2019t change your fit indicator.',guest()?'Quizzes are part of a free account.':''),a:guest()?[]:[act('Open quizzes',()=>nav('quiz'))]};
+ case 'fitscore':return {h:P('NorthStep doesn’t show a fit score. What it gives you is a phased roadmap, your next step and your progress.','If you’re unsure about a path, the Niche Finder shows how clearly your answers point to a field.'),a:c.rep?[act('Open my roadmap',()=>nav('roadmap',c.rep.id))]:START()};
+ case 'quiz':return {h:P('After every two phases of your roadmap there is a short practice quiz of about 5 questions, based on what those phases cover. You can try one early, even before you finish the phases.','Only you see your results. It\u2019s a practice check, not an exam or certificate.',guest()?'Quizzes are part of a free account.':''),a:guest()?[]:[act('Open quizzes',()=>nav('quiz'))]};
  case 'low':{const days=getDays().filter(Boolean).length;
   return {h:P('That’s okay, and it happens to almost everyone partway through. Shrink the plan, don’t drop it: pick one step, do 20 minutes, then stop.',esc(BLOCK['Staying consistent']),c.ns?'Smallest next step: <b>'+esc(c.ns.txt)+'</b>':'',c.rep&&!days?'You haven’t marked a practice day this week. One short session counts.':'','If it’s heavier than study stress, talking to someone you trust helps.'),a:c.ns?[act('Open that step',()=>goStep(c.rep.id,c.ns.i,c.ns.j))]:START()}}
  case 'stuck':case 'stepHelp':{
   const s=st||(c.ns?{i:c.ns.i,j:c.ns.j,txt:c.ns.txt}:null);
   if(!s)return {h:P('Tell me what you’re stuck on, or build a roadmap and I can point at a specific step.'),a:START()};
   const tips=tagsOf(s.txt).map(t=>TIP[t]).filter(Boolean).slice(0,2),res=c.ph[s.i].r;
-  return {h:P('Step: <b>'+esc(s.txt)+'</b>','<ul><li>Say in one sentence what “done” looks like.</li><li>Do only the first 20 minutes, then reassess.</li>'+tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'<li>Use a resource from this phase: '+esc(res.join(', '))+'.</li><li>Still stuck? Shrink it to a smaller version, or ask someone who has done it.</li></ul>'),a:[act('Open this step',()=>goStep(c.rep.id,s.i,s.j))]}}
- case 'why':return {h:P('A chatbot gives you a plan once and forgets you. NorthStep keeps your roadmap, tracks what you finish, and re-plans when you change direction. Pivot carries your earlier work over.','The fit indicator is still a preview until we check it against real outcomes.')};
+  return {h:P('Step: <b>'+esc(s.txt)+'</b>','<ul><li>Say in one sentence what “done” looks like.</li><li>Do only the first 20 minutes, then reassess.</li>'+tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'<li>Still stuck? Shrink it to a smaller version, or ask someone who has done it.</li></ul>'),a:[act('Open this step',()=>goStep(c.rep.id,s.i,s.j))]}}
+ case 'why':return {h:P('A chatbot gives you a plan once and forgets you. NorthStep keeps your roadmap, tracks what you finish, and re-plans when you change direction. Pivot carries your earlier work over.')};
  case 'pivot':return {h:P('Pivot shows what you’ve already learned that carries over to a new field, and shortens the new roadmap by that much. It counts the steps you’ve completed, so tick off steps first.',guest()?'Pivot is part of a free account.':''),a:guest()?[]:[act('Open Pivot',()=>nav('pivot'))]};
  case 'niche':return {h:P('Not sure yet? The niche finder asks short scenario questions and shows which field stands out in your answers.','“Result clarity” shows how clear the result is. It doesn’t measure how well you’d do there.'),a:[act('Find my niche',()=>nav('discover'))]};
  case 'phase':{
   if(!c.rep)return {h:noRoadmap(),a:START()};
   const m=q.match(/phase\s*(\d|one|two|three|four|five)|(first|second|third|fourth|fifth)\s+phase/),n=m?(NUM[m[1]||m[2]]||+m[1]||+m[2]):0;
-  if(n&&c.ph[n-1]&&guest()&&n>1){const p=c.ph[n-1];return {h:P('<b>Phase '+n+': '+esc(p.t)+'</b> \u00b7 about '+p.w+' week'+(p.w>1?'s':'')+'.','The steps and resources for this phase unlock with a free account.')}}
+  if(n&&c.ph[n-1]&&guest()&&n>1){const p=c.ph[n-1];return {h:P('<b>Phase '+n+': '+esc(p.t)+'</b> \u00b7 about '+p.w+' week'+(p.w>1?'s':'')+'.','The steps for this phase unlock with a free account.')}}
   if(n&&c.ph[n-1]){const p=c.ph[n-1];return {h:P('<b>Phase '+n+': '+esc(p.t)+'</b> · about '+p.w+' week'+(p.w>1?'s':'')+'<ul>'+p.s.map((s,j)=>'<li>'+(c.done[(n-1)+'-'+j]?'✓ ':'')+esc(s)+'</li>').join('')+'</ul>'),a:[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]}}
   return {h:P('Your '+esc(c.D.name)+' roadmap has '+c.ph.length+' phases:','<ul>'+c.ph.map((p,i)=>'<li><b>'+esc(p.t)+'</b> · about '+p.w+' week'+(p.w>1?'s':'')+', '+p.s.length+' steps</li>').join('')+'</ul>','Ask about any phase, for example “what is in phase 2?”'),a:[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]}}
  case 'next':{
@@ -2530,16 +2520,13 @@ function answer(raw){
   if(!c.rep)return {h:noRoadmap(),a:START()};
   const hrs=c.a.hours||8,late=hrs<c.r.need*.9,tg=new Date(Date.now()+c.r.weeks*7*864e5).toLocaleDateString(undefined,{month:'long',year:'numeric'});
   return {h:P('At '+hrs+' hours a week, about <b>'+c.r.weeks+' weeks</b>, so around '+tg+'.',late?'That’s later than your '+esc(c.a.goal)+' target. About <b>'+Math.ceil(c.r.need)+' hours a week</b> would meet it.':'That fits your '+esc(c.a.goal)+' target.','It’s an estimate and it changes as you retake the questions.')}}
- case 'resources':{
-  const p=c.ns?c.ns.ph:(c.ph&&c.ph[0]);
-  if(!p)return {h:P('Build a roadmap and I’ll point you to the resources for each phase.'),a:START()};
-  return {h:P('For <b>'+esc(p.t)+'</b>: '+esc(p.r.join(', '))+'.',c.a&&c.a.budget==='Free resources only'?'You chose free resources only, so check each one’s page for what’s free.':'','I can’t check these live, so look at each one’s page before you commit time or money.'),a:[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]}}
+ case 'resources':return {h:P('NorthStep doesn’t list outside resources yet. I can help with your next step, your timeline, or getting unstuck.'),a:c.rep?[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]:START()};
  case 'privacy':return {h:P('Guest data stays on this device and is erased after 10 days. With an account, your answers and progress are saved to your account so they sync across devices.','The full privacy policy is still being finalised. You can delete your own roadmaps and reports any time from Reports.'),a:[act('Open Settings',()=>nav('settings'))]};
- case 'what':return {h:P('I’m Polaris, a guided helper and not an AI model yet. I answer from your own roadmap: your next step, progress, timeline, resources, getting unstuck, and what Pivot does.','I can’t promise jobs or pay, and I can’t change your plan or your score.')};
+ case 'what':return {h:P('I’m Polaris, a guided helper and not an AI model yet. I answer from your own roadmap: your next step, progress, timeline, getting unstuck, and what Pivot does.','I can’t promise jobs or pay, and I can’t change your plan.')};
  case 'hello':return {h:greetHTML(c),a:greetActs(c)};
  case 'thanks':return {h:P('Anytime.'),a:c.ns?[act('Show my next step',()=>openBot('what is my next step'))]:[]};
  }
- return {h:P('I’m not sure I got that. I can help with your next step, progress, timeline, resources, or getting unstuck.','If it’s something else, you can send it to us as feedback.'),a:[act('Send as feedback',()=>{try{if(typeof DR!=='undefined')DR.set('fbt','Assistant could not answer: '+raw.trim().slice(0,300))}catch(e){}openFeedback()})]};
+ return {h:P('I’m not sure I got that. I can help with your next step, progress, timeline, or getting unstuck.','If it’s something else, you can send it to us as feedback.'),a:[act('Send as feedback',()=>{try{if(typeof DR!=='undefined')DR.set('fbt','Assistant could not answer: '+raw.trim().slice(0,300))}catch(e){}openFeedback()})]};
 }
 function greetHTML(c){
  if(!c.rep)return P('Hi, I’m Polaris, your NorthStep guide.','You don’t have a roadmap yet. Want to build one, or find your niche first?');
@@ -2549,7 +2536,7 @@ function greetActs(c){return c.rep?(c.ns?[act('Open this step',()=>goStep(c.rep.
 function suggestions(){
  const c=ctx();let s;
  if(!c.rep)s=['How do I start?','I’m not sure what field','Why not just use ChatGPT?','What can you do?'];
- else s=[c.d===0?'Where do I start?':'What is my next step?','How am I doing?','How long will this take?','I’m stuck','Free resources for this phase','Will I get a job after this?','I want to switch field'];
+ else s=[c.d===0?'Where do I start?':'What is my next step?','How am I doing?','How long will this take?','I’m stuck','Will I get a job after this?','I want to switch field'];
  const k=norm(lastIntent);
  return s.filter(x=>!(k==='next'&&/next step|start/i.test(x))&&!(k==='progress'&&/doing/i.test(x))&&!(k==='time'&&/how long/i.test(x))).slice(0,4);
 }
