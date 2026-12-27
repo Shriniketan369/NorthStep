@@ -514,6 +514,9 @@ body:not(.guest) .gdm{display:none!important}
 }
 @supports(height:100dvh){@media(max-width:600px){.qa{height:86dvh}.qk{max-height:80dvh}}}
 @media print{.qk-scrim,.qa,.qa-fab{display:none!important}}
+.acg{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:480px){.acg{grid-template-columns:1fr}}
+.aca{display:flex;gap:10px;align-items:center}.aca .input{flex:1;min-width:0}.aca .btn{flex:none}
+.acr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.acr>span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.875rem}.acr .input{width:auto;flex:none;padding:6px 8px;font-size:.8125rem}.acr .link{flex:none}
 </style>
 </head>
 <body>
@@ -628,6 +631,7 @@ function cleanA(a){a=a&&typeof a==='object'&&!Array.isArray(a)?a:{};const o={};
  if(Array.isArray(a.hobbies))o.hobbies=[...new Set(a.hobbies.filter(h=>typeof h==='string'&&own(HOB,h)))].slice(0,5);
  if(Array.isArray(a.blockers))o.blockers=[...new Set(a.blockers.filter(b=>typeof b==='string'&&own(BLOCK,b)))].slice(0,3);
  if(a.nicheFit!=null)o.nicheFit=num(a.nicheFit,0,100,0);
+ {const ac=cleanAcad(a.acad);if(ac)o.acad=ac}
  if(a.pivot&&typeof a.pivot==='object'){const pf=known(a.pivot.from,DK);if(pf){const SK=[...new Set(Object.values(SKP).flat())],lst=x=>Array.isArray(x)?[...new Set(x.filter(y=>SK.includes(y)))].slice(0,8):[];
   o.pivot={from:pf,solid:lst(a.pivot.solid),partial:lst(a.pivot.partial),gaps:lst(a.pivot.gaps),sv:num(a.pivot.sv,0,.55,0)}}}
  return o}
@@ -833,22 +837,107 @@ function compute(a){
   {k:'R',label:'Resources',v:R,w:W.R}];
  const raw=100*f.reduce((s,x)=>s+x.v*x.w,0),score=rhe(clamp(raw,0,100));
  const answered=['domain','edu','stream','field','standing','status','exp','hobbies','nicheFit','hours','goal','budget'].filter(k=>{const v=a[k];return v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)}).length,margin=Math.max(3,rhe(11-answered*.45));
- const pace=clamp(need0/(a.hours||8),.7,2.2),weeks=Math.round(D.months*4.3*pace*(1-.35*P)*(1-((a.pivot&&a.pivot.sv)||0)));
- const vis=fitVis();return {score:vis?score:null,raw:vis?raw:null,f:vis?f:[],ctx:vis?ctx:[],margin:vis?margin:null,weeks,need,need0,P,D,level:vis?lvl(score,'roadmap'):''};
+ const pace=clamp(need0/(a.hours||8),.7,2.2),weeks0=Math.round(D.months*4.3*pace*(1-.35*P)*(1-((a.pivot&&a.pivot.sv)||0)));
+ /* courses shorten the plan, never the score: same phase shares as buildPhases */
+ const ap=acadPlan(a,skip0(a,P)),weeks=ap?Math.max(1,Math.round(weeks0*[.2,.3,.2,.2,.1].reduce((s,x,i)=>s+x*ap.f[i],0))):weeks0;
+ const vis=fitVis();return {score:vis?score:null,raw:vis?raw:null,f:vis?f:[],ctx:vis?ctx:[],margin:vis?margin:null,weeks,weeks0,ap,need,need0,P,D,level:vis?lvl(score,'roadmap'):''};
 }
 const TPS={'Weekday mornings':'Fix a 45-minute slot before work or class, five days a week.','Weekday evenings':'Keep two fixed evening blocks each week and one short review on another day.','Weekends':'Block two weekend sessions of 2 to 3 hours for the next four weeks.','Short bursts through the day':'Use 20-minute sessions in free gaps. Finish one small step each time.'};
-function buildPhases(a,r){
+/* ================= Academic details (optional) =================
+   What a student tells us about their studies: university, degree, year, grades and courses.
+   - Used only to shape the roadmap's steps and timing. It never changes the fit score.
+   - Saved with the person's own profile and roadmaps. Never put in the research tables (answers, scores) or in share links.
+   - A roadmap keeps its own copy, because ticked steps are stored by position: editing the details later must not move them.
+   - The time savings and grade cut-offs are our own estimates, not measured ones. */
+const GSC={'4':{l:'out of 4.0',max:4,hi:3.5,lo:2.5},'5':{l:'out of 5.0',max:5,hi:4.3,lo:3.1},'10':{l:'out of 10',max:10,hi:8.5,lo:6},'100':{l:'percent',max:100,hi:85,lo:55}};
+const AC_MAX=12;
+function cleanAcad(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const o={};
+ const uni=cleanText(x.uni,80),prog=cleanText(x.prog,80);if(uni)o.uni=uni;if(prog)o.prog=prog;
+ const it=v=>{v=+v;return Number.isInteger(v)&&v>=1&&v<=8?v:0},yr=it(x.yr),len=it(x.len);if(yr)o.yr=yr;if(len&&len>=yr)o.len=len;
+ if(typeof x.gs==='string'&&own(GSC,x.gs)&&x.gpa!=null&&x.gpa!==''){const g=+x.gpa;if(isFinite(g)&&g>0&&g<=GSC[x.gs].max){o.gpa=Math.round(g*100)/100;o.gs=x.gs}}
+ if(Array.isArray(x.courses)){const seen=new Set(),l=[];x.courses.forEach(c=>{if(!c||typeof c!=='object'||l.length>=AC_MAX)return;const n=cleanText(c.n,60),k=n.toLowerCase();if(!n||seen.has(k))return;seen.add(k);l.push({n,s:c.s==='done'?'done':'now'})});if(l.length)o.courses=l}
+ if(!Object.keys(o).length)return x.none===1?{none:1}:null;
+ return o}
+/* Asked only of people who are studying now, after high school. */
+const acadOn=a=>a.edu==='Undergraduate (in progress)'||(a.status==='Studying full-time'&&!!a.edu&&a.edu!=='High school');
+/* Course name -> topics. Plain keyword matching: a course we don't recognise is shown as unmatched, never guessed. */
+const ACT={
+ prog:/programming|\bcoding\b|\bpython\b|\bjava\b|javascript|c\+\+|object.oriented|\boops?\b|\bcs ?(50|101)\b|intro\w* (to )?(computer science|computing|cs\b)/i,
+ dsa:/data.?structures?|algorithm|\bdsa\b/i,
+ sys:/operating systems?|computer (organi[sz]ation|architecture|networks?|systems)|\bnetworking\b|distributed systems/i,
+ net:/computer networks?|\bnetworking\b|cloud|cyber|(information|network|computer) security|cryptograph|devops/i,
+ web:/\bweb\b|full.?stack|front.?end|back.?end|(mobile|android|ios|app) (app|dev|programming)/i,
+ db:/databases?|\bdbms\b|\bsql\b/i,
+ se:/software (engineering|design|testing|project)/i,
+ ml:/machine learning|\bml\b|artificial intelligence|\bai\b|deep learning|data (science|mining|analytics|analysis)|neural net|\bnlp\b|computer vision/i,
+ stat:/statistic|probability|econometric|quantitative methods?/i,
+ game:/\bgames?\b|computer graphics|\bunity\b/i,
+ dsgn:/(graphic|visual|communication) design|typograph|colou?r theory|design (principles|fundamentals|studio|basics|foundations)|illustration/i,
+ ux:/\bux\b|\bui\b|\bhci\b|human.computer|interaction design|user (research|experience)|product design/i,
+ motion:/animation|motion (design|graphics)|video (editing|production)|film/i,
+ brand:/brand/i,
+ fin:/financ|accounting|accountancy|\w*economics\b/i,
+ mkt:/marketing|consumer behaviou?r|advertising/i,
+ ana:/business (analytics|statistics|intelligence)|analytics|spreadsheet|\bexcel\b|operations (research|management)/i,
+ ent:/entrepreneur|new venture|startup/i,
+ comm:/communication skills|(business|professional|technical) (communication|writing)|public speaking|presentation skills|academic writing/i,
+ pm:/product management/i,
+ bio:/biolog|anatomy|physiolog|biochem|\bchemistry\b|genetics/i,
+ nutr:/nutrition|dietetic|exercise science|kinesiolog/i,
+ psy:/psycholog|counsell?ing/i,
+ rm:/research method|experimental design|methodology/i,
+ soc:/sociolog|anthropolog|political science|social (science|research)/i,
+ phy:/\bphysics\b|mechanics|thermodynamics|electromagnet/i,
+ edu:/pedagog|education|teaching (methods|practice)|curriculum|instructional design|child development|learning theor/i};
+/* Which roadmap steps a topic helps with, as 'phase-step'. L: the course teaches this step. D: the course helps you do it. */
+const ACS={
+ tech:{L:{'0-0':['prog','dsa'],'0-1':['sys'],'0-2':['dsa'],'1-1':['dsa'],'1-2':['se']},D:{'1-0':['web','db']},T:{web:['web'],ai:['ml','stat'],cloud:['net'],game:['game']}},
+ design:{L:{'0-0':['dsgn'],'1-0':['ux']},D:{'0-2':['ux']},T:{ux:['ux'],brand:['brand','dsgn'],motion:['motion'],web:['web']}},
+ business:{L:{'0-0':['fin','mkt'],'1-0':['ana','stat']},D:{'1-2':['comm']},T:{pm:['pm'],growth:['mkt'],found:['ent'],ops:['ana']}},
+ health:{L:{'0-1':['bio']},D:{},T:{clin:[],nutr:['nutr'],ht:['ml','stat','db'],mh:['psy']}},
+ research:{L:{'0-1':['rm'],'0-2':['stat','rm']},D:{'1-0':['prog','ml']},T:{ds:['ml','stat'],bio:['bio'],phys:['phy'],soc:['soc','psy']}},
+ education:{L:{'0-0':['edu'],'1-2':['comm']},D:{'1-0':['edu']},T:{school:[],id:['edu'],coach:['psy'],skill:['comm']}}};
+const topicsOf=n=>Object.keys(ACT).filter(k=>ACT[k].test(n));
+/* Share of the step's usual time that is left when a course covers it. */
+const ACW={L:{done:.3,now:.6},D:{done:.8,now:.8}};
+/* skip0: Phase 1 already uses other steps (skip ahead, experience or a pivot), so courses don't change it. */
+function acadPlan(a,skip0){const x=a.acad;if(!x||!acadOn(a)||!(x.courses||[]).length)return null;
+ const M=ACS[a.domain],D=DOMAINS[a.domain],tk=D.tracks[a.track]?a.track:Object.keys(D.tracks)[0],cs=x.courses.map(c=>({n:c.n,s:c.s,t:topicsOf(c.n)})),hit={},used={};
+ const put=(k,ts,m)=>{if(skip0&&k[0]==='0')return;const l=cs.filter(c=>c.t.some(t=>ts.includes(t)));if(!l.length)return;
+  const s=l.some(c=>c.s==='done')?'done':'now',u=l.filter(c=>c.s===s).slice(0,2);hit[k]={m,s,n:u.map(c=>c.n)};l.forEach(c=>{(used[c.n]=used[c.n]||[]).push(+k[0])})};
+ Object.entries(M.L).forEach(([k,t])=>put(k,t,'L'));Object.entries(M.D).forEach(([k,t])=>put(k,t,'D'));put('2-0',M.T[tk]||[],'D');
+ /* every phase has three core steps */
+ const f=[0,1,2,3,4].map(i=>[0,1,2].reduce((q,j)=>{const h=hit[i+'-'+j];return q+(h?ACW[h.m][h.s]:1)},0)/3);
+ return {hit,used,f}}
+const skip0=(a,P)=>P>=.6||a.lvl==='Skip ahead, I have the basics'||!!a.pivot;
+function acadStep(txt,h,anon){const l=h.n.length>1,n=anon?(l?'courses':'a course'):h.n.join(' and ');
+ if(h.m==='L')return h.s==='done'?`Quick check: you have completed ${n}. Do one small task to confirm you still have it, then tick this off. (${txt})`:`You are taking ${n} now, so let ${l?'them':'it'} cover this step: ${txt}`;
+ return h.s==='done'?`Build on ${n}, which you have completed: ${txt}`:`Use what you are learning in ${n}: ${txt}`}
+/* Steps that come from the year of study, the target date and grades. anon: for share links, with nothing personal in the text. */
+function acadExtra(a,track,anon){const x=a.acad,o=[];if(!x||!acadOn(a))return o;
+ const deg=!anon&&x.prog?`your ${x.prog} degree`:'your degree',uni=!anon&&x.uni?x.uni:'your university';
+ if(x.yr&&x.len){const left=x.len-x.yr;
+  o.push(left<=0?`You are in your final year. Use your final-year project or thesis as proof of work for ${track}, and start applying before you graduate.`
+   :left===1?`You have one more year after this one. Aim for an internship or research place in ${track} before your final year, and check the deadlines with the careers office at ${uni}.`
+   :`You have ${left} more years after this one. Choose electives in ${deg} that lead towards ${track}.`);
+  if(left>0&&(TIMELINE[a.goal]||99)<left*12)o.push('Your target date comes before you graduate, so aim for an internship or part-time role first and a full-time one later.')}
+ if(!anon&&x.gpa){const g=GSC[x.gs];
+  if(x.gpa<g.lo)o.push('Protect your grades first. Keep roadmap hours light in exam weeks, and use office hours or tutoring for your hardest course.');
+  else if(x.gpa>=g.hi)o.push('Your grades are a strength. Ask a lecturer about research or project work, and look for scholarships and programmes that ask for strong grades.')}
+ return o}
+function buildPhases(a,r,anon){
  const D=r.D,fr=[.2,.3,.2,.2,.1],tr=D.tracks[a.track]||Object.values(D.tracks)[0];
  const base=[D.ph[0],D.ph[1],{t:'Specialise: '+tr[0],s:[tr[1],`Build one flagship project focused on ${tr[0]}.`,'Document it publicly (write-up, portfolio piece or demo).'],r:['Your flagship project']},D.ph[2],D.ph[3]];
- const extra=[];
+ const extra=[],AP=r.ap,AX=acadExtra(a,tr[0],anon);
  if(['Working full-time','Switching careers'].includes(a.status))extra.push('Protect your income: run this roadmap alongside your job in fixed weekly hours.');
  if(a.status==='Job hunting')extra.push('Run a weekly sprint: 5 targeted applications plus 2 conversations with people in the field.');
- if(a.status==='Studying full-time')extra.push('Map your electives, internships and projects to this roadmap.');
+ if(AX.length)extra.push(...AX);
+ if(a.status==='Studying full-time'&&!(AX.length&&a.acad.yr&&a.acad.len))extra.push('Map your electives, internships and projects to this roadmap.');
  if(a.status==='Freelancing / building something')extra.push('Turn current client work into portfolio case studies.');
  if(a.miss)extra.push(`Since ${({'Pay':'pay','Growth and learning':'growth and learning','Meaning in the work':'meaning in the work','Flexibility and time':'flexibility and time'})[a.miss]||'one thing'} is what is most missing today, use it to filter every role you look at.`);
  else if(a.sat&&a.sat<5&&['Working full-time','Switching careers'].includes(a.status))extra.push('Write down what you dislike about your current role so you don’t repeat it.');
  if(a.tp&&TPS[a.tp])extra.push(TPS[a.tp]);
- return base.map((p,i)=>{let s=[...p.s],w=r.weeks*fr[i];
+ return base.map((p,i)=>{let s=p.s.map((x,j)=>AP&&AP.hit[i+'-'+j]?acadStep(x,AP.hit[i+'-'+j],anon):x),w=r.weeks0*fr[i]*(AP?AP.f[i]:1);
   if(i===0){if(r.P>=.6||a.lvl==='Skip ahead, I have the basics'){s=['Run a 1-week skills audit against the target role and note the gaps.','Skip topics you already know; fill only the missing pieces.'];w*=.4}
    if(a.pivot){const pv=a.pivot,fn=DOMAINS[pv.from].name;if(pv.solid.length){s=[`Skip what already carries over from ${fn}: ${pv.solid.join(', ')}. Do one small task in each to confirm it.`,`Close the gaps first: ${pv.gaps.join(', ')||'none left'}.`];w*=.4}else{s=[`Little carries over from ${fn} yet, so start from the basics and keep your earlier work as context.`,...s]}}
    s=[...extra,...s]}
@@ -979,6 +1068,7 @@ const Q=[
  {id:'field',t:'single',q:'What is your main field of study or skill?',show:a=>a.edu&&a.edu!=='High school',opts:()=>opt(Object.keys(FIELD_MAP))},
  {id:'standing',t:'single',q:'How would you describe your academic standing?',show:a=>['Undergraduate (in progress)','Diploma / vocational'].includes(a.edu),opts:()=>opt(['Top of the class','Comfortably good','Average','Struggling a bit'])},
  {id:'status',t:'single',q:'What are you doing right now?',opts:()=>opt(['Studying full-time','Working full-time','Job hunting','Switching careers','Freelancing / building something'])},
+ {id:'acad',t:'acad',q:'Tell us about your studies',sub:'All optional. Fill in what you like, or just press Continue. We use it to match your roadmap to your year and courses.',show:acadOn},
  {id:'exp',t:'single',q:'How many years of work experience do you have?',show:a=>['Working full-time','Switching careers','Freelancing / building something'].includes(a.status),opts:()=>opt(Object.keys(EXPY))},
  {id:'sat',t:'slider',q:'How satisfied are you with what you do today?',sub:'1 = not at all, 10 = love it',min:1,max:10,def:5,show:a=>['Working full-time','Switching careers'].includes(a.status)},
  {id:'miss',t:'single',q:'What is most missing in your work today?',sub:'Pick the one that matters most.',show:a=>['Working full-time','Switching careers'].includes(a.status)&&a.sat!=null&&a.sat<=4,opts:()=>opt(['Pay','Growth and learning','Meaning in the work','Flexibility and time']),why:a=>'Asked because you said you are not very satisfied today'},
@@ -1014,15 +1104,17 @@ function drawQ(dir){
  if(q.t==='text')body=`<input class="input" id="ti" aria-label="${esc(title)}" value="${esc(a[q.id]||'')}" placeholder="${q.ph}" maxlength="40" dir="auto" autocomplete="given-name" style="font-size:1.125rem;padding:16px" autofocus>`;
  if(q.t==='single')body=`<div class="opts">${opts.map(o=>`<button class="opt ${a[q.id]===o.v?'sel':''}" aria-pressed="${a[q.id]===o.v}" data-v="${esc(o.v)}"><span>${esc(o.l)}</span><span class="dot" aria-hidden="true"></span></button>`).join('')}</div>`;
  if(q.t==='multi')body=`<div class="chips">${opts.map(o=>`<button class="chip ${(a[q.id]||[]).includes(o.v)?'sel':''}" aria-pressed="${(a[q.id]||[]).includes(o.v)}" data-v="${esc(o.v)}">${esc(o.l)}</button>`).join('')}</div>`;
+ if(q.t==='acad')body='<div id="acf"></div>';
  if(q.t==='slider')body=`<div class="big"><span id="sv">${a[q.id]}</span><small style="font-size:1.125rem">${q.unit||' / 10'}</small></div><input type="range" id="sl" aria-label="${esc(title)}" min="${q.min}" max="${q.max}" value="${a[q.id]}">`;
  const unsure=q.id==='domain'&&a.domain==='unsure'?`<div class="note"><span>No problem. The Niche Finder will help you work it out first.</span><button class="btn" id="tofind">Open Niche Finder</button></div>`:'';
  $('#qc').innerHTML=`<div class="qcard ${dir<0?'back':''}"><h2 tabindex="-1">${esc(title)}</h2>${q.why?`<div style="margin:-2px 0 12px"><span class="tag n">${esc(q.why(a))}</span></div>`:''}${q.sub?`<p>${q.sub}</p>`:'<div style="height:10px"></div>'}${body}${unsure}
  <div class="foot"><button class="btn ghost" id="bk" ${pos===0?'style="visibility:hidden" tabindex="-1" aria-hidden="true"':''}>Back</button><button class="btn" id="nx">${pos===vis.length-1?'Generate report':'Continue'}</button></div></div>`;
  const valid=()=>q.t==='text'?(a[q.id]||'').trim().length>0:q.t==='single'?!!a[q.id]&&a[q.id]!=='unsure':q.t==='multi'?(a[q.id]||[]).length>0:true;
  const upd=()=>{$('#nx').disabled=!valid();saveDraft()};upd();
- const here=B.cur,next=()=>{if(B.cur!==here||!$('#qc'))return;const v=visQ(),p=v.findIndex(x=>x.id===B.cur);if(p<v.length-1){B.cur=v[p+1].id;drawQ(1)}else finishBuilder()};
+ let AF=null;const here=B.cur,next=()=>{if(B.cur!==here||!$('#qc'))return;if(AF){const x=AF.read();if(!x)return;a.acad=x.v||{none:1};saveDraft()}const v=visQ(),p=v.findIndex(x=>x.id===B.cur);if(p<v.length-1){B.cur=v[p+1].id;drawQ(1)}else finishBuilder()};
  $('#nx').onclick=next;
  $('#bk').onclick=()=>{const v=visQ(),p=v.findIndex(x=>x.id===B.cur);if(p>0){B.cur=v[p-1].id;drawQ(-1)}};
+ if(q.t==='acad')AF=acadForm($('#acf'),a.acad,v=>{a.acad=v||{none:1};saveDraft()});
  if(q.t==='text'){const ti=$('#ti');ti.oninput=()=>{a[q.id]=ti.value;upd()};ti.onkeydown=e=>{if(e.key==='Enter'&&valid())next()};ti.focus()}
  else $('#qc h2').focus({preventScroll:true});
  if(q.t==='single')$$('.opt').forEach(b=>b.onclick=()=>{a[q.id]=b.dataset.v;if(q.id==='domain'){delete a.track;delete a.dq1;delete a.dq2}$$('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))});upd();
@@ -1043,7 +1135,7 @@ function analyse(host,msgs,done,title='Building your roadmap'){
 function finishBuilder(){
  if(B.fin||!$('.stage'))return;B.fin=1;
  const stage=$('.stage');analyse(stage,['Reading your answers…','Matching steps to your field…','Checking time against what’s needed…','Putting your roadmap together…'],()=>{
-  LS.del('draft_b');if(!B.pre.profile)LS.set('profile',{...LS.get('profile',{}),...profOf(B.a)});
+  LS.del('draft_b');if(!B.pre.profile)LS.set('profile',{...LS.get('profile',{}),...profOf(B.a)});else if(B.a.acad)LS.set('profile',{...LS.get('profile',{}),acad:B.a.acad});
   const r=compute(B.a),rep={id:uid(),type:'roadmap',created:Date.now(),title:`${DOMAINS[B.a.domain].name} roadmap${B.a.pivot?' (pivot)':''}`,score:r.score,a:{...B.a},done:{}};
   cloudRoadmap(rep,buildPhases(B.a,r));
   const all=reports();all.unshift(rep);saveReports(all);scoreSync();go('roadmap',rep.id)});
@@ -1152,7 +1244,7 @@ function roadmapReport(m,rep){
    <div class="res" style="margin-top:12px">${D.roles.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
    <p style="margin-top:16px" class="muted">${D.day}</p>
    <h3 style="margin-top:22px">Things to watch for</h3><div style="margin-top:10px">${(a.blockers||[]).map(b=>`<div class="tip"><b>${b}</b>${BLOCK[b]}</div>`).join('')||(a.tp?'':'<small>You didn’t select any concerns.</small>')}${a.tp&&TPS[a.tp]?`<div class="tip"><b>Your study time: ${esc(a.tp.toLowerCase())}</b>${TPS[a.tp]}</div>`:''}</div></div></div>
- <div style="margin-top:18px">${devCard(a.domain)}</div>${pivotCard(a)}<div class="sec rise">Your roadmap</div>
+ <div style="margin-top:18px">${devCard(a.domain)}</div>${pivotCard(a)}${acadCard(a,r)}<div class="sec rise">Your roadmap</div>
  <div class="card rise" id="prog-sec" style="padding:18px 22px;margin-bottom:14px"><div class="row" style="padding:0;border:0"><b>Progress</b><div class="grow"><div class="bar" id="pgbar"><i id="pgb" data-w="0"></i></div></div><small id="pgt"></small></div></div>
  <div id="phases">${ph.map((p,i)=>`<div class="acc rise ${i===OI?'open':''}" data-p="${i}"><button aria-expanded="${i===OI}" aria-controls="ph-${i}"><span class="num">${i+1}</span><span class="grow"><b>${esc(p.t)}</b><br><small>~${p.w} week${p.w>1?'s':''} · ${p.s.length} steps</small></span>${svg('chev','chev')}</button>
   <div class="in" id="ph-${i}"><div><div class="pad">${p.s.map((s,j)=>`<button class="step ${rep.done[i+'-'+j]?'on':''}" role="checkbox" aria-checked="${!!rep.done[i+'-'+j]}" data-k="${i}-${j}"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>${esc(s)}</span></button>`).join('')}
@@ -1163,7 +1255,8 @@ function roadmapReport(m,rep){
  setTimeout(upd,60);
  $$('.acc>button',m).forEach(b=>b.onclick=()=>{const acc=b.parentElement;acc.classList.toggle('open');b.setAttribute('aria-expanded',String(acc.classList.contains('open')))});
  $$('.step',m).forEach(s=>s.onclick=()=>{const now=Date.now();if(now-(s._t||0)<350)return;s._t=now;const k=s.dataset.k;rep.done[k]=!rep.done[k];cloudStep(rep,k,!!rep.done[k]);s.classList.toggle('on',rep.done[k]);s.setAttribute('aria-checked',String(!!rep.done[k]));const all=reports();all.find(x=>x.id===rep.id).done=rep.done;saveReports(all);upd()});
- $('#bk').onclick=()=>go('reports');$('#pr').onclick=()=>window.print();$('#rt').onclick=()=>go('builder',{domain:a.domain,from:'retake',profile:profOf(a)});
+ {const ae=$('#ace2');if(ae)ae.onclick=askAcad}
+ $('#bk').onclick=()=>go('reports');$('#pr').onclick=()=>window.print();$('#rt').onclick=()=>go('builder',{domain:a.domain,from:'retake',profile:profNow(a)});
 }
 function nicheReport(m,rep){
  const n=rep.res||nicheCalc(rep.picks),top=n.rank[0],D=DOMAINS[top.k],sec=n.rank[1];
@@ -1195,6 +1288,7 @@ VIEWS.settings=m=>{
  m.innerHTML=`<div class="wrap" style="max-width:820px"><div class="head rise"><h1>Settings</h1><p>Manage your profile, your account and how NorthStep looks.</p></div>
  <div class="card rise"><h3>Profile</h3><div class="sline"><div style="display:flex;align-items:center;gap:14px"><button class="avb" id="savb" type="button" aria-label="Upload photo"><span class="av lg" id="sav" aria-hidden="true"></span><span class="avh" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></button><div style="min-width:0"><b dir="auto" style="overflow-wrap:anywhere">${esc(user.name)}</b><br><small dir="auto" style="overflow-wrap:anywhere">${esc(user.guest?'Saved on this device':user.email)}</small></div></div><div style="display:flex;gap:8px;flex:none"><button class="btn ghost sm" id="sph" data-phl type="button">Upload photo</button><button class="btn ghost sm" id="spr" data-phr type="button" hidden>Remove</button></div></div><div class="err" id="spe" role="alert"></div><input type="file" id="spf" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="sline" style="border-top:1px solid var(--line)"><div><b>Name</b><br><small>How we greet you</small></div><button class="btn ghost sm" id="sen" type="button">Edit</button></div>
+  <div class="sline" style="border-top:1px solid var(--line)"><div><b>Academic details</b><br><small>University, year, grades and courses. Used to shape your next roadmap.</small></div><button class="btn ghost sm" id="sac" type="button">Edit</button></div>
   ${user.guest?'':'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Password</b><br><small>Use at least 10 characters.</small></div><button class="btn ghost sm" id="spw" type="button">Change</button></div><div class="sline" style="border-top:1px solid var(--line)"><div><b>Two-step sign-in</b><br><small>Ask for a code from an authenticator app when you sign in.</small></div><button class="btn ghost sm" id="smfa" type="button" disabled>…</button></div>'}</div>
  <div class="card rise" style="margin-top:18px"><h3>Account</h3><div class="sline"><div><b dir="auto" style="overflow-wrap:anywhere">${esc(user.name)}</b><br><small dir="auto" style="overflow-wrap:anywhere">${esc(user.email)}</small></div><button class="btn ghost" id="so">Sign out</button></div>
   ${user.guest?'<p style="margin-top:2px"><small>Guest data stays on this device and is erased after 10 days. Create a free account to keep your progress.</small></p>':'<div class="sline"><div><b>Download my data</b><br><small>Everything saved to your account, as a Word or PDF file.</small></div><div style="display:flex;gap:8px;flex:none"><button class="btn ghost sm" id="dl" type="button">Word (.docx)</button><button class="btn ghost sm" id="dlp" type="button">PDF</button></div></div><div class="err" id="dle" role="alert"></div>'}
@@ -1218,7 +1312,7 @@ VIEWS.settings=m=>{
  $('#sndv').oninput=e=>SFX.set({v:+e.target.value/100});$('#sndv').onchange=()=>SFX.play('tick');
  $('#calm').onclick=e=>{theme.calm=!theme.calm;e.currentTarget.classList.toggle('on',theme.calm);e.currentTarget.setAttribute('aria-checked',String(theme.calm));applyTheme()};
  $$('#tsz button',m).forEach(b=>b.onclick=()=>{theme.ts=+b.dataset.ts;applyTheme();$$('#tsz button',m).forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})});
- paintAv($('#sav'));bindPhoto($('#sph'),$('#spr'),$('#spf'),$('#spe'));$('#savb').onclick=()=>$('#sph').click();$('#sen').onclick=askName;{const spw=$('#spw');if(spw)spw.onclick=askPassword;const sm=$('#smfa');if(sm){mfaLabel(sm);sm.onclick=()=>mfaSettings(sm)}}renderMe();
+ paintAv($('#sav'));bindPhoto($('#sph'),$('#spr'),$('#spf'),$('#spe'));$('#savb').onclick=()=>$('#sph').click();$('#sen').onclick=askName;$('#sac').onclick=askAcad;{const spw=$('#spw');if(spw)spw.onclick=askPassword;const sm=$('#smfa');if(sm){mfaLabel(sm);sm.onclick=()=>mfaSettings(sm)}}renderMe();
  $('#so').onclick=()=>logout();{const sf=$('#sfb');if(sf)sf.onclick=openFeedback}
  $('#stt').onclick=()=>go('trust');const stp=$('#stp');if(stp)stp.onclick=()=>go('pay');const rsb=$('#rs');if(rsb)rsb.onclick=()=>{LS.del('reports');go('settings')};
  $('#dz').onclick=askDelete;{const dl=$('#dl');if(dl)dl.onclick=()=>downloadMine('docx');const dp=$('#dlp');if(dp)dp.onclick=()=>downloadMine('pdf')}
@@ -1249,6 +1343,7 @@ function evidenceOf(rep){
  const add=(k,t)=>{(ev[k]=ev[k]||{n:0,ev:[]});ev[k].n++;ev[k].ev.push(t)};
  ph.forEach((p,i)=>p.s.forEach((st,j)=>{if(done[i+'-'+j]){steps++;tagsOf(st).forEach(k=>add(k,st))}}));
  (rep.a.dq1||[]).filter(x=>x!=='Nothing yet').forEach(x=>{answers++;tagsOf(x).forEach(k=>add(k,'Earlier answer: '+x))});
+ if(rep.a.acad&&acadOn(rep.a))(rep.a.acad.courses||[]).filter(c=>c.s==='done').forEach(c=>{const t=tagsOf(c.n);if(t.length)answers++;t.forEach(k=>add(k,'Completed course: '+c.n))});
  return {ev,steps,answers};
 }
 function mapSkills(rep,t){
@@ -1256,6 +1351,40 @@ function mapSkills(rep,t){
  const solid=S.filter(x=>lv(x)>=2),partial=S.filter(x=>!solid.includes(x)&&(lv(x)===1||(REL[x]||[]).some(y=>lv(y)>=2))),gaps=S.filter(x=>!solid.includes(x)&&!partial.includes(x));
  return {S,solid,partial,gaps,ev,lv,steps,answers,sv:Math.min(.55,.09*solid.length+.035*partial.length)};
 }
+/* ---- Academic details: form, report card and Settings pop-up ---- */
+const ord=n=>'Year '+n;
+function acadForm(host,x0,onChange){
+ const x=cleanAcad(x0)||{},cs=(x.courses||[]).map(c=>({...c})),so=(n,l)=>Array.from({length:n},(_,i)=>`<option value="${i+1}">${l(i+1)}</option>`).join('');
+ host.innerHTML=`<div class="acg"><div class="field"><label for="acu">University or college</label><input class="input" id="acu" maxlength="80" dir="auto" autocomplete="off" value="${esc(x.uni||'')}"></div>
+ <div class="field"><label for="acp">Degree and field of study</label><input class="input" id="acp" maxlength="80" dir="auto" autocomplete="off" placeholder="e.g. BTech Computer Science" value="${esc(x.prog||'')}"></div>
+ <div class="field"><label for="acy">Year you are in</label><select class="input" id="acy"><option value="">Choose…</option>${so(8,ord)}</select></div>
+ <div class="field"><label for="acl">Length of the degree</label><select class="input" id="acl"><option value="">Choose…</option>${so(8,n=>n+(n>1?' years':' year'))}</select></div>
+ <div class="field"><label for="acn">GPA, CGPA or percentage</label><input class="input" id="acn" inputmode="decimal" maxlength="6" autocomplete="off" value="${x.gpa!=null?x.gpa:''}"></div>
+ <div class="field"><label for="acs">Grading scale</label><select class="input" id="acs"><option value="">Choose…</option>${['4','5','10','100'].map(k=>`<option value="${k}">${GSC[k].l}</option>`).join('')}</select></div></div>
+ <div class="field"><label for="acc">Courses you are taking or have completed</label><div class="aca"><input class="input" id="acc" maxlength="300" dir="auto" autocomplete="off" placeholder="e.g. Data Structures"><button class="btn ghost sm" id="acb" type="button">Add</button></div><small style="display:block;margin-top:6px">Up to ${AC_MAX}. Separate several with commas.</small></div>
+ <div id="acx"></div><div class="err" id="ace" role="alert"></div>`;
+ const $h=q=>$(q,host),er=t=>{$h('#ace').textContent=t||''};$h('#acy').value=x.yr||'';$h('#acl').value=x.len||'';$h('#acs').value=x.gs||'';
+ const raw=()=>({uni:$h('#acu').value,prog:$h('#acp').value,yr:$h('#acy').value,len:$h('#acl').value,gpa:$h('#acn').value.trim().replace(',','.').replace(/%$/,''),gs:$h('#acs').value,courses:cs}),ch=()=>onChange&&onChange(cleanAcad(raw()));
+ const list=()=>{$h('#acx').innerHTML=cs.map((c,i)=>`<div class="acr"><span dir="auto">${esc(c.n)}</span><select class="input" data-ci="${i}" aria-label="Status of ${esc(c.n)}"><option value="now">Taking now</option><option value="done" ${c.s==='done'?'selected':''}>Completed</option></select><button class="link" type="button" data-cx="${i}" aria-label="Remove ${esc(c.n)}">Remove</button></div>`).join('');
+  $$('[data-ci]',host).forEach(e=>e.onchange=()=>{cs[+e.dataset.ci].s=e.value;ch()});
+  $$('[data-cx]',host).forEach(e=>e.onclick=()=>{cs.splice(+e.dataset.cx,1);er('');list();ch();$h('#acc').focus()})};
+ const add=()=>{const i=$h('#acc');let full=false;i.value.split(/[,;\n]/).forEach(t=>{const n=cleanText(t,60);if(!n||cs.some(c=>c.n.toLowerCase()===n.toLowerCase()))return;if(cs.length>=AC_MAX){full=true;return}cs.push({n,s:'now'})});
+  i.value='';er(full?`You can add up to ${AC_MAX} courses. Keep the ones that matter most.`:'');list();ch();return !full};
+ list();$h('#acb').onclick=()=>{add();$h('#acc').focus()};$h('#acc').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();add()}};
+ ['#acu','#acp','#acn'].forEach(q=>$h(q).addEventListener('input',()=>{er('');ch()}));['#acy','#acl','#acs'].forEach(q=>$h(q).addEventListener('change',()=>{er('');ch()}));
+ /* returns {v} when everything is fine, or null after showing what to fix */
+ return {read(){if($h('#acc').value.trim()&&!add())return null;const r=raw(),bad=(q,t)=>{er(t);$h(q).focus();return null};
+  if(r.gpa&&!r.gs)return bad('#acs','Choose the grading scale for your GPA.');
+  if(r.gpa){const g=+r.gpa,mx=GSC[r.gs].max;if(!isFinite(g)||g<=0||g>mx)return bad('#acn',`Enter a number between 0 and ${mx}, or leave it blank.`)}
+  if(r.yr&&r.len&&+r.yr>+r.len)return bad('#acl','The length of the degree is shorter than the year you are in.');
+  return {v:cleanAcad(r)}}}}
+function acadCard(a,r){const x=a.acad;if(!x||x.none||!acadOn(a))return '';
+ const bits=[x.prog,x.uni,x.yr?ord(x.yr)+(x.len?' of '+x.len:''):'',x.gpa?(x.gs==='100'?x.gpa+'%':'GPA '+x.gpa+' '+GSC[x.gs].l):''].filter(Boolean).map(esc).join(' · '),us=(r.ap&&r.ap.used)||{},sv=r.weeks0-r.weeks;
+ return `<div class="card rise" style="margin-top:18px"><h3>Built around your studies</h3>${bits?`<p class="muted" style="margin-top:6px;overflow-wrap:anywhere">${bits}</p>`:''}${(x.courses||[]).length?`<div style="margin-top:8px">${x.courses.map(c=>{const p=[...new Set(us[c.n]||[])].sort();return `<div class="row" style="padding:10px 0"><div class="grow" style="min-width:0;overflow-wrap:anywhere"><b dir="auto">${esc(c.n)}</b><br><small>${p.length?'Counts towards phase '+p.map(i=>i+1).join(' and '):'No matching step in this roadmap'}</small></div><span class="tag ${c.s==='done'?'':'n'}">${c.s==='done'?'Completed':'Taking now'}</span></div>`}).join('')}</div>`:''}
+ ${sv>0?`<p class="muted" style="margin-top:12px">Your courses shorten this roadmap by about ${sv} week${sv>1?'s':''}. This is our estimate, not a promise.</p>`:''}<div class="noprint" style="margin-top:10px"><button class="btn ghost sm" type="button" id="ace2">Update details</button></div></div>`}
+function askAcad(){const p=LS.get('profile',null)||{},s=openModal({title:'Academic details',body:'<p class="muted" style="margin-top:6px">All optional. Used only to shape your roadmap, and never shown on share links.</p><div id="acm"></div>',actions:'<button class="btn ghost" data-x type="button">Cancel</button><button class="btn" id="acv" type="button">Save</button>'});
+ const f=acadForm($('#acm',s),p.acad);$('#acu',s).focus();
+ $('#acv',s).onclick=()=>{const x=f.read();if(!x)return;LS.set('profile',{...LS.get('profile',{}),acad:x.v||{none:1}});closeModal();if(state.view==='settings')go('settings',null,'replace');notice('Saved. Your next roadmap will use these details.')}}
 const pivotCard=a=>a.pivot?`<div class="card rise" style="margin-top:18px"><h3>Pivot from ${esc(DOMAINS[a.pivot.from].name)}</h3><p class="muted" style="margin:6px 0 12px">Your earlier work shortens this roadmap by about ${Math.round(a.pivot.sv*100)}%. This is an illustrative estimate based on the steps you completed, not a promise.</p>${a.pivot.solid.map(x=>`<span class="sk c">${esc(x)} · carries over</span>`).join('')}${a.pivot.partial.map(x=>`<span class="sk p">${esc(x)} · partial</span>`).join('')}${a.pivot.gaps.map(x=>`<span class="sk n">${esc(x)} · new</span>`).join('')}</div>`:'';
 VIEWS.pivot=m=>{
  const rms=reports().filter(r=>r.type==='roadmap');
@@ -1280,7 +1409,7 @@ VIEWS.pivot=m=>{
   <button class="btn" id="pgo" style="margin-top:16px">Build my shortened roadmap ${svg('arrow','')}</button></div></div>`;
   $('#pvr').onchange=e=>{rid=e.target.value;t=null;draw();$('#pvr').focus()};
   $('#pvt').onchange=e=>{t=e.target.value;draw();$('#pvt').focus()};
-  $('#pgo').onclick=()=>{cloudPut('pivots',{user_id:cuid(),from_field:f,to_field:t,skills_carried:mp.solid.slice(0,8)});LS.set('pivots',[...[].concat(LS.get('pivots',[])).filter(x=>x&&typeof x==='object').slice(-50),{f,t,at:Date.now()}]);go('builder',{domain:t,from:'pivot',profile:profOf(rep.a),pivot:{from:f,solid:mp.solid,partial:mp.partial,gaps:mp.gaps,sv:mp.sv}})};
+  $('#pgo').onclick=()=>{cloudPut('pivots',{user_id:cuid(),from_field:f,to_field:t,skills_carried:mp.solid.slice(0,8)});LS.set('pivots',[...[].concat(LS.get('pivots',[])).filter(x=>x&&typeof x==='object').slice(-50),{f,t,at:Date.now()}]);go('builder',{domain:t,from:'pivot',profile:profNow(rep.a),pivot:{from:f,solid:mp.solid,partial:mp.partial,gaps:mp.gaps,sv:mp.sv}})};
  };draw();
 };
 /* ================= Pre-pay ================= */
@@ -1338,8 +1467,10 @@ Q.splice(Q.findIndex(q=>q.id==='goal'),0,
  {id:'dq1',t:'multi',max:4,q:a=>`Which of these have you already tried in ${DOMAINS[a.domain].name}?`,sub:'Pick up to 4. This sets your starting point.',show:a=>!!DQ[a.domain],opts:a=>DQ[a.domain][0].map(x=>({v:x,l:x})),why:a=>'Written for '+DOMAINS[a.domain].name},
  {id:'dq2',t:'single',q:a=>none(a)?'What would make starting easiest?':'Where do you want to go deeper next?',show:a=>!!DQ[a.domain]&&(a.dq1||[]).length>0,opts:a=>DQ[a.domain][none(a)?1:2].map(x=>({v:x,l:x})),why:a=>none(a)?'Asked because you haven’t started yet':'Asked because you already have some experience'},
  {id:'lvl',t:'single',q:'Do you want to start at the basics or skip ahead?',sub:'You’ve already tried several things, so the basics may be old news.',show:a=>(a.dq1||[]).filter(x=>x!=='Nothing yet').length>=3,opts:()=>opt(['Start at the basics','Skip ahead, I have the basics']),why:a=>'Asked because you have already tried 3 or more things'});
-const KEEP=['name','age','edu','stream','field','standing','status','exp','sat','search','hobbies','budget','blockers'];
+const KEEP=['name','age','edu','stream','field','standing','status','exp','sat','search','hobbies','budget','blockers','acad'];
 const profOf=a=>Object.fromEntries(KEEP.filter(k=>a&&a[k]!=null).map(k=>[k,a[k]]));
+/* Retake and Pivot start from an older roadmap, but should use the newest academic details. */
+const profNow=a=>{const p=LS.get('profile',null),ac=cleanAcad(p&&p.acad);return ac?{...profOf(a),acad:ac}:profOf(a)};
 function buildB(pre){
  pre=typeof pre==='string'?{domain:pre}:(pre||{});
  const prof0=pre.profile||LS.get('profile',null),pc=prof0&&typeof prof0==='object'?cleanA(prof0):null,prof=pc&&Object.keys(pc).length?pc:null,S={a:{},cur:'name',skip:new Set(),pre,prof:!!prof,quick:!!pre.from};
@@ -1356,7 +1487,7 @@ VIEWS.builder=(m,pre)=>{
  B=buildB(pre);const pr=B.pre,dom=B.a.domain?DOMAINS[B.a.domain].name:'',dr=getDraft();
  const n=visQ().length+(visQ().some(q=>q.id==='dq1')?1:0);
  const st=[['About you','Background, time and budget'],['Your field','Questions written for the field you pick'],['Your plan','Phases and steps for your field']];
- const reused=B.prof?[['name','Name'],['edu','Education'],['status','Doing now'],['budget','Budget']].filter(x=>B.a[x[0]]!=null).map(x=>`<span class="sk c">${x[1]}: ${esc(B.a[x[0]])}</span>`).join(''):'';
+ const reused=B.prof?[['name','Name'],['edu','Education'],['status','Doing now'],['budget','Budget']].filter(x=>B.a[x[0]]!=null).map(x=>`<span class="sk c">${x[1]}: ${esc(B.a[x[0]])}</span>`).join('')+(B.a.acad&&!B.a.acad.none&&acadOn(B.a)?'<span class="sk c">Studies: added</span>':''):'';
  const lead=pr.pivot?`Your progress in ${DOMAINS[pr.pivot.from].name} is already counted. `:pr.nicheFit!=null?'Your niche result already sets your field and interests. ':'';
  const para=B.prof?`${lead}We’re reusing your saved details, so it’s just ${n} short questions about this path: your focus, what you’ve tried, your target date and your weekly hours.`:pr.from?`${lead}Answer a short set of questions about you once. We save them, so next time it’s only a few questions about the path.`:`About three minutes. Each answer decides what we ask next, so you only see questions that fit you. <span class="tag n">Rule-based now · AI-written questions coming soon</span>`;
  m.innerHTML=`<div class="wrap"><div class="stage"><div class="card rise" style="padding:38px"><div class="ico">${svg('route')}</div><h1 style="font-size:1.875rem">${pr.from&&dom?`Let’s build your ${dom} roadmap.`:'Let’s map your path.'}</h1>
@@ -1501,7 +1632,7 @@ VIEWS.trust=m=>{
  m.innerHTML=`<div class="wrap" style="max-width:860px">${crumbs([['Settings','settings'],['How NorthStep stays honest','']])}<div class="head rise"><h1>How NorthStep stays honest</h1><p>What is still a stand-in, and what is coming.</p></div>
  <div class="grid g2"><div class="card rise"><div class="ico">${svg('compass')}</div><h3>What result clarity means</h3><p class="muted">The niche finder shows how clearly your answers point one way. A high number is a clear result, not a better fit.</p></div>
  <div class="card rise"><div class="ico">${svg('shield')}</div><h3>Demo data</h3><p class="muted">Anything tagged “Demo data” is a stand-in. Real datasets and the finished algorithm will replace it without changing how the app works.</p></div></div>
- <div class="sec">Neutrality and privacy</div><div class="card rise"><div class="row"><span class="grow">For ages 16 and over</span></div><div class="row"><span class="grow">Signed-in answers and progress are saved to your account. Guest data stays in your browser.</span></div><div class="row"><span class="grow">Anything tagged Demo data is a stand-in</span></div></div>
+ <div class="sec">Neutrality and privacy</div><div class="card rise"><div class="row"><span class="grow">For ages 16 and over</span></div><div class="row"><span class="grow">Signed-in answers, progress and any academic details you add are saved to your account. Guest data stays in your browser.</span></div><div class="row"><span class="grow">Anything tagged Demo data is a stand-in</span></div></div>
  <div class="sec">What’s coming</div><div class="card rise">${roadmap.map(x=>`<div class="row"><div class="grow"><b>${x[0]}</b><br><small>${x[1]} · Today: ${x[2]}</small></div><span class="tag n">${x[3]}</span></div>`).join('')}</div></div>`;
 };
 /* Pre-pay and Trust are reached from Today, Settings and the fit indicator, so they get a Back link */
@@ -1573,11 +1704,11 @@ let SCB=false;
 async function scoreSync(){if(SCB||!cloudOn())return;SCB=true;
  try{const done=LS.get('scored',{});let n=0,ch=false;
   for(const r of reports()){if(r.type!=='roadmap'||!r.cid||done[r.cid])continue;if(++n>10)break;
-   const d=await fitCall({op:'fit',cid:r.cid,a:r.a});if(!d)break;   /* offline or server trouble: try again later */
+   const {acad,...sa}=r.a,d=await fitCall({op:'fit',cid:r.cid,a:sa});if(!d)break;   /* offline or server trouble: try again later */
    done[r.cid]=1;ch=true;applyFV(d)}
   if(ch)LS.set('scored',done)}finally{SCB=false}}
 function cloudRoadmap(rep,ph){if(!cloudOn())return;const a=rep.a,cid=uuid4();rep.cid=cid;
- const p=cleanA(a);delete p.name;
+ const p=cleanA(a);delete p.name;delete p.acad;
  cloudPut('answers',{user_id:cuid(),kind:'questionnaire',question_version:'q-v4',payload:p});
  cloudPut('roadmaps',{id:cid,user_id:cuid(),niche_id:(a.domain+(a.track?'-'+a.track:'')).slice(0,60),phase1_total:Math.max(1,Math.min(200,ph[0].s.length))})}
 function cloudStep(rep,k,done){const m=/^0-(\d{1,2})$/.exec(String(k));if(!m||!rep||!rep.cid||!cloudOn())return;   /* only Phase 1 counts toward the label */
@@ -1589,7 +1720,8 @@ function cloudStep(rep,k,done){const m=/^0-(\d{1,2})$/.exec(String(k));if(!m||!r
    - a report is only removed everywhere if you deleted it somewhere
    - everything else keeps whichever device changed it last
    Changes are kept on this device first, and sent as soon as there is a connection. Nothing is thrown away if sending fails. */
-const SV=1,SYNC_KEYS=['reports','profile','pivots','theme','days','avatar','prepay','pay'];
+/* v2 = the account holds academic details. An older open tab doesn't know them and would save them away, so it is told to reload instead. */
+const SV=2,hasAcad=o=>!!(o.profile.v&&o.profile.v.acad)||o.reports.some(r=>r.a&&r.a.acad),SYNC_KEYS=['reports','profile','pivots','theme','days','avatar','prepay','pay'];
 const SYNC={p:null,again:false,timer:0,rt:0,fail:0,last:0,gen:0,hi:0,msg:'',future:false};
 const UI={t:0};['pointerdown','keydown','input','change'].forEach(ev=>addEventListener(ev,()=>{UI.t=Date.now()},true));
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,y)=>(o[y]=x[y],o),{}):x);
@@ -1613,9 +1745,9 @@ function normState(r){r=r&&typeof r==='object'&&!Array.isArray(r)?r:{};const del
  if(r.del&&typeof r.del==='object'&&!Array.isArray(r.del))Object.keys(r.del).forEach(k=>{if(/^[a-z0-9]{1,12}$/.test(k)&&isFinite(+r.del[k])&&+r.del[k]>0)del[k]=+r.del[k]});
  const dk=Object.keys(del).sort((a,b)=>del[b]-del[a]).slice(0,300),del2={};dk.forEach(k=>del2[k]=del[k]);
  const seen=new Set(),reps=(Array.isArray(r.reports)?r.reports:[]).slice(0,200).map(cleanRep).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id));
- const o={v:SV,reports:reps,del:del2};
+ const o={v:1,reports:reps,del:del2};
  SCALARS.forEach(k=>{const x=r[k]&&typeof r[k]==='object'&&!Array.isArray(r[k])?r[k]:{};o[k]={v:normScalar(k,x.v),u:isFinite(+x.u)&&+x.u>0?+x.u:0}});
- o.pivots=normPiv(r.pivots);o.prepay=normPay(r.prepay);return o}
+ o.pivots=normPiv(r.pivots);o.prepay=normPay(r.prepay);o.v=hasAcad(o)?2:1;return o}
 function localState(){const m=smeta(),t=m.t,sc=(k,v)=>({v,u:+t[k]||0});
  return normState({reports:reports(),del:m.del,profile:sc('profile',LS.get('profile',null)),theme:sc('theme',LS.get('theme',null)),days:sc('days',LS.get('days',null)),
   avatar:sc('avatar',LS.get('avatar',null)),pay:sc('pay',LS.get('pay',null)),pivots:LS.get('pivots',[]),prepay:LS.get('prepay',[])})}
@@ -2118,7 +2250,7 @@ const b64u=u8=>btoa(String.fromCharCode.apply(null,u8)).replace(/\+/g,'-').repla
 const shareTok=()=>b64u(crypto.getRandomValues(new Uint8Array(16)));
 const shareUrl=t=>SITE_URL+'#/s/'+t;
 function shareSnap(rep){
- if(rep.type==='roadmap'){const a=rep.a,r=compute(a),ph=buildPhases(a,r),D=r.D,tr=D.tracks[a.track]||Object.values(D.tracks)[0];
+ if(rep.type==='roadmap'){const a=rep.a,r=compute(a),ph=buildPhases(a,r,true),D=r.D,tr=D.tracks[a.track]||Object.values(D.tracks)[0];
   return {v:1,k:'r',title:'A path into '+D.name,focus:tr[0],hours:a.hours||8,goal:a.goal||'',weeks:r.weeks,roles:D.roles,day:D.day,ph:ph.map(p=>({t:p.t,w:p.w,s:p.s,r:p.r}))}}
  const n=rep.res||nicheCalc(rep.picks),top=n.rank[0],sec=n.rank[1],D=DOMAINS[top.k];
  return {v:1,k:'n',title:(rep.ar===1?'Closest fit: ':'Best fit: ')+D.name,top:D.name,sec:DOMAINS[sec.k].name,roles:D.roles,day:D.day,hit:top.hit,total:n.total}}
@@ -2131,7 +2263,7 @@ function cleanSnap(o){if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)retu
 async function openShare(rep){
  if(!cloudOn()){openModal({title:'Share a read-only link',body:'<p class="muted">Sharing needs your account and an internet connection. Please sign in and try again.</p>',actions:'<button class="btn" type="button" data-x data-first>OK</button>'});return}
  const kind=rep.type==='roadmap'?'roadmap':'niche result';
- const sc=openModal({title:'Share a read-only link',body:`<p class="muted">Anyone with the link can see a read-only copy of this ${kind}. It never includes your name, email or photo. The link stops working after 30 days, and you can turn it off at any time.</p><div id="shb" style="margin-top:14px"><small>Checking…</small></div><div class="err" id="she" role="alert" style="min-height:0"></div>`,actions:'<button class="btn ghost" type="button" data-x data-first>Close</button>'});
+ const sc=openModal({title:'Share a read-only link',body:`<p class="muted">Anyone with the link can see a read-only copy of this ${kind}. It never includes your name, email, photo, university, grades or course names. The link stops working after 30 days, and you can turn it off at any time.</p><div id="shb" style="margin-top:14px"><small>Checking…</small></div><div class="err" id="she" role="alert" style="min-height:0"></div>`,actions:'<button class="btn ghost" type="button" data-x data-first>Close</button>'});
  const box=$('#shb',sc),er=$('#she',sc);let busyS=false;
  const draw=async()=>{let row=null;
   try{const r=await CLOUD.from('shares').select('token,expires_at').eq('report_id',rep.id).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);if(r.error)throw r.error;row=r.data&&r.data[0]}
