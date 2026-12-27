@@ -24,6 +24,7 @@ for (const f of ['manifest.webmanifest', 'sw.js', '404.html']) {
   if (existsSync(join(root, f))) cpSync(join(root, f), join(www, f));
 }
 cpSync(join(root, 'icons'), join(www, 'icons'), { recursive: true });
+cpSync(join(root, 'data'), join(www, 'data'), { recursive: true });   // college lists for the Academics tab
 
 let html = readFileSync(join(root, 'index.html'), 'utf8');
 const tag = `<script>window.NS_SITE=${JSON.stringify(site.endsWith('/') ? site : site + '/')};</script>\n`;
