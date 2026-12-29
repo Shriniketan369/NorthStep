@@ -566,12 +566,12 @@ body:not(.guest) .gdm,body:not(.hasdemo) .gdm{display:none!important}
   <section class="ld-hero" id="land-top">
     <svg class="ld-art" viewBox="0 0 1200 700" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
       <defs><linearGradient id="lsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2a86"/><stop offset=".62" stop-color="#4354d6"/><stop offset="1" stop-color="#7285ea"/></linearGradient><linearGradient id="lmt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a49bd"/><stop offset="1" stop-color="#24308f"/></linearGradient></defs>
-      <rect width="1200" height="700" fill="url(#lsk)"/>
-      <g fill="#fff" opacity=".7"><circle cx="90" cy="90" r="2"/><circle cx="260" cy="50" r="1.5"/><circle cx="430" cy="120" r="2"/><circle cx="610" cy="60" r="1.5"/><circle cx="720" cy="170" r="2"/><circle cx="1140" cy="60" r="2"/><circle cx="1090" cy="230" r="1.5"/><circle cx="560" cy="230" r="1.5"/><circle cx="820" cy="70" r="1.5"/></g>
-      <path d="M0 560C120 500 210 470 320 510S520 430 640 480 900 420 1200 500V700H0Z" fill="#5567da"/>
+      <rect x="-2400" width="3600" height="700" fill="url(#lsk)"/>
+      <g fill="#fff" opacity=".7"><circle cx="-620" cy="80" r="2"/><circle cx="-440" cy="190" r="1.5"/><circle cx="-250" cy="60" r="1.5"/><circle cx="-90" cy="150" r="2"/><circle cx="90" cy="90" r="2"/><circle cx="260" cy="50" r="1.5"/><circle cx="430" cy="120" r="2"/><circle cx="610" cy="60" r="1.5"/><circle cx="720" cy="170" r="2"/><circle cx="1140" cy="60" r="2"/><circle cx="1090" cy="230" r="1.5"/><circle cx="560" cy="230" r="1.5"/><circle cx="820" cy="70" r="1.5"/></g>
+      <path d="M-2400 520C-1800 430 -1200 600 -700 510S-160 610 0 560C120 500 210 470 320 510S520 430 640 480 900 420 1200 500V700H-2400Z" fill="#5567da"/>
       <path d="M520 700C640 610 720 520 800 400 850 325 890 250 940 205 985 245 1030 330 1080 400 1130 470 1170 510 1200 530V700Z" fill="url(#lmt)"/>
       <path d="M940 205C985 245 1030 330 1080 400 1130 470 1170 510 1200 530V700H1010C1040 600 960 520 990 430 1010 360 950 290 940 205Z" fill="#1c2675" opacity=".6"/>
-      <path d="M0 640C180 590 330 600 480 630S820 690 1200 610V700H0Z" fill="#182064"/>
+      <path d="M-2400 620C-1700 560 -900 740 0 640C180 590 330 600 480 630S820 690 1200 610V700H-2400Z" fill="#182064"/>
       <path id="ldp" d="M700 672C760 640 860 640 890 600S790 540 820 490 950 460 945 410 875 360 895 320 945 270 940 212" fill="none" stroke="#ffd98a" stroke-width="7" stroke-linecap="round"/>
       <path d="M940 60C945 108 957 122 1005 130 957 138 945 152 940 200 935 152 923 138 875 130 923 122 935 108 940 60Z" fill="#fff"/>
       <g id="ldn2"></g>
@@ -2554,11 +2554,12 @@ function drawLand(){const {r,h,ph}=landPlan(),tot=ph.reduce((q,p)=>q+p.w,0);let 
  $('#ldhv').textContent=h;$('#ldw').textContent=`About ${r.weeks} weeks`;$('#ldd').textContent=`at ${h} hours a week. This is an estimate.`;
  $('#ldph').innerHTML=ph.map((p,i)=>{const l=at/tot*100,w=p.w/tot*100;at+=p.w;return `<li><div class="r"><b>${esc(p.t)}</b><span>about ${p.w} week${p.w>1?'s':''}</span></div><span class="tr" aria-hidden="true"><i style="left:${l}%;width:${w}%"></i></span>${i?'':`<ul>${p.s.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}</li>`}).join('');
  const P=$('#ldp'),L=P.getTotalLength();$('#ldn2').innerHTML=ph.map((p,i)=>{const q=P.getPointAtLength(L*(.1+.8*i/Math.max(1,ph.length-1)));return `<circle cx="${q.x}" cy="${q.y}" r="13" fill="#182064" stroke="#ffd98a" stroke-width="5"/><text x="${q.x+24}" y="${q.y+(i?6:36)}">${esc(p.t)}</text>`}).join('')}
-/* narrow screens show only the mountain */
-const artMQ=matchMedia('(max-width:560px)'),artFit=()=>$('.ld-art').setAttribute('viewBox',artMQ.matches?'612 30 588 670':'0 0 1200 700');artMQ.addEventListener('change',artFit);artFit();
+/* Wide screens show more sky on the left instead of cropping the star; narrow screens show only the mountain. */
+const artFit=()=>{const a=$('.ld-art'),b=a.getBoundingClientRect(),w=Math.min(3600,700*b.width/(b.height||1));if(!b.width)return;a.setAttribute('viewBox',innerWidth<=560?'612 30 588 670':w>1200?`${1200-w} 0 ${w} 700`:'0 0 1200 700')};
+if(window.ResizeObserver)new ResizeObserver(artFit).observe($('.ld-hero'));addEventListener('resize',artFit);
 function showLand(){const tr=()=>{$('#ldt').innerHTML=Object.entries(DOMAINS[$('#ldf').value].tracks).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('')};
  landEl.hidden=false;document.body.classList.add('land');$('#ldf').innerHTML=DK.map(k=>`<option value="${k}">${esc(DOMAINS[k].name)}</option>`).join('');tr();
- $('#ldf').onchange=()=>{tr();drawLand()};$('#ldt').onchange=$('#ldh').oninput=drawLand;drawLand()}
+ $('#ldf').onchange=()=>{tr();drawLand()};$('#ldt').onchange=$('#ldh').oninput=drawLand;drawLand();artFit()}
 /* in-page jumps scroll here instead of changing the address, which the app uses for its own links */
 $$('a[href^="#"]',landEl).forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView()});
 $('#ldin').onclick=()=>{hideLand();$('#le').focus()};
