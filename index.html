@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NorthStep">
 <title>NorthStep</title>
+<meta name="description" content="NorthStep turns your studies, your goal and your weekly hours into a clear career roadmap, one step at a time.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
@@ -532,6 +533,23 @@ body:not(.guest) .gdm,body:not(.hasdemo) .gdm{display:none!important}
 .ac-nr{margin-top:18px}.ac-how{margin-top:20px}.ac-how summary{cursor:pointer;font-weight:500;min-height:32px}.ac-how ul{margin:8px 0 10px 18px}.ac-how li{margin-top:6px}
 @media(max-width:860px){.nav{flex:1 1 auto}}
 @media(max-width:600px){.ac-s{grid-template-columns:1fr 1fr}.ac-s>div:last-child{grid-column:1/-1}.ac-top{align-items:flex-start}.ac-seg{display:flex}.ac-seg button{flex:1}}
+/* Landing page */
+#land{position:fixed;inset:0;z-index:55;overflow-y:auto;background:var(--bg);scroll-behavior:smooth}#land[hidden]{display:none}body.land #login{display:none}
+.ld-top{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 76px 0 max(5vw,20px);color:#fff}.ld-top .brand{font-size:1.5rem;color:#fff;text-decoration:none}.ld-top .mk{color:#fff}.ld-top nav button{min-height:40px;padding:0 14px;font-weight:500;color:#fff}.ld-top nav button:hover{text-decoration:underline}
+.ld-hero{position:relative;min-height:min(700px,92vh);display:flex;align-items:center;overflow:hidden;background:#1f2a86;color:#fff}.ld-art{position:absolute;inset:0;width:100%;height:100%}.ld-art text{font:600 17px Inter,system-ui,sans-serif;fill:#fff}
+.ld-txt{position:relative;padding:96px 0 90px max(5vw,20px);width:min(600px,52vw)}.ld-txt h1{font-size:clamp(2.125rem,4.3vw,3.375rem);line-height:1.08;text-wrap:balance}.ld-txt p{text-wrap:pretty;font-size:1.125rem;margin-top:18px;max-width:30em}.ld-txt small{display:block;color:#fff;margin-top:14px;font-size:.875rem}
+.ld-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:28px}.ld-cta a{color:#fff;font-weight:500;padding:10px 0}
+.ld-b{min-height:50px;padding:0 24px;border-radius:12px;background:#ffd98a;color:#182064;font-weight:600;font-size:1rem}.ld-b:hover{background:#ffe4a8}#land .ld-hero :focus-visible,.ld-top :focus-visible,.ld-end :focus-visible{outline-color:#fff}
+.ld-band{padding:clamp(44px,6vw,84px) max(5vw,20px)}.ld-band>*{max-width:1160px;margin-left:auto;margin-right:auto}#land h2{font-size:clamp(1.625rem,2.8vw,2.25rem)}.ld-sub{margin-top:10px;color:var(--muted);font-size:1rem}
+.ld-try{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:28px!important}.ld-try>*,.ld-3>*{min-width:0}.ld-ctl input[type=range]{width:100%;height:32px;accent-color:var(--accent)}
+.ld-wk{margin-top:18px}.ld-wk b{display:block;font:500 2.5rem/1.1 var(--serif)}.ld-wk span{color:var(--muted)}
+.ld-ph{list-style:none}.ld-ph>li{padding:14px 0;border-bottom:1px solid var(--line)}.ld-ph .r{display:flex;justify-content:space-between;gap:14px}.ld-ph .r b{font-size:1.0625rem}.ld-ph .r span{color:var(--muted);flex:none}.ld-ph .tr{display:block;height:8px;margin-top:8px;position:relative;border-radius:4px;background:var(--soft)}.ld-ph .tr i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--accent);transition:left .35s,width .35s}.ld-ph ul{margin:12px 0 0 18px}.ld-ph ul li{margin-top:5px}
+.ld-alt{background:var(--sidebar)}.ld-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:28px!important}.ld-3 h3{font-size:1.25rem}.ld-3 p{margin-top:8px;font-size:1rem;color:var(--muted)}
+.ld-hon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px clamp(28px,6vw,90px);max-width:calc(1160px + 10vw);margin:0 auto}.ld-hon>*{margin:0}.ld-hon ul{list-style:none}.ld-hon li{padding:14px 0;border-bottom:1px solid var(--line);font-size:1rem}.ld-hon li b{display:block}
+.ld-end{background:#24308f;color:#fff;padding:clamp(44px,6vw,80px) max(5vw,20px);display:flex;flex-wrap:wrap;gap:22px 40px;align-items:center;justify-content:center}
+.ld-foot{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;padding:22px max(5vw,20px) max(22px,env(safe-area-inset-bottom,0px));color:var(--muted);font-size:.875rem}.ld-foot a{color:var(--ink-accent)}
+@media(max-width:760px){.ld-hero{display:block;min-height:0;padding-bottom:min(112vw,420px)}.ld-art{top:auto;bottom:0;height:min(114vw,430px)}.ld-art text{display:none}.ld-txt{width:auto;padding:88px max(5vw,20px) 0}.ld-try,.ld-3,.ld-hon{grid-template-columns:minmax(0,1fr)}}
+@media print{body.printing #land{display:none!important}}
 </style>
 </head>
 <body>
@@ -541,6 +559,38 @@ body:not(.guest) .gdm,body:not(.hasdemo) .gdm{display:none!important}
 <!-- LOGIN -->
 <div id="ld" role="status" aria-live="polite"><div class="lw"><svg class="nsm" viewBox="16 16 210 196" aria-hidden="true"><path class="nsc" pathLength="1" d="M28 192 C 60 194, 80 162, 100 144 C 122 124, 146 136, 170 130"/><path class="nss" d="M172 22 C 176 52, 188 64, 218 68 C 188 72, 176 84, 172 114 C 168 84, 156 72, 126 68 C 156 64, 168 52, 172 22 Z"/></svg><div class="logo ldlogo">NorthStep<i>.</i></div><div class="pct" id="ldr" role="progressbar" aria-label="Loading NorthStep" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ldn">0</span>%</div><p id="ldc" class="muted">Finding your bearings…</p></div></div>
 <button class="thm" id="thm2" type="button" style="position:fixed;top:16px;right:16px;z-index:60"></button>
+<!-- LANDING: first visit only. Shown by showLand(), hidden by showLogin() and enter(). -->
+<div id="land" hidden>
+  <header class="ld-top"><a class="brand" href="#land-top" aria-label="NorthStep, top of page"><svg class="mk" viewBox="16 16 210 196" aria-hidden="true"><use href="#nsmark"/></svg><span class="logo">NorthStep</span></a><nav aria-label="Account"><button type="button" id="ldin">Sign in</button></nav></header>
+  <div role="main">
+  <section class="ld-hero" id="land-top">
+    <svg class="ld-art" viewBox="0 0 1200 700" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <defs><linearGradient id="lsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2a86"/><stop offset=".62" stop-color="#4354d6"/><stop offset="1" stop-color="#7285ea"/></linearGradient><linearGradient id="lmt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a49bd"/><stop offset="1" stop-color="#24308f"/></linearGradient></defs>
+      <rect width="1200" height="700" fill="url(#lsk)"/>
+      <g fill="#fff" opacity=".7"><circle cx="90" cy="90" r="2"/><circle cx="260" cy="50" r="1.5"/><circle cx="430" cy="120" r="2"/><circle cx="610" cy="60" r="1.5"/><circle cx="720" cy="170" r="2"/><circle cx="1140" cy="60" r="2"/><circle cx="1090" cy="230" r="1.5"/><circle cx="560" cy="230" r="1.5"/><circle cx="820" cy="70" r="1.5"/></g>
+      <path d="M0 560C120 500 210 470 320 510S520 430 640 480 900 420 1200 500V700H0Z" fill="#5567da"/>
+      <path d="M520 700C640 610 720 520 800 400 850 325 890 250 940 205 985 245 1030 330 1080 400 1130 470 1170 510 1200 530V700Z" fill="url(#lmt)"/>
+      <path d="M940 205C985 245 1030 330 1080 400 1130 470 1170 510 1200 530V700H1010C1040 600 960 520 990 430 1010 360 950 290 940 205Z" fill="#1c2675" opacity=".6"/>
+      <path d="M0 640C180 590 330 600 480 630S820 690 1200 610V700H0Z" fill="#182064"/>
+      <path id="ldp" d="M700 672C760 640 860 640 890 600S790 540 820 490 950 460 945 410 875 360 895 320 945 270 940 212" fill="none" stroke="#ffd98a" stroke-width="7" stroke-linecap="round"/>
+      <path d="M940 60C945 108 957 122 1005 130 957 138 945 152 940 200 935 152 923 138 875 130 923 122 935 108 940 60Z" fill="#fff"/>
+      <g id="ldn2"></g>
+    </svg>
+    <div class="ld-txt"><h1>Know your next step towards the career you want</h1><p>NorthStep turns your studies, your goal and your weekly hours into a clear roadmap, one step at a time.</p>
+      <div class="ld-cta"><button type="button" class="ld-b" data-start>Get my first step</button><a href="#ld-try">See a sample roadmap</a></div><small>Free to try, with no account needed.</small></div>
+  </section>
+  <section class="ld-band" id="ld-try"><h2>Try it: pick a field and your weekly hours</h2><p class="ld-sub">This sample uses the same planner as the app, for a beginner in full-time study.</p>
+    <div class="ld-try"><div class="ld-ctl"><div class="field"><label for="ldf">Field</label><select class="input" id="ldf"></select></div><div class="field"><label for="ldt">Direction</label><select class="input" id="ldt"></select></div><div class="field"><label for="ldh">Hours a week: <b id="ldhv"></b></label><input type="range" id="ldh" min="3" max="25" value="8"></div><p class="ld-wk" role="status"><b id="ldw"></b><span id="ldd"></span></p></div>
+      <div><ol id="ldph" class="ld-ph"></ol></div></div></section>
+  <section class="ld-band ld-alt"><h2>Built around the student, not only the career</h2>
+    <div class="ld-3"><div><h3>It starts from your studies</h3><p>Add your college, year, grades and courses. A course you have finished becomes a quick check, not weeks of repeat work.</p></div><div><h3>It helps you choose</h3><p>Not sure about your field? The Niche Finder uses short everyday scenarios to show which one stands out.</p></div><div><h3>It moves when you do</h3><p>Changing direction? Pivot shows which skills carry over, so you don’t start from zero.</p></div></div></section>
+  <section class="ld-band ld-hon"><div><h2>What to expect from us</h2><p class="ld-sub">A roadmap can guide your effort. It can’t guarantee the result.</p></div>
+    <ul><li><b>We don’t promise jobs or pay.</b> Nobody can honestly guarantee those.</li><li><b>We say when a number is an estimate.</b> Your timeline is one, and it changes with your hours.</li><li><b>We don’t call it AI when it isn’t.</b> Your plan comes from fixed rules today.</li></ul></section>
+  <section class="ld-end"><h2>Find your first step</h2><button type="button" class="ld-b" data-start>Get my first step</button></section>
+  </div>
+  <footer class="ld-foot"><span>NorthStep is in beta, for ages 16 and over.</span><a href="mailto:getnorthstep@gmail.com">getnorthstep@gmail.com</a></footer>
+</div>
+
 <div id="login">
   <div class="l-art"><div class="blob b1"></div><div class="blob b2"></div>
     <div class="l-brand"><span class="brand" aria-label="NorthStep"><svg class="mk" viewBox="16 16 210 196" aria-hidden="true"><use href="#nsmark"/></svg><span class="logo">NorthStep<i>.</i></span></span><p>A clear, honest roadmap for your next career step.</p></div>
@@ -567,6 +617,7 @@ body:not(.guest) .gdm,body:not(.hasdemo) .gdm{display:none!important}
       <button class="btn block" id="lbtn" style="margin-top:6px"><span>Sign in</span></button>
       <button type="button" class="btn ghost block" id="guest" style="margin-top:12px">Continue as guest</button>
       <button type="button" class="link" id="fbk" style="display:none;margin:10px auto 0">Back to sign in</button>
+      <button type="button" class="link" id="ldab" style="display:block;margin:12px auto 0">What is NorthStep?</button>
       <p class="muted l-note" style="text-align:center;font-size:0.7812rem;margin-top:8px">Want to look around first? Guest data stays on this device and is not saved to an account.</p>
     </form>
   </div>
@@ -2494,6 +2545,29 @@ function openFeedback(){
   b.remove();const c=md.querySelector('[data-x]');if(c){c.textContent='Close';c.classList.remove('ghost');c.focus()}}}
 $('#fdb').onclick=openFeedback;
 DR.bind($('#le'),'le');DR.bind($('#ln'),'ln');
+/* ================= Landing page (first visit) ================= */
+let NOLAND=false;
+const landEl=$('#land');
+function hideLand(){landEl.hidden=true;document.body.classList.remove('land')}
+function landPlan(){const d=$('#ldf').value,t=$('#ldt').value,h=+$('#ldh').value||8,a=cleanA({domain:d,track:t,hours:h,edu:'Undergraduate (in progress)',status:'Studying full-time',goal:'2–3 years'}),r=compute(a);return {r,h,ph:buildPhases(a,r)}}
+function drawLand(){const {r,h,ph}=landPlan(),tot=ph.reduce((q,p)=>q+p.w,0);let at=0;
+ $('#ldhv').textContent=h;$('#ldw').textContent=`About ${r.weeks} weeks`;$('#ldd').textContent=`at ${h} hours a week. This is an estimate.`;
+ $('#ldph').innerHTML=ph.map((p,i)=>{const l=at/tot*100,w=p.w/tot*100;at+=p.w;return `<li><div class="r"><b>${esc(p.t)}</b><span>about ${p.w} week${p.w>1?'s':''}</span></div><span class="tr" aria-hidden="true"><i style="left:${l}%;width:${w}%"></i></span>${i?'':`<ul>${p.s.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}</li>`}).join('');
+ const P=$('#ldp'),L=P.getTotalLength();$('#ldn2').innerHTML=ph.map((p,i)=>{const q=P.getPointAtLength(L*(.1+.8*i/Math.max(1,ph.length-1)));return `<circle cx="${q.x}" cy="${q.y}" r="13" fill="#182064" stroke="#ffd98a" stroke-width="5"/><text x="${q.x+24}" y="${q.y+(i?6:36)}">${esc(p.t)}</text>`}).join('')}
+/* narrow screens show only the mountain */
+const artMQ=matchMedia('(max-width:560px)'),artFit=()=>$('.ld-art').setAttribute('viewBox',artMQ.matches?'612 30 588 670':'0 0 1200 700');artMQ.addEventListener('change',artFit);artFit();
+function showLand(){const tr=()=>{$('#ldt').innerHTML=Object.entries(DOMAINS[$('#ldf').value].tracks).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('')};
+ landEl.hidden=false;document.body.classList.add('land');$('#ldf').innerHTML=DK.map(k=>`<option value="${k}">${esc(DOMAINS[k].name)}</option>`).join('');tr();
+ $('#ldf').onchange=()=>{tr();drawLand()};$('#ldt').onchange=$('#ldh').oninput=drawLand;drawLand()}
+/* in-page jumps scroll here instead of changing the address, which the app uses for its own links */
+$$('a[href^="#"]',landEl).forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView()});
+$('#ldin').onclick=()=>{hideLand();$('#le').focus()};
+$('#ldab').onclick=()=>{showLand();landEl.scrollTop=0};
+$$('[data-start]',landEl).forEach(b=>b.onclick=()=>{const f=$('#ldf').value,t=$('#ldt').value,used=landEl.dataset.used;
+ const s=openModal({title:'Are you 16 or older?',body:'<p class="muted">NorthStep is for people 16 and over. Without an account, your answers stay on this device and are erased after 10 days.</p>',actions:'<button class="btn ghost" data-x type="button">No</button><button class="btn" id="ldy" type="button" data-first>Yes, start</button>'});
+ $('#ldy',s).onclick=()=>{closeModal();$('#age').checked=true;$('#guest').click();if(gOwn('roadmap')<1)go('builder',used?{domain:f,track:t}:undefined)}});
+['#ldf','#ldt'].forEach(q=>$(q).addEventListener('change',()=>{landEl.dataset.used='1'}));
+{const _l=showLogin;showLogin=function(n){hideLand();_l(n);NOLAND=true};const _e=enter;enter=function(u){hideLand();_e(u)}}
 (async()=>{let note='';
  {const SHM=/^#\/s\/([A-Za-z0-9_-]{22})$/.exec(location.hash);if(SHM){showShared(SHM[1]);return}}
  if(REC0&&CLOUD){let ses=null;try{const g=await CLOUD.auth.getSession();ses=g.data&&g.data.session}catch(e){}
@@ -2503,7 +2577,8 @@ DR.bind($('#le'),'le');DR.bind($('#ln'),'ln');
  if(CLOUD){try{const g=await CLOUD.auth.getSession();if(g.data&&g.data.session){if(!await mfaGate()){showLogin('Please sign in again.');return}await cloudEnter(g.data.session.user);return}}catch(e){note=note||'We couldn’t finish signing you in. Check your connection and sign in again.'}}
  const saved=LS.get('user',null);
  if(saved&&typeof saved==='object'&&!Array.isArray(saved)&&saved.guest){if(guestBegin()){LS.del('user');showLogin('Your guest data was erased after 10 days. You can start again as a guest, or create a free account.');return}enter(saved);return}
- if(saved||note)showLogin(note||'Please sign in again.')})().finally(()=>{window.__ready&&window.__ready()});
+ if(saved||note)showLogin(note||'Please sign in again.')
+ else if(!NOLAND&&!document.body.classList.contains('signed'))showLand()})().finally(()=>{window.__ready&&window.__ready()});
 
 /* ================= Phase quizzes =================
    A short practice check after every two phases. Rule-based: questions are written by hand, nothing is generated or sent anywhere.
