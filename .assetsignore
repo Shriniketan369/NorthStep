@@ -1,0 +1,9 @@
+# Files in this repository that are not part of the website
+.git
+.github
+.gitignore
+.assetsignore
+BACKEND-CHECKLIST.md
+android-app
+supabase
+tools
