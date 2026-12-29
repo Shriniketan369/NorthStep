@@ -461,7 +461,7 @@ body.guest :is(#pr,#rp,#rc,#pgo,#savb,#sph,#pav,#ppc,#sen,#stp){opacity:.6}
 .gl-list{margin:10px 0 0 18px;padding:0;color:var(--muted)}.gl-list li{margin:4px 0}
 @media(max-width:860px){body.signed .wrap>.head,body.signed .wrap>.noprint:first-child{padding-right:52px}.wrap>.noprint:first-child>span[style*="flex:1"]{display:none}.wrap>.noprint:first-child .btn{flex:1 1 140px;justify-content:center}}
 .stack>#ckp:empty{display:none}.gbn{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px;background:var(--soft)}.gbn>div{flex:1 1 260px}
-body:not(.guest) .gdm{display:none!important}
+body:not(.guest) .gdm,body:not(.hasdemo) .gdm{display:none!important}
 /* quick search (Ctrl/Cmd+K) and assistant (Ctrl/Cmd+J) */
 .qk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .qk-kbd,.qk kbd{font:inherit;font-size:.6875rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:transparent;white-space:nowrap}
@@ -1018,7 +1018,7 @@ const SEED_A={name:'Demo',age:'18–22',edu:'Undergraduate (in progress)',field:
 function seeds(){const r1={id:uid(),demo:1,type:'roadmap',created:Date.now()-2*864e5,title:'Technology & AI roadmap',a:SEED_A,done:{'0-0':1,'0-1':1,'0-2':1,'1-0':1}};r1.score=compute(SEED_A).score;
  const pk=[0,0,0,0,0,3,0,3],n=nicheCalc(pk);const r2={id:uid(),demo:1,type:'niche',created:Date.now()-6*864e5,title:'Niche analysis: '+DOMAINS[n.rank[0].k].name,picks:pk,score:n.conf};return [r1,r2]}
 const okRep=r=>r&&typeof r==='object'&&r.id&&(r.type==='roadmap'?(r.a&&typeof r.a==='object'&&DOMAINS[r.a.domain]):r.type==='niche'?Array.isArray(r.picks):false);
-const reports=()=>{let r=LS.get('reports',null);if(!Array.isArray(r)){r=SCOPE==='g'?seeds():[];LS.set('reports',r)}const seen=new Set(),g=r.map(cleanRep).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id));if(g.length!==r.length)LS.set('reports',g);return g};
+const reports=()=>{let r=LS.get('reports',null);if(!Array.isArray(r)){r=[];LS.set('reports',r)}const seen=new Set(),g=r.map(cleanRep).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id));if(g.length!==r.length)LS.set('reports',g);return g};
 const saveReports=r=>LS.set('reports',(Array.isArray(r)?r:[]).map(cleanRep).filter(Boolean));
 
 /* ================= UI helpers ================= */
@@ -1251,16 +1251,19 @@ function devCard(dom){
  return `<div class="card rise pd"><div class="pdh"><div class="grow"><h3 style="margin:0">Personal development ${popHelp('pdhelp','About personal development levels','Skills that help in any role. The levels shown are placeholders for now. Later they will come from your own answers and progress.')}</h3><small>Skills that help in every role</small></div><span class="tag n" tabindex="0" data-tip="Demo values. Not based on your answers yet." data-tip-end>Demo</span></div>${devInner(dom)}</div>`}
 function devFold(dom){
  return `<details class="card rise pd pdfold"><summary><span class="grow"><b>Personal development</b><br><small>Networking, problem solving and analytical thinking</small></span><span class="tag n">Demo</span></summary>${devInner(dom)}</details>`}
+/* Weeks still to go. The one source for Today, Roadmap and Polaris, so they always agree. */
+function weeksLeft(rep,r,ph){r=r||compute(rep.a);ph=ph||buildPhases(rep.a,r);const dn=rep.done||{},all=ph.reduce((q,p)=>q+p.w,0),left=ph.reduce((q,p,i)=>q+p.w*(1-p.s.filter((_,j)=>dn[i+'-'+j]).length/p.s.length),0);return all?Math.ceil(r.weeks*left/all-1e-9):0}
+const weeksDate=w=>new Date(Date.now()+w*7*864e5).toLocaleDateString(undefined,{month:'long',year:'numeric'});
 function roadmapReport(m,rep){
  const a=rep.a,r=compute(a),ph=buildPhases(a,r),D=r.D,tr=D.tracks[a.track]||Object.values(D.tracks)[0];
- const target=new Date(Date.now()+r.weeks*7*864e5).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const paceHTML=()=>{const w=weeksLeft(rep,r,ph);return w?`At this pace, you could finish the roadmap around <b style="color:var(--text)">${weeksDate(w)}</b> (about ${w} week${w>1?'s':''} left${w<r.weeks?` of ${r.weeks}`:''}).`:'You have finished every step.'};
  const lk=r.score==null,lo=lk?0:clamp(r.score-r.margin,0,100),hi=lk?0:clamp(r.score+r.margin,0,100);
  const tot=ph.reduce((s,p)=>s+p.s.length,0),OI=a.lvl==='Skip ahead, I have the basics'&&ph.length>1?1:0;
  m.innerHTML=`<div class="wrap">
  <div class="noprint rise" style="margin-bottom:18px"><button class="link" id="bk">← All reports</button></div>
  <div class="card rise"><div class="hero"><div class="grow">
   <h1>${esc(a.name||'Your')}${a.name?'’s':''} path into ${D.name}</h1>
-  <p class="muted">Focus: ${tr[0]} · ${a.hours||8} hours a week · Target: ${a.goal}. At this pace, you could finish the roadmap around <b style="color:var(--text)">${target}</b> (~${r.weeks} weeks).${(a.hours||8)<r.need*.9?` That is later than your ${a.goal} target. To meet it, plan for about <b style="color:var(--text)">${Math.ceil(r.need)} hours a week</b>.`:''}</p>
+  <p class="muted">Focus: ${tr[0]} · ${a.hours||8} hours a week · Target: ${a.goal}. <span id="pace">${paceHTML()}</span>${(a.hours||8)<r.need*.9?` That is later than your ${a.goal} target. To meet it, plan for about <b style="color:var(--text)">${Math.ceil(r.need)} hours a week</b>.`:''}</p>
   <div class="noprint" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="pr">Save as PDF</button><button class="btn ghost" id="rt">Retake</button></div></div></div></div>
  <div class="grid" style="margin-top:18px">
   <div class="card rise"><h3>Typical roles</h3><small>Common jobs in this field</small>
@@ -1273,7 +1276,7 @@ function roadmapReport(m,rep){
   <div class="in" id="ph-${i}"><div><div class="pad">${p.s.map((s,j)=>`<button class="step ${rep.done[i+'-'+j]?'on':''}" role="checkbox" aria-checked="${!!rep.done[i+'-'+j]}" data-k="${i}-${j}"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>${esc(s)}</span></button>`).join('')}
   ${SHOW_SRC?`<div class="res">${p.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div>`:''}</div></div></div></div>`).join('')}</div>
  </div>`;
- const upd=()=>{const d=Object.values(rep.done).filter(Boolean).length,pc=Math.round(d/tot*100);sty('#pgb','width',pc+'%');const pgt=$('#pgt');if(pgt)pgt.textContent=`${d}/${tot} steps · ${pc}%`;setProg($('#pgbar'),pc,'Roadmap progress');
+ const upd=()=>{const d=Object.values(rep.done).filter(Boolean).length,pc=Math.round(d/tot*100);sty('#pgb','width',pc+'%');const pgt=$('#pgt');if(pgt)pgt.textContent=`${d}/${tot} steps · ${pc}%`;setProg($('#pgbar'),pc,'Roadmap progress');const pe=$('#pace',m);if(pe)pe.innerHTML=paceHTML();
   $$('.acc',m).forEach((acc,i)=>acc.classList.toggle('done',ph[i].s.every((_,j)=>rep.done[i+'-'+j])))};
  setTimeout(upd,60);
  $$('.acc>button',m).forEach(b=>b.onclick=()=>{const acc=b.parentElement;acc.classList.toggle('open');b.setAttribute('aria-expanded',String(acc.classList.contains('open')))});
@@ -1689,11 +1692,11 @@ function finishN(){
 /* ================= v4: Today ================= */
 function nextStep(rep){const ph=buildPhases(rep.a,compute(rep.a));for(let i=0;i<ph.length;i++)for(let j=0;j<ph[i].s.length;j++)if(!(rep.done||{})[i+'-'+j])return{i,j,ph:ph[i],txt:ph[i].s[j],n:ph.length};return null}
 VIEWS.home=m=>{
- const rm=reports().filter(r=>r.type==='roadmap'),rep=rm[0],user=me(),days=getDays(),g=greet(user.name.split(' ')[0]);
+ const rm=reports().filter(r=>r.type==='roadmap'),rep=rm[0],user=me(),days=getDays(),g=user.guest&&!rep?'Welcome to NorthStep.':greet(user.name.split(' ')[0]);
  const ns=rep&&nextStep(rep),prog=rep?progressOf(rep):0,r=rep&&compute(rep.a),mg=r&&r.margin!=null?r.margin:10,lo=rep?Math.max(0,rep.score-mg):0,hi=rep?Math.min(100,rep.score+mg):0;
  const phs=rep?buildPhases(rep.a,r):[],upNext=ns?ns.ph.s.slice(ns.j+1,ns.j+3):[],nextPh=ns?phs[ns.i+1]:null;
  const pst=rep?buildPhases(rep.a,r).map((p,i)=>({t:p.t,w:p.w,n:p.s.length,d:p.s.filter((_,j)=>(rep.done||{})[i+'-'+j]).length})):[];
- const totS=pst.reduce((q,p)=>q+p.n,0),doneS=pst.reduce((q,p)=>q+p.d,0),wkLeft=Math.ceil(pst.reduce((q,p)=>q+p.w*(p.n?1-p.d/p.n:0),0)),pDays=days.filter(Boolean).length;
+ const totS=pst.reduce((q,p)=>q+p.n,0),doneS=pst.reduce((q,p)=>q+p.d,0),wkLeft=rep?weeksLeft(rep,r,phs):0,pDays=days.filter(Boolean).length;
  const progCard=rep?`<div class="card lift rise" role="link" tabindex="0" data-prog aria-label="Open your full progress in the roadmap"><div class="prog">${gaugeHTML(prog,96,'Progress '+prog+' percent')}<div class="pk"><small>Overall progress</small><b>${doneS} of ${totS} steps complete</b><small>${ns?`Phase ${ns.i+1} of ${ns.n}: ${esc(ns.ph.t)}`:'All phases complete'}</small></div></div>
   <div class="pft"><span>${wkLeft?`About ${wkLeft} week${wkLeft>1?'s':''} left in your plan`:'You have finished your plan'}</span><span class="pcue" style="margin:0">View progress ${svg('arrow')}</span></div></div>`
   :`<div class="card rise"><small>Overall progress</small><h3 style="margin:8px 0 6px">Your progress will appear here</h3><p class="muted">Once you build a roadmap, you will see your completed steps, your current phase and the time left in your plan.</p></div>`;
@@ -1703,13 +1706,14 @@ VIEWS.home=m=>{
  m.innerHTML=`<div class="wrap"><div class="head rise"><h1>${esc(g)}</h1><p>${rep?`${DOMAINS[rep.a.domain].name} · ${ns?`phase ${ns.i+1} of ${ns.n}`:'all phases complete'} · ${prog}% complete`:'Build a roadmap or take the Niche Finder to get started.'}${me().guest&&rep&&isDemo(rep)?' <span class="tag dm">Demo data</span>':''}</p></div>
  <div class="stack"><div id="ckp"></div>
  ${payBar}
- <div class="grid g21"><div class="card rise">${ns?`<small>Your next step</small><h2 class="nst">${esc(ns.txt)}</h2><p class="muted nsmeta">${esc(ns.ph.t)} · Step ${ns.j+1} of ${ns.ph.s.length} · about ${ns.ph.w} week${ns.ph.w>1?'s':''} at ${rep.a.hours||8} hours a week</p><div class="nsa"><button class="btn" id="nd">Mark as done</button><button class="link" data-go="roadmap" type="button">View roadmap</button></div>
+ <div class="grid g21"><div class="card rise">${ns?`<small>Your next step</small><h2 class="nst">${esc(ns.txt)}</h2><p class="muted nsmeta">${esc(ns.ph.t)} · Step ${ns.j+1} of ${ns.ph.s.length} · the whole phase takes about ${ns.ph.w} week${ns.ph.w>1?'s':''} at ${rep.a.hours||8} hours a week</p><div class="nsa"><button class="btn" id="nd">Mark as done</button><button class="link" data-go="roadmap" type="button">View roadmap</button></div>
  <details class="nsdet"><summary>What comes next</summary><div class="nsx"><div><h4>After this step</h4><p>Your progress moves from ${prog}% to ${Math.round((doneS+1)/totS*100)}%.</p></div>
   ${upNext.length?`<div><h4>Up next</h4><ol class="nsl">${upNext.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:`<div><h4>Up next</h4><p>${nextPh?'This is the last step of the phase. Next phase: '+esc(nextPh.t)+'.':'This is the last step of your roadmap.'}</p></div>`}
-  ${SHOW_SRC&&ns.ph.r&&ns.ph.r.length?`<div><h4>Resources for this phase</h4><div class="res">${ns.ph.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div>`:''}</div></details>`:rep?'<h2>Every step is complete.</h2><p class="muted" style="margin:8px 0 16px">Explore a pivot to a new path.</p><button class="btn" data-go="pivot">Explore a pivot</button>':'<h2>You have no roadmap yet.</h2><p class="muted" style="margin:8px 0 16px">Answer a few questions and NorthStep will plan your first phase.</p><button class="btn" data-go="builder">Build a roadmap</button>'}</div>
+  ${SHOW_SRC&&ns.ph.r&&ns.ph.r.length?`<div><h4>Resources for this phase</h4><div class="res">${ns.ph.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div>`:''}</div></details>`:rep?'<h2>Every step is complete.</h2><p class="muted" style="margin:8px 0 16px">Explore a pivot to a new path.</p><button class="btn" data-go="pivot">Explore a pivot</button>':'<h2>You have no roadmap yet.</h2><p class="muted" style="margin:8px 0 16px">Answer a few questions and NorthStep will plan your first phase.</p><div class="nsa"><button class="btn" data-go="builder">Build a roadmap</button>'+(user.guest?'<button class="link" id="exr" type="button">See an example first</button>':'')+'</div>'}</div>
  ${progCard}</div>
  <div class="grid"><div class="card rise"><h3>Practice days</h3><p class="muted" id="dc" style="margin:4px 0 14px">${days.filter(Boolean).length} of 5 days this week. Tap each day you practiced.</p><div class="days">${['M','T','W','T','F','S','S'].map((d,i)=>`<button data-d="${i}" aria-pressed="${!!days[i]}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]}" class="${days[i]?'on':''}">${d}</button>`).join('')}</div></div></div>
- ${devFold(rep?rep.a.domain:'tech')}</div></div>`;
+ ${rep?devFold(rep.a.domain):''}</div></div>`;
+ const ex=$('#exr',m);if(ex)ex.onclick=()=>{saveReports(reports().concat(seeds()));go('roadmap')};
  $$('[data-go]',m).forEach(e=>e.onclick=()=>go(e.dataset.go));
  const pcd=$('[data-prog]',m);if(pcd){pcd.onclick=jumpProg;pcd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpProg()}}}
  const px=$('#phx');if(px)px.onclick=()=>{LS.set('payHide',Date.now());go('home',null,'replace')};
@@ -2382,7 +2386,7 @@ document.addEventListener('click',e=>{if(!GU()||!e.target.closest)return;const u
  for(const q in GSEL){if(e.target.closest(q)){e.preventDefault();e.stopImmediatePropagation();upsell(GSEL[q]);return}}},true);
 const _go=go;go=function(v,p,h){if(v==='pay'&&!CFG.prepay)return _go('home',null,'replace');if(GU()&&h!=='pop'){if(v==='builder'&&gOwn('roadmap')>=1)return void upsell('limit');if(v==='discover'&&gOwn('niche')>=1)return void upsell('limitn');if(v==='pay')return void upsell('pay')}return _go(v,p,h)};
 const lockCard=(t,sub,k)=>`<div class="glock"><div><b>${t}</b><small>${sub}</small></div><button class="btn sm" type="button" data-up="${k}">Unlock</button></div>`;
-['report','roadmap','settings','home'].forEach(k=>{const f=VIEWS[k];VIEWS[k]=(m,x)=>{f(m,x);if(GU())try{guestPost(k,m)}catch(e){}}});
+['report','roadmap','settings','home'].forEach(k=>{const f=VIEWS[k];VIEWS[k]=(m,x)=>{f(m,x);if(GU())try{document.body.classList.toggle('hasdemo',reports().some(isDemo));guestPost(k,m)}catch(e){}}});
 function guestPost(k,m){
  const cta=(t,sub)=>`<div class="card rise gbn" id="gcta"><div><b>${t}</b><br><small>${sub}</small></div><button class="btn" type="button" data-up="acct">Create free account</button></div>`;
  const put=h=>{if($('#gcta',m))return;const hd=$('.head',m),w=$('.wrap',m);if(hd)hd.insertAdjacentHTML('afterend',h);else if(w)w.insertAdjacentHTML('afterbegin',h)};
@@ -2803,8 +2807,9 @@ function answer(raw){
   return {h:P('You’ve done <b>'+c.d+' of '+c.tot+' steps</b> ('+c.pc+'%) and finished '+dn+' of '+c.ph.length+' phases.',days?'You’ve marked '+days+' practice day'+(days>1?'s':'')+' this week.':'No practice days marked this week yet. One short session counts.',c.ns?'Next: '+esc(c.ns.txt):''),a:[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]}}
  case 'time':{
   if(!c.rep)return {h:noRoadmap(),a:START()};
-  const hrs=c.a.hours||8,late=hrs<c.r.need*.9,tg=new Date(Date.now()+c.r.weeks*7*864e5).toLocaleDateString(undefined,{month:'long',year:'numeric'});
-  return {h:P('At '+hrs+' hours a week, about <b>'+c.r.weeks+' weeks</b>, so around '+tg+'.',late?'That’s later than your '+esc(c.a.goal)+' target. About <b>'+Math.ceil(c.r.need)+' hours a week</b> would meet it.':'That fits your '+esc(c.a.goal)+' target.','It’s an estimate and it changes as you retake the questions.')}}
+  const hrs=c.a.hours||8,late=hrs<c.r.need*.9,wl=weeksLeft(c.rep,c.r,c.ph),tg=weeksDate(wl);
+  if(!wl)return {h:P('You’ve finished every step in this roadmap.')};
+  return {h:P('At '+hrs+' hours a week, about <b>'+wl+' week'+(wl>1?'s':'')+' left</b>, so around '+tg+'.',late?'That’s later than your '+esc(c.a.goal)+' target. About <b>'+Math.ceil(c.r.need)+' hours a week</b> would meet it.':'That fits your '+esc(c.a.goal)+' target.','It’s an estimate and it changes as you retake the questions.')}}
  case 'resources':return {h:P('NorthStep doesn’t list outside resources yet. I can help with your next step, your timeline, or getting unstuck.'),a:c.rep?[act('Open the roadmap',()=>nav('roadmap',c.rep.id))]:START()};
  case 'privacy':return {h:P('Guest data stays on this device and is erased after 10 days. With an account, your answers and progress are saved to your account so they sync across devices.','The full privacy policy is still being finalised. You can delete your own roadmaps and reports any time from Reports.'),a:[act('Open Settings',()=>nav('settings'))]};
  case 'what':return {h:P('I’m Polaris, a guided helper and not an AI model yet. I answer from your own roadmap: your next step, progress, timeline, getting unstuck, and what Pivot does.','I can’t promise jobs or pay, and I can’t change your plan.')};
