@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Figtree:wght@500;600&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f5f2;--surface:#ffffff;--text:#1d1d1f;--accent:#4a5ae8;--sidebar:#efede8;--radius:16px;--on-accent:#fff;--err:#b3263f;
 --ease:cubic-bezier(.22,1,.36,1);
@@ -202,19 +202,6 @@ details.calc>.cin{padding:0 22px 20px}details.calc .disc{margin-top:14px;text-al
 /* collapsible sidebar (desktop) */
 aside .sbt{display:flex;align-items:center;gap:.28em;width:100%;text-align:left;color:inherit;border-radius:12px;font-size:1.625rem;padding:0 12px 22px;line-height:1}
 aside .sbt:hover .mk{transform:scale(1.08)}aside .sbt .mk{transition:transform .25s var(--ease)}
-@media(min-width:861px){
- aside .sbt{cursor:w-resize}body.sbc aside .sbt{cursor:e-resize}
- #app{transition:grid-template-columns .28s var(--ease)}
- body.sbc #app{grid-template-columns:72px 1fr}
- aside{position:relative;z-index:90}
- body.sbc:not(.sbp) aside{padding-left:12px;padding-right:12px;overflow:hidden}
- body.sbc:not(.sbp) aside .logo,body.sbc:not(.sbp) .nav span,body.sbc:not(.sbp) .asd .tag,body.sbc:not(.sbp) .mt,body.sbc:not(.sbp) #out{display:none}
- body.sbc:not(.sbp) .nav{justify-content:center;padding:10px}
- body.sbc:not(.sbp) aside .sbt{justify-content:center;padding:0 0 22px}
- body.sbc:not(.sbp) .me{justify-content:center;padding:8px;background:transparent}
- body.sbc:not(.sbp) .asd{justify-content:center;padding:0 0 10px!important}
- body.sbc.sbp aside{width:244px;margin-right:-172px;box-shadow:14px 0 40px -14px rgba(0,0,0,.3)}
-}
 @media(max-width:860px){aside .sbt{display:none}}
 /* download as PDF */
 .pdoc{display:none}
@@ -428,7 +415,7 @@ main,.card,.row,.tip,.l-form,h1,h2,h3,.sk,.tag{overflow-wrap:anywhere}
  main{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-top:max(26px,env(safe-area-inset-top,0px))}
  aside{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
 }
-@media(max-height:520px) and (min-width:861px){aside{overflow-y:auto}main{padding-top:24px}}
+@media(max-height:520px) and (min-width:861px){main{padding-top:24px}}
 @media(max-height:520px) and (orientation:landscape){.l-form-wrap{place-items:start center}.big{font-size:2.25rem}}
 @media(min-width:420px) and (max-width:860px) and (max-height:520px){.nav span{display:none}}
 [dir=rtl] .tabs .pill{left:auto;right:4px}[dir=rtl] .tabs.r .pill{transform:translateX(-100%)}
@@ -451,7 +438,6 @@ main,.card,.row,.tip,.l-form,h1,h2,h3,.sk,.tag{overflow-wrap:anywhere}
 @media(max-width:860px){.nav{font-size:min(0.75rem,3.1vw);min-width:0;overflow:hidden}.nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 #shr{position:fixed;inset:0;overflow:auto;background:var(--bg);z-index:60;padding:22px 16px 60px}#shr.gone{display:none}
 .shw{max-width:820px;margin:0 auto}.shw .gl-list{color:var(--text)}.shl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.shl input{flex:1 1 220px;min-width:0}
-body.sbc:not(.sbp) #fdb{display:none}
 .asd{flex-wrap:wrap}.asd .tag{white-space:nowrap}
 .nav.due::after{content:"";position:absolute;top:9px;left:28px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
 .fkind{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
@@ -533,6 +519,49 @@ body:not(.guest) .gdm,body:not(.hasdemo) .gdm{display:none!important}
 .ac-nr{margin-top:18px}.ac-how{margin-top:20px}.ac-how summary{cursor:pointer;font-weight:500;min-height:32px}.ac-how ul{margin:8px 0 10px 18px}.ac-how li{margin-top:6px}
 @media(max-width:860px){.nav{flex:1 1 auto}}
 @media(max-width:600px){.ac-s{grid-template-columns:1fr 1fr}.ac-s>div:last-child{grid-column:1/-1}.ac-top{align-items:flex-start}.ac-seg{display:flex}.ac-seg button{flex:1}}
+/* ---------- Journey look: top bar, glow, timeline, badges ---------- */
+body.signed{--serif:'Figtree','Inter',system-ui,sans-serif}.brand,.brand .logo,.sbt .logo,#land{--serif:'Fraunces',Georgia,serif}.sbt .logo{font-family:var(--serif)}
+body.signed h1{font-weight:600;letter-spacing:-.02em}body.signed :is(h2,h3){font-weight:600}
+@media(min-width:861px){
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ aside{position:relative;z-index:90;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 2px;padding:12px max(28px,calc((100vw - 1160px)/2));border-right:0;border-bottom:1px solid var(--line)}
+ aside .sbt{width:auto;flex:none;padding:4px 0;margin-right:clamp(6px,2vw,34px);font-size:1.5rem}
+ aside .nav{width:auto;flex:none;padding:9px clamp(8px,.95vw,14px);border-radius:10px;font-size:.875rem;gap:8px}
+ aside .nav[data-v] svg{display:none}aside .nav:hover{transform:none}
+ aside .nav.on{background:none;box-shadow:none}aside .nav[data-v].on::before{content:"";position:absolute;left:clamp(8px,.95vw,14px);right:clamp(8px,.95vw,14px);bottom:3px;height:2px;border-radius:2px;background:var(--accent)}
+ aside .spacer{flex:1 1 8px;order:1}aside .qk-nav{order:2}aside .asd{order:3}aside .me{order:4}
+ aside .qk-nav{padding:9px;min-width:38px;justify-content:center}aside .qk-nav span{display:none}
+ aside .asd{padding:0 4px!important;flex-wrap:nowrap;gap:6px!important;margin-left:4px}aside .asd .link{margin-left:0!important;padding:8px;color:var(--muted)}aside .asd .thm{width:36px;height:36px}
+ aside .me{background:none;padding:0;gap:8px}aside .me .mt{max-width:120px}aside .me small{display:none}
+ .nav.due::after{top:4px;left:auto;right:2px}
+ main{padding:30px 28px 72px}.wrap{max-width:1160px}
+}
+@media(min-width:861px) and (max-width:1120px){aside .me .mt,aside .asd #fdb{display:none}}
+@media(min-width:861px) and (max-width:960px){aside{padding-left:18px;padding-right:18px;gap:4px 0}aside .sbt{font-size:1.3125rem;margin-right:4px}aside .nav{padding:9px 7px;font-size:.8125rem}aside .nav[data-v].on::before{left:7px;right:7px}aside .asd{margin-left:0}}
+.pw{display:flex;gap:12px;flex-wrap:wrap}.pw button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-height:60px;max-width:100%;transition:border-color .25s}.pw button:hover{border-color:var(--ctl)}.pw .cur{border-color:var(--ctl)}
+.pw svg{width:22px;height:22px;flex:none}.pw b{font-weight:500;display:block;line-height:1.3}.pw small{display:block;font-size:.75rem;line-height:1.3}.pw .tag{flex:none}.pw .cur .tag{background:var(--accent);color:var(--on-accent)}.pw .add svg{color:var(--ink-accent)}
+.jn .jh{display:flex;justify-content:space-between;align-items:baseline;gap:6px 18px;flex-wrap:wrap;margin-bottom:22px}.jn .jh h2{font-size:1.125rem}.jn .jh p{color:var(--muted);font-size:.875rem;display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+.jl{list-style:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));position:relative}
+.jl::before,.jl::after{content:"";position:absolute;left:0;bottom:39.5px;height:3px;border-radius:3px;background:var(--ctl);width:100%}.jl::after{background:var(--accent);width:var(--p)}
+.jl button{display:grid;grid-template-rows:1fr auto 26px 28px;justify-items:center;width:100%;height:100%;text-align:center;padding:0 6px;border-radius:12px;position:relative;z-index:1}
+.jl .jt{align-self:end;font-size:.875rem;line-height:1.3;font-weight:500;overflow-wrap:anywhere}.jl button:hover .jt{text-decoration:underline}
+.jl .ji{width:58px;height:40px;border-radius:9px;margin:9px 0 0;display:grid;place-items:center;background:var(--soft);color:var(--ink-accent);position:relative;margin-bottom:14px}.jl .ji::after{content:"";position:absolute;left:50%;top:100%;height:16px;border-left:1.5px solid var(--ctl)}.jl .ji svg{width:20px;height:20px}
+.jl .jd{width:22px;height:22px;border-radius:50%;background:var(--ctl);border:6px solid var(--surface);display:grid;place-items:center;align-self:center;color:var(--on-accent)}.jl .jd svg{width:14px;height:14px;stroke-width:3}
+.jl .dn .jd,.jl .now .jd{background:var(--accent);border-width:0}.jl .now .jd{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 28%,var(--surface))}.jl .now .jd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-accent)}.jl .now .ji{background:var(--accent);color:var(--on-accent)}
+.jl .jw{font-size:.75rem;color:var(--muted);align-self:end}
+.gj{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr)}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:14px}.card .ch h2{font-size:1.125rem;flex:1;min-width:0}.ch .ck{background:var(--accent);color:var(--on-accent)}.ch small{flex:none}
+.cl{list-style:none;display:grid}.cl li{padding:11px 0;border-top:1px solid var(--line)}.cl li:first-child{border-top:0;padding-top:0}.cl b{font-weight:500;display:block;font-size:.9063rem;line-height:1.45}.cl small{font-size:.75rem}
+.bg{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;text-align:center}.bg li{font-size:.75rem;line-height:1.3;color:var(--muted);min-width:0;overflow-wrap:anywhere}.bg svg{display:block;width:58px;height:58px;margin:0 auto 6px;overflow:visible}
+.bg .m1{fill:none;stroke:var(--ctl);stroke-width:1.6;stroke-dasharray:3 3}.bg .m2{fill:none}.bg .m3{fill:none;stroke:var(--ctl);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bg .got{color:var(--text)}.bg .got .m1{fill:var(--accent);stroke:none}.bg .got .m2{stroke:var(--on-accent);stroke-width:1.4;opacity:.75}.bg .got .m3{stroke:var(--on-accent)}
+@media(min-width:861px) and (max-width:1060px){.gj{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.gj>:last-child{grid-column:1/-1}.gj .bg{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:860px){
+ .gj{grid-template-columns:minmax(0,1fr)}.jn .jh{margin-bottom:6px}.pw{gap:10px}.pw button{flex:1 1 100%}.pw button>span:first-of-type{flex:1;min-width:0}
+ .jl{grid-template-columns:minmax(0,1fr)}.jl::before,.jl::after{left:10px;top:22px;bottom:22px;width:3px;height:auto}.jl::after{bottom:auto;height:calc((100% - 44px)*var(--pv))}
+ .jl button{grid-template-columns:24px minmax(0,1fr) auto;grid-template-rows:auto;gap:12px;align-items:center;justify-items:start;text-align:left;min-height:56px;padding:0}
+ .jl .ji{display:none}.jl .jd{grid-column:1;grid-row:1;justify-self:center}.jl .jt,.jl .jw{align-self:center}
+}
 /* Landing page */
 #land{position:fixed;inset:0;z-index:55;overflow-y:auto;background:var(--bg);scroll-behavior:smooth}#land[hidden]{display:none}body.land #login{display:none}
 .ld-top{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 76px 0 max(5vw,20px);color:#fff}.ld-top .brand{font-size:1.5rem;color:#fff;text-decoration:none}.ld-top .mk{color:#fff}.ld-top nav button{min-height:40px;padding:0 14px;font-weight:500;color:#fff}.ld-top nav button:hover{text-decoration:underline}
@@ -627,7 +656,7 @@ body:not(.guest) .gdm,body:not(.hasdemo) .gdm{display:none!important}
 <div id="shr" class="gone" aria-live="polite"></div>
 <div id="app">
   <aside aria-label="Main navigation">
-    <button class="brand sbt" id="sbt" type="button" aria-expanded="true" aria-label="Close sidebar" title="Close sidebar"><svg class="mk" viewBox="16 16 210 196" aria-hidden="true"><use href="#nsmark"/></svg><span class="logo">NorthStep<i>.</i></span></button>
+    <button class="brand sbt" id="sbt" type="button" aria-label="NorthStep, go to Today" title="Go to Today"><svg class="mk" viewBox="16 16 210 196" aria-hidden="true"><use href="#nsmark"/></svg><span class="logo">NorthStep<i>.</i></span></button>
     <button class="nav" data-v="home"></button>
     <button class="nav" data-v="roadmap"></button>
     <button class="nav" data-v="academics"></button>
@@ -1741,6 +1770,26 @@ function finishN(){
   const all=reports();all.unshift(rep);saveReports(all);go('report',rep.id)},'Reading your answers');
 }
 /* ================= v4: Today ================= */
+const PHI=['book','spark','route','target','chart'];
+const stepsDone=p=>p.d>=p.n;
+/* The journey line: every phase in order, with the month it should be finished at the current pace. */
+function journeyCard(rep,r,pst,wkLeft,totS,doneS){
+ const n=pst.length,all=pst.reduce((q,p)=>q+p.w,0)||1,cur=pst.findIndex(p=>!stepsDone(p));let w=0;
+ const at=cur<0?n:cur+pst[cur].d/pst[cur].n,pc=cur<0?100:at?Math.min(100,(at+.5)/n*100):50/n,pv=cur<0?1:Math.min(1,at/Math.max(1,n-1));
+ const li=pst.map((p,i)=>{const dn=stepsDone(p);w+=r.weeks*p.w*(1-p.d/p.n)/all;const when=dn?'Done':new Date(Date.now()+Math.ceil(w-1e-9)*7*864e5).toLocaleDateString(undefined,{month:'short',year:'numeric'});
+  return `<li><button type="button" class="${dn?'dn':i===cur?'now':''}" data-ph="${i}" aria-label="Phase ${i+1}: ${esc(p.t)}. ${p.d} of ${p.n} steps done. ${dn?'Finished':'Finish around '+when}"${i===cur?' aria-current="step"':''}><span class="jt">${esc(p.t)}</span><span class="ji">${svg(PHI[i%PHI.length])}</span><span class="jd">${dn?svg('check'):''}</span><span class="jw">${when}</span></button></li>`}).join('');
+ return `<div class="card rise jn"><div class="jh"><h2>Your journey</h2><p><span>${doneS} of ${totS} steps complete</span><span>${wkLeft?`About ${wkLeft} week${wkLeft>1?'s':''} left in your plan`:'You have finished your plan'}</span><button class="link" type="button" data-prog>View progress</button></p></div><ol class="jl" style="--n:${n};--p:${pc.toFixed(1)}%;--pv:${pv.toFixed(3)}">${li}</ol></div>`}
+/* Your roadmaps, newest first. The first one is the one Today follows. */
+function pathRow(rm){
+ return `<div class="pw rise">${rm.slice(0,3).map((x,i)=>{const D=DOMAINS[x.a.domain],t=D.tracks[x.a.track]||Object.values(D.tracks)[0];return `<button type="button" class="${i?'':'cur'}" data-rm="${esc(x.id)}">${svg('route')}<span><b>${esc(D.name)}</b><small>${esc(t[0])}</small></span><span class="tag${i?' n':''}">${i?progressOf(x)+'%':'Active'}</span></button>`}).join('')}<button type="button" class="add" data-go="builder">${svg('compass')}<span><b>New roadmap</b><small>Plan another path</small></span></button></div>`}
+function doneCard(rep,phs,doneS){
+ const L=[];phs.forEach((p,i)=>p.s.forEach((x,j)=>{const k=i+'-'+j;if((rep.done||{})[k])L.push({x,t:p.t,o:i*100+j,d:+(rep.dts||{})[k]||0})}));L.sort((a,b)=>b.d-a.d||b.o-a.o);
+ return `<div class="card rise"><div class="ch"><span class="ck">${svg('check')}</span><h2>Completed</h2><small>${doneS} step${doneS===1?'':'s'}</small></div>${L.length?`<ul class="cl">${L.slice(0,3).map(x=>`<li><b>${esc(x.x)}</b><small>${esc(x.t)}</small></li>`).join('')}</ul>${L.length>3?'<button class="link" type="button" data-prog>See all</button>':''}`:'<p class="muted">Steps you finish will show up here.</p>'}</div>`}
+/* Badges come only from ticked steps: the first step, then one for each finished phase. */
+const MEDAL=(()=>{let d='';for(let i=0;i<=72;i++){const a=i/72*2*Math.PI,q=27+1.9*Math.cos(12*a);d+=(i?'L':'M')+(32+q*Math.cos(a)).toFixed(1)+' '+(32+q*Math.sin(a)).toFixed(1)}return d+'Z'})();
+function badgeCard(pst,doneS){
+ const B=[['First step','spark',doneS>0]].concat(pst.map((p,i)=>[p.t.split(':')[0],PHI[i%PHI.length],stepsDone(p)])),got=B.filter(b=>b[2]).length;
+ return `<div class="card rise"><div class="ch"><h2>Badges</h2><small>${got} of ${B.length} earned</small></div><ul class="bg">${B.map(b=>`<li class="${b[2]?'got':''}"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="m1" d="${MEDAL}"/><circle class="m2" cx="32" cy="32" r="21"/><g class="m3" transform="translate(20 20)">${ICON[b[1]]}</g></svg>${esc(b[0])}<span class="qk-sr">${b[2]?', earned':', not earned yet'}</span></li>`).join('')}</ul></div>`}
 function nextStep(rep){const ph=buildPhases(rep.a,compute(rep.a));for(let i=0;i<ph.length;i++)for(let j=0;j<ph[i].s.length;j++)if(!(rep.done||{})[i+'-'+j])return{i,j,ph:ph[i],txt:ph[i].s[j],n:ph.length};return null}
 VIEWS.home=m=>{
  const rm=reports().filter(r=>r.type==='roadmap'),rep=rm[0],user=me(),days=getDays(),g=user.guest&&!rep?'Welcome to NorthStep.':greet(user.name.split(' ')[0]);
@@ -1748,25 +1797,23 @@ VIEWS.home=m=>{
  const phs=rep?buildPhases(rep.a,r):[],upNext=ns?ns.ph.s.slice(ns.j+1,ns.j+3):[],nextPh=ns?phs[ns.i+1]:null;
  const pst=rep?buildPhases(rep.a,r).map((p,i)=>({t:p.t,w:p.w,n:p.s.length,d:p.s.filter((_,j)=>(rep.done||{})[i+'-'+j]).length})):[];
  const totS=pst.reduce((q,p)=>q+p.n,0),doneS=pst.reduce((q,p)=>q+p.d,0),wkLeft=rep?weeksLeft(rep,r,phs):0,pDays=days.filter(Boolean).length;
- const progCard=rep?`<div class="card lift rise" role="link" tabindex="0" data-prog aria-label="Open your full progress in the roadmap"><div class="prog">${gaugeHTML(prog,96,'Progress '+prog+' percent')}<div class="pk"><small>Overall progress</small><b>${doneS} of ${totS} steps complete</b><small>${ns?`Phase ${ns.i+1} of ${ns.n}: ${esc(ns.ph.t)}`:'All phases complete'}</small></div></div>
-  <div class="pft"><span>${wkLeft?`About ${wkLeft} week${wkLeft>1?'s':''} left in your plan`:'You have finished your plan'}</span><span class="pcue" style="margin:0">View progress ${svg('arrow')}</span></div></div>`
-  :`<div class="card rise"><small>Overall progress</small><h3 style="margin:8px 0 6px">Your progress will appear here</h3><p class="muted">Once you build a roadmap, you will see your completed steps, your current phase and the time left in your plan.</p></div>`;
  const paid=cleanPay(LS.get('pay',null)),hid=+LS.get('payHide',0)||0,showPay=!paid&&Date.now()-hid>7*864e5;
  const payBar=!CFG.prepay?'':paid?`<div class="card rise" style="padding:14px 20px;margin-bottom:18px"><div class="rrow"><span class="grow">Closed beta pre-pay: <b>${PSTAT[paid.status]||'Recorded'}</b> · ${esc(paid.id)}</span><button class="link" data-go="pay" type="button">View</button></div></div>`
   :showPay?`<div class="card rise" style="padding:16px 20px;margin-bottom:18px;background:var(--soft)"><div class="rrow"><div class="grow"><b>Hold your place for $${CFG.price}</b><br><small>Pre-pay to help decide what we build first. Credited toward your first full roadmap.</small></div><button class="btn" data-go="pay" type="button">Reserve my spot</button><button class="link" id="phx" type="button">Not now</button></div></div>`:'';
  m.innerHTML=`<div class="wrap"><div class="head rise"><h1>${esc(g)}</h1><p>${rep?`${DOMAINS[rep.a.domain].name} · ${ns?`phase ${ns.i+1} of ${ns.n}`:'all phases complete'} · ${prog}% complete`:'Build a roadmap or take the Niche Finder to get started.'}${me().guest&&rep&&isDemo(rep)?' <span class="tag dm">Demo data</span>':''}</p></div>
  <div class="stack"><div id="ckp"></div>
  ${payBar}
- <div class="grid g21"><div class="card rise">${ns?`<small>Your next step</small><h2 class="nst">${esc(ns.txt)}</h2><p class="muted nsmeta">${esc(ns.ph.t)} · Step ${ns.j+1} of ${ns.ph.s.length} · the whole phase takes about ${ns.ph.w} week${ns.ph.w>1?'s':''} at ${rep.a.hours||8} hours a week</p><div class="nsa"><button class="btn" id="nd">Mark as done</button><button class="link" data-go="roadmap" type="button">View roadmap</button></div>
+ ${rep?pathRow(rm)+journeyCard(rep,r,pst,wkLeft,totS,doneS):''}
+ <div class="${rep?'grid gj':'grid'}"><div class="card rise">${ns?`<small>Your next step</small><h2 class="nst">${esc(ns.txt)}</h2><p class="muted nsmeta">${esc(ns.ph.t)} · Step ${ns.j+1} of ${ns.ph.s.length} · the whole phase takes about ${ns.ph.w} week${ns.ph.w>1?'s':''} at ${rep.a.hours||8} hours a week</p><div class="nsa"><button class="btn" id="nd">Mark as done</button><button class="link" data-go="roadmap" type="button">View roadmap</button></div>
  <details class="nsdet"><summary>What comes next</summary><div class="nsx"><div><h4>After this step</h4><p>Your progress moves from ${prog}% to ${Math.round((doneS+1)/totS*100)}%.</p></div>
   ${upNext.length?`<div><h4>Up next</h4><ol class="nsl">${upNext.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:`<div><h4>Up next</h4><p>${nextPh?'This is the last step of the phase. Next phase: '+esc(nextPh.t)+'.':'This is the last step of your roadmap.'}</p></div>`}
   ${SHOW_SRC&&ns.ph.r&&ns.ph.r.length?`<div><h4>Resources for this phase</h4><div class="res">${ns.ph.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div>`:''}</div></details>`:rep?'<h2>Every step is complete.</h2><p class="muted" style="margin:8px 0 16px">Explore a pivot to a new path.</p><button class="btn" data-go="pivot">Explore a pivot</button>':'<h2>You have no roadmap yet.</h2><p class="muted" style="margin:8px 0 16px">Answer a few questions and NorthStep will plan your first phase.</p><div class="nsa"><button class="btn" data-go="builder">Build a roadmap</button>'+(user.guest?'<button class="link" id="exr" type="button">See an example first</button>':'')+'</div>'}</div>
- ${progCard}</div>
+ ${rep?doneCard(rep,phs,doneS)+badgeCard(pst,doneS):''}</div>
  <div class="grid"><div class="card rise"><h3>Practice days</h3><p class="muted" id="dc" style="margin:4px 0 14px">${days.filter(Boolean).length} of 5 days this week. Tap each day you practiced.</p><div class="days">${['M','T','W','T','F','S','S'].map((d,i)=>`<button data-d="${i}" aria-pressed="${!!days[i]}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]}" class="${days[i]?'on':''}">${d}</button>`).join('')}</div></div></div>
  ${rep?devFold(rep.a.domain):''}</div></div>`;
  const ex=$('#exr',m);if(ex)ex.onclick=()=>{saveReports(reports().concat(seeds()));go('roadmap')};
  $$('[data-go]',m).forEach(e=>e.onclick=()=>go(e.dataset.go));
- const pcd=$('[data-prog]',m);if(pcd){pcd.onclick=jumpProg;pcd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpProg()}}}
+ $$('[data-prog]',m).forEach(e=>e.onclick=jumpProg);$$('[data-ph]',m).forEach(e=>e.onclick=()=>jumpPhase(rep.id,+e.dataset.ph));$$('[data-rm]',m).forEach(e=>e.onclick=()=>go('roadmap',e.dataset.rm));
  const px=$('#phx');if(px)px.onclick=()=>{LS.set('payHide',Date.now());go('home',null,'replace')};
  const nd=$('#nd');if(nd)nd.onclick=()=>{rep.done=rep.done||{};rep.done[ns.i+'-'+ns.j]=1;cloudStep(rep,ns.i+'-'+ns.j,true);saveReports(reports().map(x=>x.id===rep.id?rep:x));go('home')};
  $$('[data-d]',m).forEach(b=>b.onclick=()=>{const i=+b.dataset.d;days[i]=days[i]?0:1;setDays(days);b.classList.toggle('on',!!days[i]);b.setAttribute('aria-pressed',String(!!days[i]));$('#dc').textContent=`${days.filter(Boolean).length} of 5 days this week. Tap each day you practiced.`});
@@ -2090,7 +2137,7 @@ function openPP(){closePP();const u=me(),b=$('#meb'),rm=reports(),rd=rm.filter(r
  <div class="ppa"><button class="btn ghost sm" id="ppc" data-phl type="button">Upload photo</button><button class="btn ghost sm" id="ppr" data-phr type="button" hidden>Remove</button></div><div class="pperr" id="ppe" role="alert"></div><input type="file" id="ppf" accept="image/jpeg,image/png,image/webp" hidden>
  <div class="ppa split" style="margin-top:14px"><button class="link" id="pps2" type="button">Settings</button><button class="link" id="ppo" type="button">Sign out</button></div>`;
  document.body.appendChild(p);renderMe();$('#pav').onclick=()=>$('#ppc').click();
- const r=b.getBoundingClientRect();p.style.left=Math.max(12,Math.min(r.left,innerWidth-p.offsetWidth-12))+'px';p.style.bottom=(innerHeight-r.top+10)+'px';
+ const r=b.getBoundingClientRect();p.style.left=Math.max(12,Math.min(r.left,innerWidth-p.offsetWidth-12))+'px';if(r.top<innerHeight/2)p.style.top=(r.bottom+10)+'px';else p.style.bottom=(innerHeight-r.top+10)+'px';
  b.setAttribute('aria-expanded','true');bindPhoto($('#ppc'),$('#ppr'),$('#ppf'),$('#ppe'));
  $('#pps2').onclick=()=>{closePP();go('settings')};$('#ppo').onclick=()=>{closePP();logout()};
  document.addEventListener('pointerdown',ppOut,true);document.addEventListener('keydown',ppKey,true);$('#ppc').focus()}
@@ -2195,25 +2242,18 @@ async function downloadMine(kind){const er=$('#dle');if(er)er.textContent='';con
  catch(x){if(er)er.textContent='We couldn’t prepare your data right now. Try again in a moment.'}
  finally{bs.forEach(b=>b.disabled=false)}}
 
-/* ---- Sidebar: open or collapsed, with a hover preview ---- */
-function sbSet(c,persist){document.body.classList.toggle('sbc',!!c);document.body.classList.remove('sbp');const b=$('#sbt');
- if(b){b.setAttribute('aria-expanded',String(!c));b.setAttribute('aria-label',c?'Open sidebar':'Close sidebar');b.title=c?'Open sidebar':'Close sidebar'}
- if(persist)LS.set('sbc',c?1:0);fitMe()}
-(()=>{const b=$('#sbt'),side=$('aside');if(!b||!side)return;let tm=0,sup=false;
- const wide=()=>matchMedia('(min-width:861px)').matches;
- const on=()=>{if(!document.body.classList.contains('sbc')||sup||!wide())return;clearTimeout(tm);document.body.classList.add('sbp');fitMe()};
- const off=()=>{clearTimeout(tm);tm=setTimeout(()=>{document.body.classList.remove('sbp');fitMe()},180)};
- b.addEventListener('mouseenter',on);b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))on()});
- side.addEventListener('mouseenter',()=>clearTimeout(tm));side.addEventListener('mouseleave',()=>{sup=false;off()});
- side.addEventListener('focusout',e=>{if(!side.contains(e.relatedTarget))off()});
- b.onclick=()=>{const c=document.body.classList.contains('sbc');sup=!c;sbSet(!c,true)};
- addEventListener('beforeprint',()=>$$('details.calc').forEach(d=>d.open=true))})();
+$('#sbt').onclick=()=>go('home');
+addEventListener('beforeprint',()=>$$('details.calc').forEach(d=>d.open=true));
 function fitText(el,max,min,wrapAfter){if(!el)return;el.style.fontSize='';el.style.whiteSpace='';if(!el.clientWidth)return;let f=max,g=0;el.style.fontSize=f+'px';
  if(wrapAfter)el.style.whiteSpace='nowrap';
  while(el.scrollWidth>el.clientWidth+0.5&&f>min&&g++<24){f-=0.5;el.style.fontSize=f+'px'}
  if(wrapAfter&&el.scrollWidth>el.clientWidth+0.5)el.style.whiteSpace='normal'}
 function fitMe(){fitText($('#mn'),13.5,11);fitText($('#me'),12,10);fitText($('#ppem'),13,11,true)}
 addEventListener('resize',()=>fitMe());
+/* open one phase of the current roadmap, from the journey line on Today */
+function jumpPhase(id,i){go('roadmap',id);let n=0;const t=setInterval(()=>{const e=$(`.acc[data-p="${i}"]`);
+ if(e&&e.getBoundingClientRect().height){clearInterval(t);const b=$('button',e);if(!e.classList.contains('open'))b.click();setTimeout(()=>e.scrollIntoView({behavior:theme.calm?'auto':'smooth',block:'start'}),60);b.focus({preventScroll:true})}
+ else if(++n>30)clearInterval(t)},80)}
 function jumpProg(){go('roadmap');let n=0;const t=setInterval(()=>{const e=$('#prog-sec');
  if(e&&e.getBoundingClientRect().height){clearInterval(t);e.scrollIntoView({behavior:theme.calm?'auto':'smooth',block:'center'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1800);e.setAttribute('tabindex','-1');e.focus({preventScroll:true})}
  else if(++n>30)clearInterval(t)},80)}
@@ -2296,7 +2336,7 @@ function wipeGuest(){try{Object.keys(localStorage).filter(k=>k.indexOf('pb_g_')=
  Object.keys(mem).filter(k=>k.indexOf('pb_g_')===0||k==='pb_gstart').forEach(k=>delete mem[k])}
 function guestBegin(){const x=guestExpired();if(x)wipeGuest();if(guestLeft()===null)LS.set('gstart',Date.now());return x}
 function enter(user){window.__ready&&window.__ready();user=cleanUser(user);setScope(user);LS.set('user',user);
- renderMe();sbSet(LS.get('sbc',0)===1,false);
+ renderMe();fitMe();
  document.body.classList.toggle('guest',!!user.guest);$('#login').classList.add('gone');$('#app').classList.add('on');document.body.classList.add('signed');main.innerHTML='';state={view:'',param:null};
  const r=parseRoute();if(r)go(r.v,r.p,'replace');else go('home',null,'replace')}
 function showLogin(note){window.__ready&&window.__ready();FVS=null;closePP();closeModal();document.body.classList.remove('guest');LS.del('user');SCOPE='';document.body.classList.remove('signed');$('#app').classList.remove('on');$('#login').classList.remove('gone');$('#lp').value='';main.innerHTML='';state={view:'',param:null};
