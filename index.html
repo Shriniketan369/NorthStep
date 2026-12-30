@@ -316,6 +316,10 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px}
 .step.on .sck svg{stroke-dashoffset:0}
 .step span{transition:color .3s}.step.on span{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}
 .res{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rl{list-style:none;margin:0;padding:0}.rl li{padding:7px 0;overflow-wrap:anywhere}.rl small,.od{display:block;color:var(--muted);margin-top:2px}.rl .link{text-align:left;min-height:28px}
+#main .rl a,#main .srg small a,#cert-card a,#res-card small a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.srg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 28px;margin-top:16px}.srg h4{font-size:0.9375rem;margin-bottom:4px}
+.fx{border-top:1px solid var(--line)}.fx:last-of-type{border-bottom:1px solid var(--line)}.fx summary{padding:13px 2px;cursor:pointer;font-weight:500}.fx .srg{margin:2px 0 18px}
 .tip{padding:14px 16px;border-radius:12px;background:var(--soft);font-size:0.875rem;margin-bottom:10px}
 .tip b{display:block;font-size:0.7812rem;color:var(--ink-accent);margin-bottom:2px}
 .disc{font-size:0.7812rem;color:var(--muted);margin-top:34px;text-align:center}
@@ -731,6 +735,9 @@ function cleanA(a){a=a&&typeof a==='object'&&!Array.isArray(a)?a:{};const o={};
  const dm=known(a.domain,DK.concat(['unsure']));if(dm)o.domain=dm;
  if(dm&&dm!=='unsure'){const tk=known(a.track,Object.keys(DOMAINS[dm].tracks));if(tk)o.track=tk;
   if(DQ[dm]){if(Array.isArray(a.dq1))o.dq1=[...new Set(a.dq1.filter(x=>DQ[dm][0].includes(x)))].slice(0,4);const d2=known(a.dq2,DQ[dm][1].concat(DQ[dm][2]));if(d2)o.dq2=d2}}
+ if(dm&&dm!=='unsure'){if(a.pl===2)o.pl=2;
+  const rl=known(a.role,RO[dm][trackOf(dm,o.track)].map(x=>x[0]).concat([NOROLE]));if(rl)o.role=rl;
+  if(Array.isArray(a.cert)){const c=[...new Set(a.cert.filter(k=>typeof k==='string'&&(k==='none'||own(CT,k))))].slice(0,3);if(c.length)o.cert=c}}
  if(a.hours!=null)o.hours=Math.round(num(a.hours,2,40,8));
  if(a.sat!=null)o.sat=Math.round(num(a.sat,1,10,5));
  if(Array.isArray(a.hobbies))o.hobbies=[...new Set(a.hobbies.filter(h=>typeof h==='string'&&own(HOB,h)))].slice(0,5);
@@ -897,6 +904,155 @@ const DOMAINS={
       {t:'Launch',s:['Apply for teaching, instructional-design or coaching roles.','Start a small paid cohort or tutoring practice.','Gather testimonials from learners.'],r:['ID communities','LinkedIn Learning']}]}
 };
 const DK=Object.keys(DOMAINS);
+/* ================= Smaller steps, roles, certificates and shared resources =================
+   Roadmaps made from 30 Dec 2026 on carry a.pl=2 and use STP and STT. Older ones keep the three longer steps per phase,
+   because ticked steps are stored by position. For the same reason: change the wording here freely, but never the order or the number of steps.
+   Each pair of steps in STP (1-2, 3-4, 5-6) covers the same ground as one of the three older steps, which is how courses and certificates match. */
+const STP={
+ tech:[{s:['Pick Python or JavaScript, install it and run your first line of code.','Learn variables, loops and functions. Write five tiny programs, one for each idea.','Draw what happens when you open a website, from the address bar to the server and back.','Find out what a database, an API and a server do. Write one sentence on each.','Solve 10 easy coding problems and keep your answers in one folder.','Solve 20 more, and redo the ones you got wrong without looking.'],p:'make a small program you would use yourself, such as a tip calculator or a quiz.'},
+  {s:['Learn the five Git commands you need daily, and save one project with them.','Build a small app or script that gets live data from a free API.','Learn lists, dictionaries, stacks and queues. Use each one once in code.','Learn sorting and binary search, then explain both to a friend.','Read a short open-source file and write a comment for each part.','Find and fix three bugs using error messages and a debugger, not guesswork.'],p:'build an app that saves its data in a database, and put the code on GitHub.'},
+  {s:['Choose one problem a real person has. Write down what your project will and won’t do.','Build the smallest working version and put it online.','Pick one beginner-friendly issue in an open-source project and ask to take it.','Get one change accepted, or build one feature together with a friend.','Write half a page on the problem, your choices and what you would change.','Ask two people to try your project, and fix the biggest thing they struggle with.'],p:'record a two-minute demo of your best work and add it to your portfolio.'},
+  {s:['Read 10 job adverts for {role} and list the skills that repeat.','Rewrite your resume and LinkedIn around those skills, with a link to your best project.','Do one practice interview a week, out loud, with a friend or a timer.','Send five careful applications a week and track them in a sheet.','Write to one person who already does this work and ask one clear question.','Ask three people for feedback on your portfolio and fix what they agree on.'],p:'put your projects, demo and contact details on one simple page.'}],
+ design:[{s:['Learn contrast, spacing, alignment and hierarchy. Find a good example of each.','Learn how two fonts and three colours can carry a whole page.','Copy three screens or posters you admire, as exactly as you can.','Copy seven more, and note one trick you learned from each.','Set up Figma and learn frames, text, shapes and auto layout.','Rebuild one screen you use every day in Figma.'],p:'design a one-page poster for a real event near you.'},
+  {s:['Interview two people about an app they find annoying.','Turn what they said into a simple flow and rough wireframes.','Pick a real product and list five things that make it hard to use.','Redesign one of its screens and explain each change in a sentence.','Find a design group online or on campus and share one piece.','Ask for one thing to fix each week, and fix it.'],p:'make a clickable prototype and watch two people try to use it.'},
+  {s:['Choose your three best pieces and write what problem each one solved.','Show your process for each: sketches, dead ends and the final version.','Offer a small, clear piece of design work to a local group or shop.','Agree the scope and date in writing, then deliver it.','Write a one-minute script for your best piece: problem, idea, result.','Practise it twice on a friend and cut what they didn’t need.'],p:'record a short walkthrough of your best piece and add it to your portfolio.'},
+  {s:['Read 10 job adverts for {role} and list what they ask to see.','Put your portfolio on one simple site that also works on a phone.','Send five careful applications or freelance offers a week.','Share one piece of work in progress each week and reply to every comment.','Do one timed design challenge of 60 minutes and explain your choices.','Do a second one, using the feedback from the first.'],p:'redesign the first screen of a company you want to work for, and send it to them.'}],
+ business:[{s:['Learn revenue, cost, margin and break-even using a shop you know.','Sketch how a customer finds, tries and buys one product.','Pick one well-known business book and read the first half.','Finish it and write one page on what you would use.','Choose three businesses and write down how each one makes money.','Compare them: who pays, what it costs to serve them and why they come back.'],p:'work out on one page whether a small business near you makes money.'},
+  {s:['Learn sums, filters, pivot tables and one chart in a spreadsheet.','Take a small set of real numbers and answer one question with it.','Write down one idea and the smallest test that could prove it wrong.','Run the test for a week and record what people did, not what they said.','Write a five-sentence pitch: who, problem, idea, proof and ask.','Pitch it to three people and rewrite it after each one.'],p:'sell something small, or get ten people to sign up for something.'},
+  {s:['Choose one offer and write what it is, who it is for and the price.','Ask 10 people you don’t know well to try it or pay for it.','Pick two numbers that show if it is working, and track them each week.','Write one page on what worked, what didn’t and what you would do next.','Ask three users what changed for them, and write it down in their words.','Ask permission to quote two of them.'],p:'turn the results into a five-slide story with real numbers.'},
+  {s:['Read 10 job adverts for {role} and list the skills that repeat.','List 30 people who work where you want to be.','Write to five of them a week with one clear question each.','Tailor your resume to one role and send five applications a week.','Ask someone more senior to read your plan and mark the weak spots.','Fix the two weakest spots and thank them with what you changed.'],p:'write a one-page idea for improving a company you like, and send it to them.'}],
+ health:[{s:['Find the official body that licenses your role where you live, and save its page.','Write down each requirement: degree, hours, exams and fees.','Review cells, body systems and basic chemistry, one topic at a time.','Learn the 50 body terms used most often, using flashcards.','Ask three people in the field for a 15-minute chat.','Write down what surprised you, and whether it still suits you.'],p:'make a one-page map of your route to qualifying, with dates.'},
+  {s:['List the courses you still need and when each one starts.','Apply to, or sign up for, the first one.','Set up a weekly review: new topics, old topics and one practice test.','Use spaced repetition cards every day for two weeks.','Find a place that takes volunteers, and complete its checks and training.','Do your first 10 hours and keep a log with no patient details.'],p:'explain one common condition on one page that a family member can follow.'},
+  {s:['Confirm where your supervised hours or placement will happen.','Set three things to learn there, and ask for feedback on each one.','Write up two learning moments without any detail that identifies a person.','Ask a supervisor to review them and tell you what is missing.','Choose a first-aid or skills certificate your role asks for.','Book it, prepare for it and take it.'],p:'build a folder with your hours, feedback and certificates.'},
+  {s:['Get the official exam outline and mark your weak topics.','Do one timed practice paper a week and review every mistake.','Read 10 job adverts for {role} and note the licence and hours each one asks for.','Send five careful applications, or apply for the next course.','Join a professional association as a student or new member.','Go to one of its events and speak to two people.'],p:'write a one-page guide for someone starting the route you just took.'}],
+ research:[{s:['Write down two questions you can’t stop thinking about.','Find and read one review paper on each.','Learn to read a paper in three passes: skim, main points, details.','Start a reading log with one line on what each paper found and how.','Refresh averages, spread and p-values with a real set of numbers.','Learn the one method your field uses most, and why it is trusted.'],p:'write one page comparing three papers that disagree.'},
+  {s:['Learn enough Python or R to load data and draw one chart.','Set up a reference manager and add your first 20 papers.','Pick one published result that has open data.','Repeat its main number or chart, and note where yours differs.','Find a lab, reading group or online research community that is open to newcomers.','Attend twice and ask one question each time.'],p:'publish a short notebook that repeats a published result.'},
+  {s:['Write to three researchers with one paragraph on what you could help with.','Agree one small, clear task with a named supervisor and finish it.','Outline a short paper or poster: question, method, result and limits.','Write the first draft and ask two people to mark it.','Turn your main result into one chart that people understand in 10 seconds.','Present it for five minutes to a class, a club or a lab.'],p:'make a one-page poster of your work and share it.'},
+  {s:['Make a list of 10 labs or programmes, with deadlines and what each one wants.','Write to three of them a month, naming one paper of theirs you read.','Draft one page on your question, why it matters and why you.','Ask two people early for references and send them your notes.','Read 10 adverts or calls for {role} and list what they ask for.','Apply for one source of funding, even a small one.'],p:'put your papers, code and talks on one simple page.'}],
+ education:[{s:['Learn three ideas about memory: recall, spacing and feedback.','Use all three on yourself for one week and note what changed.','Watch two teachers or coaches and write down what kept people listening.','Watch three more, and note how each one checks that people understood.','Choose who you want to teach, and talk to three of them.','Write down what they find hard, in their own words.'],p:'teach one idea in 10 minutes to one person, then ask them to teach it back.'},
+  {s:['Write what learners should be able to do after your mini-course.','Plan three short lessons that each end with a small task.','Teach two people one lesson each, and ask what was unclear.','Teach three more, using what you changed.','Practise explaining out loud: record two minutes and watch it once.','Learn two ways to get a quiet group talking, and try both.'],p:'run all three lessons with a real learner and note what they can do now.'},
+  {s:['Choose a date, a place or video link, and a group of three or more.','Run the class and test what they learned at the start and the end.','Tidy up two lesson plans so another teacher could use them.','Add what your learners could do before and after.','Check whether the role you want needs a licence or credential where you live.','If it does, write down each requirement and start the first one.'],p:'put your lesson plans, results and one short teaching video in a portfolio.'},
+  {s:['Read 10 job adverts for {role} and list the skills that repeat.','Tailor your resume and send five careful applications a week.','Set a price or a place for a small paid class or tutoring slot.','Find your first two learners by asking people you already know.','Ask every learner what helped most, and write it down in their words.','Ask permission to quote two of them.'],p:'publish one free lesson online and ask 10 people to try it.'}]};
+/* The Specialise phase: four steps and a project for each direction. A certificate step is added between them. */
+const STT={
+ tech:{web:{s:['Pick one stack, React with Node or Flutter, and stay with it.','Build one page or screen with a list, a form and an error message.','Add sign-in and save data for each user.','Test it on a slow phone and fix the three slowest or most confusing parts.'],p:'build an app that five people use for a week.'},
+  ai:{s:['Learn pandas: load, clean, group and chart one real dataset.','Train one simple model and compare it with a plain guess.','Find where the model is wrong, and say why in plain words.','Enter one beginner Kaggle competition and try to beat your own first score.'],p:'answer one question you care about with public data and publish the notebook.'},
+  cloud:{s:['Learn how networks work: IP addresses, DNS, ports and firewalls.','Put one small app on a free cloud plan, and set a spending alert first.','Set up who can access what, and turn on two-step sign-in.','Break your own setup safely, then write down how to detect and fix it.'],p:'build a small home or cloud lab and write a guide to it.'},
+  game:{s:['Pick Unity or Godot and finish its official beginner course.','Rebuild one tiny classic game, such as Pong.','Add sound, a score and a start screen.','Ask five people to play it, and watch without helping.'],p:'finish one tiny original game and publish it for free.'}},
+ design:{ux:{s:['Choose one real problem and write who has it.','Interview five people and group what they said.','Sketch three different answers, then test the best one on paper.','Check your design for contrast, text size and keyboard use.'],p:'write a full case study, from interviews to a tested prototype.'},
+  brand:{s:['Choose a small business and describe it in five words.','Collect 20 references and note what they share.','Design a logo that works in black and white and at a small size.','Choose the colours, fonts and rules that go with it.'],p:'build a complete brand kit for a local or made-up business.'},
+  motion:{s:['Learn timing and easing by animating a bouncing ball.','Copy a five-second title sequence you like.','Write a storyboard for a 20-second piece.','Learn to cut to sound, and export for phone and laptop.'],p:'make a 20-second motion piece that explains one idea.'},
+  web:{s:['Learn enough HTML and CSS to build a page by hand.','Rebuild a page you admire and make it work on a phone.','Add one interaction that helps people, not just decorates.','Check the page for speed and accessibility, and fix the top three problems.'],p:'publish one interactive portfolio page.'}},
+ business:{pm:{s:['Choose an app you use and interview three of its users.','Write the problem, who has it and how you would measure success.','List 10 ideas and rank them by value and effort.','Write a short plan for the top one: what to build first and what to leave out.'],p:'write a full product plan and present it to someone who builds software.'},
+  growth:{s:['Choose one product and one number you want to move.','Write three messages for the same offer and guess which will win.','Set up tracking before you start, so you can trust the result.','Run the test for two weeks and change only one thing at a time.'],p:'publish the experiment: goal, numbers, result and what you would try next.'},
+  found:{s:['Write down one problem and who has it most often.','Talk to 10 of those people about the last time it happened, without pitching.','Talk to 10 more and count how many already pay to fix it.','Decide: carry on, change the problem or stop. Write down why.'],p:'make a simple page for your idea and get 10 real sign-ups.'},
+  ops:{s:['Choose one process you can watch, such as a queue or an order.','Draw every step and time each one.','Put the numbers in a spreadsheet and find the slowest step.','Suggest one change and estimate what it saves.'],p:'build a one-page dashboard for that process and present it.'}},
+ health:{clin:{s:['Write out your exact licensing route, with dates and costs.','Ask a clinic or hospital about shadowing, and complete its checks.','Shadow for a day and note how the team talks to patients.','Practise the basic skills your course allows, with supervision.'],p:'write up a day in the role you want, with no patient details.'},
+  nutr:{s:['Learn the official healthy eating guide for your country.','Learn what you may and may not advise without a licence.','Keep your own food and activity log for a week and review it.','Coach one volunteer on one small habit for two weeks.'],p:'write a four-week habit plan and try it with three healthy volunteers.'},
+  ht:{s:['Learn what health records contain and why privacy rules exist.','Download one public health dataset and clean it.','Make three charts that answer one question.','Ask someone who works in health whether your charts make sense.'],p:'build a small dashboard from public health data and explain it.'},
+  mh:{s:['Finish an introduction to psychology course.','Learn active listening, and practise it in five everyday conversations.','Learn when and how to refer someone to a professional.','Apply for a listener or helpline training programme.'],p:'write a one-page guide to getting support at your college or in your town.'}},
+ research:{ds:{s:['Choose one published analysis with open data.','Rebuild it step by step in a notebook.','Change one choice and see if the result still holds.','Ask someone to run your notebook from start to finish.'],p:'publish the notebook with a one-page summary.'},
+  bio:{s:['Learn basic lab safety and how to keep a lab notebook.','Learn how one core technique works, such as PCR or microscopy.','Write to five labs about volunteering, naming one paper from each.','Practise the technique with supervision until you can explain each step.'],p:'write a clear protocol for one technique, with the common mistakes.'},
+  phys:{s:['Choose one system you can simulate or measure at home.','Predict the result by hand before you run anything.','Run it, and record the uncertainty along with the number.','Compare the result with your prediction and explain the gap.'],p:'write a short report on the simulation or measurement, with your data.'},
+  soc:{s:['Write one clear question and who you would ask.','Learn the ethics rules for research with people.','Write 10 survey questions and test them on three people.','Collect at least 30 answers and check for obvious bias.'],p:'write a short study with one chart, the result and its limits.'}},
+ education:{school:{s:['Read the teacher certification rules for your state or country.','Arrange to observe lessons in a real classroom.','Plan one lesson with a teacher and help run it.','Learn two ways to handle a noisy class calmly.'],p:'plan a one-week unit and ask a teacher to review it.'},
+  id:{s:['Choose one task people do badly at work or at school.','Write what they should be able to do, then a test for it.','Build a short interactive lesson in a free learning tool.','Watch three people use it and fix where they get stuck.'],p:'publish the lesson, with results from real learners.'},
+  coach:{s:['Learn the difference between coaching, mentoring and therapy.','Practise asking open questions for a full 20 minutes.','Run two practice sessions and ask for honest feedback.','Run three more, and agree goals and privacy at the start of each.'],p:'coach one person for four weeks and write what changed, with permission.'},
+  skill:{s:['Choose one skill you do well and list what beginners get wrong.','Plan four sessions, each with a practice task.','Test the first session on two people.','Prepare handouts that people can use without you.'],p:'run the four-week workshop and measure what people can do at the end.'}}};
+/* Roles inside each direction: [job title, what the person does]. The titles are saved with a roadmap, so add new ones at the end. */
+const RO={
+ tech:{web:[['Front-end developer','Builds the part of a site or app that people see and tap.'],['Back-end developer','Builds the servers and databases behind an app.'],['Full-stack developer','Works on both, often in small teams.'],['Mobile app developer','Builds apps for Android and iPhone.']],
+  ai:[['Data analyst','Answers business questions with data and charts.'],['Data engineer','Builds the pipelines that move and clean data.'],['Machine learning engineer','Trains models and puts them into real products.'],['AI application developer','Builds products on top of existing AI models.']],
+  cloud:[['Cloud support associate','Helps teams set up and fix cloud services.'],['DevOps engineer','Automates how software is tested and released.'],['Security analyst','Watches for attacks and responds to them.'],['Network engineer','Designs and runs the networks everything depends on.']],
+  game:[['Gameplay programmer','Codes how a game plays and feels.'],['Game designer','Designs rules, levels and balance.'],['Technical artist','Connects the artists’ work with the game engine.'],['Game tester (QA)','Finds and reports what is broken or confusing.']]},
+ design:{ux:[['UX designer','Works out how a product should flow and why.'],['UI designer','Designs the screens, components and visual style.'],['UX researcher','Learns what people need by watching and asking.'],['Product designer','Covers research, flows and screens end to end.']],
+  brand:[['Graphic designer','Designs posters, social posts and print.'],['Brand designer','Creates logos and the rules around them.'],['Packaging designer','Designs what products look like on a shelf.'],['Marketing designer','Designs ads, emails and campaign pages.']],
+  motion:[['Motion designer','Animates graphics for apps, ads and video.'],['Video editor','Cuts footage into a clear story.'],['3D artist','Models and lights objects and scenes.'],['Visual effects artist','Adds effects that blend into filmed scenes.']],
+  web:[['Web designer','Designs and often builds websites.'],['Webflow developer','Builds sites with visual tools instead of code.'],['Creative developer','Builds playful, interactive web pages.'],['Email and landing page designer','Designs single pages with one clear goal.']]},
+ business:{pm:[['Associate product manager','Helps decide what to build, and checks that it worked.'],['Product owner','Keeps a team’s list of work clear and in order.'],['Project coordinator','Keeps people, dates and tasks on track.'],['Product analyst','Uses data to show how people use a product.']],
+  growth:[['Digital marketing associate','Runs campaigns across search, social and email.'],['SEO specialist','Helps pages get found in search results.'],['Content marketer','Writes and plans content that brings people in.'],['Performance marketer','Runs paid ads and improves what each one brings back.']],
+  found:[['Startup founder','Finds a problem and builds a business around it.'],['Founder’s associate','Works beside a founder on whatever matters most.'],['Business development associate','Finds partners and first customers.'],['Freelancer or small business owner','Sells a skill or product directly.']],
+  ops:[['Business analyst','Finds what a team needs and turns it into clear requirements.'],['Operations analyst','Finds slow or costly steps and improves them.'],['Supply chain analyst','Tracks how goods move, and prevents gaps.'],['Business intelligence analyst','Builds the reports a company runs on.']]},
+ health:{clin:[['Registered nurse','Cares for patients and coordinates treatment. Needs a licence.'],['Physiotherapist','Helps people move and recover. Needs a licence.'],['Medical laboratory technician','Runs the tests that doctors rely on.'],['Clinical research coordinator','Runs clinical studies day to day.']],
+  nutr:[['Dietitian','Gives medical nutrition advice. Needs a licence in many places.'],['Personal trainer','Plans and coaches exercise.'],['Health coach','Helps people build healthy habits.'],['Community nutrition worker','Runs food and health programmes for groups.']],
+  ht:[['Health data analyst','Finds patterns in health and hospital data.'],['Clinical informatics specialist','Makes record systems work for care teams.'],['Health IT support specialist','Keeps clinic systems running.'],['Digital health product associate','Helps build health apps and devices.']],
+  mh:[['Counsellor','Supports people through talking therapy. Needs a licence in many places.'],['Clinical psychologist','Assesses and treats mental illness. Needs a licence.'],['Peer support worker','Uses lived experience to support others.'],['Student wellbeing coordinator','Runs support programmes at a school or college.']]},
+ research:{ds:[['Research data analyst','Cleans and analyses data for a research team.'],['Computational scientist','Uses code and simulation to study hard problems.'],['Statistician','Designs studies and checks what the numbers can prove.'],['Research software engineer','Builds the tools that researchers use.']],
+  bio:[['Lab technician','Runs experiments and looks after equipment.'],['Research assistant','Supports a lab’s project from data to paper.'],['Bioinformatics analyst','Studies genetic and biological data with code.'],['Quality control analyst','Tests medicines and products for safety.']],
+  phys:[['Research engineer','Builds and tests new devices or methods.'],['Materials scientist','Studies and improves what things are made of.'],['Simulation engineer','Tests designs on a computer before they are built.'],['Laboratory technologist','Runs precise measurements and equipment.']],
+  soc:[['Policy analyst','Studies problems and suggests what governments can do.'],['Survey researcher','Designs surveys and explains the results.'],['Field research associate','Collects data directly with communities.'],['Market researcher','Finds out what customers want and why.']]},
+ education:{school:[['Primary school teacher','Teaches many subjects to younger children. Needs certification in most places.'],['Secondary subject teacher','Teaches one or two subjects to teenagers. Needs certification in most places.'],['Special education teacher','Adapts teaching for learners with extra needs.'],['Teaching assistant','Supports a teacher and small groups.']],
+  id:[['Instructional designer','Designs courses that people learn from.'],['E-learning developer','Builds interactive online lessons.'],['Curriculum developer','Plans what is taught and in what order.'],['Education product associate','Helps build learning apps.']],
+  coach:[['Career coach','Helps people choose and change work.'],['Academic mentor','Supports students with study and goals.'],['Leadership coach','Works with managers on how they lead.'],['Admissions counsellor','Guides students through applications.']],
+  skill:[['Corporate trainer','Teaches skills to staff inside a company.'],['Workshop facilitator','Runs hands-on group sessions.'],['Vocational instructor','Teaches a trade or practical skill.'],['Online course creator','Builds and sells courses on one skill.']]}};
+const NOROLE='Not sure yet';
+/* Certificates. Checked on the official pages in December 2026.
+   c: which of the older step positions ('phase-step') the certificate covers, by field. Time savings from it are our own estimate.
+   No prices and no exam codes here, because both change often: the link goes to the official page. */
+const CT={
+ fccw:{n:'freeCodeCamp Responsive Web Design',u:'https://www.freecodecamp.org/learn/',f:1,w:'Shows you can build pages that work on any screen.',c:{tech:['0-1']}},
+ fccj:{n:'freeCodeCamp JavaScript',u:'https://www.freecodecamp.org/learn/',f:1,w:'Covers the language that every website uses.',c:{tech:['0-0']}},
+ awsd:{n:'AWS Certified Developer Associate',u:'https://aws.amazon.com/certification/certified-developer-associate/',w:'For people who already build and run apps on AWS.',c:{tech:['1-0']}},
+ gda:{n:'Google Data Analytics Certificate',u:'https://grow.google/certifications/',w:'A beginner course in spreadsheets, SQL and charts.',c:{business:['1-0']}},
+ azai:{n:'Microsoft Azure AI Fundamentals',u:'https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/',w:'A first exam on how AI services work. Expects basic Python.',c:{}},
+ ibmds:{n:'IBM Data Science Certificate',u:'https://www.coursera.org/professional-certificates/ibm-data-science',w:'A longer beginner course with Python, SQL and models.',c:{tech:['0-0'],research:['1-0']}},
+ isc:{n:'ISC2 Certified in Cybersecurity',u:'https://www.isc2.org/CC',w:'An entry-level security exam with no work experience needed.',c:{tech:['0-1']}},
+ awsc:{n:'AWS Certified Cloud Practitioner',u:'https://aws.amazon.com/certification/certified-cloud-practitioner/',w:'A first exam on what the cloud is and how it is used.',c:{tech:['0-1']}},
+ secp:{n:'CompTIA Security+',u:'https://www.comptia.org/en-us/certifications/security/',w:'Often named in job adverts for first security roles.',c:{tech:['0-1']}},
+ ucu:{n:'Unity Certified User: Programmer',u:'https://unity.com/products/unity-certifications/user-programmer',w:'For beginners who can already build a small Unity project in C#.',c:{tech:['0-0']}},
+ gux:{n:'Google UX Design Certificate',u:'https://grow.google/certifications/',w:'A beginner course that ends with portfolio projects.',c:{design:['0-0','1-0']}},
+ acpv:{n:'Adobe Certified Professional in Visual Design',u:'https://certifiedprofessional.adobe.com/',w:'Shows you can work in Adobe’s design apps.',c:{design:['0-0']}},
+ acpm:{n:'Adobe Certified Professional in Video Design',u:'https://certifiedprofessional.adobe.com/',w:'Shows you can work in Adobe’s video apps.',c:{}},
+ wfp:{n:'Webflow Practitioner',u:'https://university.webflow.com/certifications',w:'A beginner exam on building sites in Webflow.',c:{}},
+ gpm:{n:'Google Project Management Certificate',u:'https://grow.google/certifications/',w:'A beginner course in planning and running projects.',c:{}},
+ pspo:{n:'Professional Scrum Product Owner I',u:'https://www.scrum.org/assessments/professional-scrum-product-owner-i-certification',w:'Tests how well you know the product owner’s job in a Scrum team.',c:{}},
+ capm:{n:'PMI CAPM',u:'https://www.pmi.org/certifications/certified-associate-capm',w:'A widely known first certificate in project management.',c:{}},
+ gdm:{n:'Google Digital Marketing & E-commerce Certificate',u:'https://grow.google/certifications/',w:'A beginner course in search, social, email and online shops.',c:{business:['0-0','1-0']}},
+ hsi:{n:'HubSpot Inbound Marketing',u:'https://academy.hubspot.com/courses/inbound-marketing',f:1,w:'A short course on attracting customers with useful content.',c:{business:['0-0']}},
+ gads:{n:'Google Ads Search',u:'https://skillshop.withgoogle.com/',f:1,w:'Shows you can set up and improve search ads.',c:{}},
+ hss:{n:'HubSpot Inbound Sales',u:'https://academy.hubspot.com/courses/inbound-sales',f:1,w:'A short course on finding and talking to first customers.',c:{business:['1-2']}},
+ pbi:{n:'Microsoft Power BI Data Analyst Associate',u:'https://learn.microsoft.com/en-us/credentials/certifications/power-bi-data-analyst-associate/',w:'Shows you can turn raw data into business reports.',c:{business:['1-0']}},
+ ecba:{n:'IIBA Entry Certificate in Business Analysis',u:'https://www.iiba.org/business-analysis-certifications/ecba/',w:'A first certificate in business analysis. No experience needed.',c:{}},
+ bls:{n:'Basic Life Support (BLS)',u:'https://cpr.heart.org/en/courses/basic-life-support',w:'Asked for in many clinical placements and jobs. It has to be renewed.',c:{health:['3-2']}},
+ gcp:{n:'Good Clinical Practice (GCP) training',u:'https://about.citiprogram.org/series/good-clinical-practice-gcp/',w:'Expected for most work on clinical trials.',c:{}},
+ cpt:{n:'NASM Certified Personal Trainer',u:'https://www.nasm.org/products/become-a-personal-trainer',w:'One of several recognised personal trainer exams.',c:{}},
+ cahims:{n:'HIMSS CAHIMS',u:'https://www.himss.org/certifications/cahims',w:'An early-career certificate in health information systems.',c:{}},
+ mhfa:{n:'Mental Health First Aid',u:'https://www.mentalhealthfirstaid.org/',w:'Teaches how to notice a crisis and get someone help. It is not a licence to treat people.',c:{}},
+ pfa:{n:'Psychological First Aid (Johns Hopkins)',u:'https://www.coursera.org/learn/psychological-first-aid',w:'A short online course on helping people after a crisis.',c:{}},
+ hsr:{n:'CITI Human Subjects Research training',u:'https://about.citiprogram.org/',w:'Many universities ask for it before you do research with people.',c:{}},
+ cswa:{n:'SOLIDWORKS CSWA',u:'https://www.solidworks.com/cswa',w:'Shows you can model parts in a design tool many engineers use.',c:{}},
+ fe:{n:'NCEES FE exam',u:'https://ncees.org/engineering/fe/',w:'The first step to an engineering licence in the US, taken near graduation.',c:{}},
+ gce:{n:'Google Certified Educator Level 1',u:'https://edu.google.com/learning-center/certifications/',f:1,w:'Shows you can use Google’s classroom tools well.',c:{}},
+ aptd:{n:'ATD APTD',u:'https://www.td.org/aptd',w:'For trainers with about three years of experience.',c:{}},
+ icf:{n:'ICF Associate Certified Coach',u:'https://coachingfederation.org/credentialing/icf-credentials-overview/acc/',w:'A well-known coaching credential. Needs training and logged coaching hours.',c:{}}};
+/* The order to take them in, easiest first. */
+const CTO={tech:{web:['fccw','fccj','awsd'],ai:['gda','azai','ibmds'],cloud:['awsc','isc','secp'],game:['ucu','fccj']},
+ design:{ux:['gux','fccw'],brand:['acpv','hsi'],motion:['acpm','acpv'],web:['fccw','wfp']},
+ business:{pm:['gpm','pspo','capm'],growth:['hsi','gads','gdm'],found:['hss','hsi','gpm'],ops:['gda','ecba','pbi']},
+ health:{clin:['bls','gcp'],nutr:['bls','cpt'],ht:['gda','cahims'],mh:['pfa','mhfa']},
+ research:{ds:['gda','ibmds'],bio:['gcp','gda'],phys:['cswa','fe'],soc:['hsr','gda']},
+ education:{school:['gce','mhfa'],id:['gce','gpm','aptd'],coach:['mhfa','icf'],skill:['gpm','aptd']}};
+/* Where the law decides, a certificate is not enough. */
+const LIC={health:{clin:'Most clinical jobs need a degree and a licence, whatever certificates you hold. Nurses in the US pass the NCLEX, and nurses in India register with their state nursing council.',nutr:'“Dietitian” is a protected job in many places. In the US it takes a master’s degree, supervised practice and an exam.',mh:'Counselling and clinical psychology are regulated in many places, and the rules in India are changing. Check with the regulator before you choose a course.'},
+ education:{school:'Public schools usually need a licence. Each US state sets its own rules. In India, passing a Teacher Eligibility Test such as CTET is required for classes 1 to 8 in schools under the Right to Education Act.'},
+ research:{phys:'In the US, signing off engineering work needs a Professional Engineer licence. In other countries the rules differ.'}};
+/* Shared resources: [subject, links, the directions that use it]. All free to start. The same subject in two fields is what carries over. */
+const SR=[
+ ['Programming',[['CS50x','Harvard’s first computer science course','https://cs50.harvard.edu/x/'],['freeCodeCamp','Practice in your browser','https://www.freecodecamp.org/learn/'],['Pro Git','The free book on Git','https://git-scm.com/book/en/v2']],{tech:['web','ai','cloud','game'],design:['web'],health:['ht'],research:['ds','phys']}],
+ ['Building for the web',[['The Odin Project','A full web course with projects','https://www.theodinproject.com/'],['web.dev','Google’s guides to fast, usable pages','https://web.dev/learn']],{tech:['web'],design:['web','ux'],business:['growth']}],
+ ['Data and statistics',[['Kaggle Learn','Short lessons on Python and data','https://www.kaggle.com/learn'],['Khan Academy statistics','From averages to testing ideas','https://www.khanacademy.org/math/statistics-probability']],{tech:['ai'],business:['ops','growth','pm'],health:['ht','clin'],research:['ds','bio','phys','soc'],education:['id']}],
+ ['Design and accessibility',[['Figma courses','Learn the tool from its makers','https://help.figma.com/hc/en-us/sections/23691657321239-Courses'],['Digital Accessibility Foundations','A free W3C course','https://www.w3.org/WAI/courses/foundations-course/']],{design:['ux','brand','web','motion'],tech:['web','game'],business:['pm'],education:['id']}],
+ ['Motion, 3D and games',[['Unity Learn','Official guided paths','https://learn.unity.com/pathways'],['Blender manual','The official guide to 3D and animation','https://docs.blender.org/manual/en/latest/']],{tech:['game'],design:['motion']}],
+ ['Networks and security',[['Cisco Networking Academy','Free beginner courses','https://www.netacad.com/'],['AWS Skill Builder','Free cloud lessons','https://skillbuilder.aws/']],{tech:['cloud'],health:['ht']}],
+ ['Business and customers',[['Startup School','Y Combinator’s free course','https://www.startupschool.org/'],['Google Skillshop','Ads and analytics lessons','https://skillshop.withgoogle.com/']],{business:['pm','growth','found','ops'],design:['brand'],health:['nutr'],education:['coach','skill']}],
+ ['Writing clearly',[['Google technical writing','Two short courses','https://developers.google.com/tech-writing'],['Purdue OWL','Guides to essays and reports','https://owl.purdue.edu/']],{tech:['web','cloud'],design:['ux'],business:['pm','growth','ops'],research:['ds','bio','phys','soc'],education:['id']}],
+ ['Speaking and listening',[['Toastmasters tips','How to plan and give a talk','https://www.toastmasters.org/resources/public-speaking-tips'],['Psychological First Aid','Learn to listen in hard moments','https://www.coursera.org/learn/psychological-first-aid']],{business:['pm','found'],health:['clin','nutr','mh'],education:['school','coach','skill']}],
+ ['How people learn',[['Learning How to Learn','A short, popular course','https://www.coursera.org/learn/learning-how-to-learn'],['The Learning Scientists','Study methods from memory researchers','https://www.learningscientists.org/']],{education:['school','id','coach','skill'],health:['clin','mh']}],
+ ['Reading and citing research',[['Zotero','Free tool for saving papers','https://www.zotero.org/support/quick_start_guide'],['PubMed','Free search for health and life science papers','https://pubmed.ncbi.nlm.nih.gov/']],{research:['ds','bio','phys','soc'],health:['clin','nutr','mh'],design:['ux'],education:['school']}],
+ ['Biology and the body',[['OpenStax','Free college textbooks, including anatomy','https://openstax.org/subjects/science'],['Khan Academy biology','From cells to body systems','https://www.khanacademy.org/science/biology']],{health:['clin','nutr','mh'],research:['bio']}]];
+const trackOf=(d,t)=>DOMAINS[d].tracks[t]?t:Object.keys(DOMAINS[d].tracks)[0];
+/* The certificates of a direction, split into held, next and later. The next one is the first that isn't held yet. */
+function certPlan(a){const l=CTO[a.domain][trackOf(a.domain,a.track)],h=(a.cert||[]).filter(k=>k!=='none'&&own(CT,k)),o=l.filter(k=>!h.includes(k));return {held:h,next:o[0]||'',later:o.slice(1)}}
 const TIMELINE={'6 months':6,'1 year':12,'2–3 years':30,'5+ years':60};
 const EXPY={'Under 1':.25,'1–3':.45,'3–7':.65,'7+':.8};
 const BUDGET={'Free resources only':.75,'Up to $50 / month':.9,'Flexible budget':1};
@@ -944,8 +1100,8 @@ function compute(a){
  const answered=['domain','edu','stream','field','standing','status','exp','hobbies','nicheFit','hours','goal','budget'].filter(k=>{const v=a[k];return v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)}).length,margin=Math.max(3,rhe(11-answered*.45));
  const pace=clamp(need0/(a.hours||8),.7,2.2),weeks0=Math.round(D.months*4.3*pace*(1-.35*P)*(1-((a.pivot&&a.pivot.sv)||0)));
  /* courses shorten the plan, never the score: same phase shares as buildPhases */
- const ap=acadPlan(a,skip0(a,P)),weeks=ap?Math.max(1,Math.round(weeks0*[.2,.3,.2,.2,.1].reduce((s,x,i)=>s+x*ap.f[i],0))):weeks0;
- const vis=fitVis();return {score:vis?score:null,raw:vis?raw:null,f:vis?f:[],ctx:vis?ctx:[],margin:vis?margin:null,weeks,weeks0,ap,need,need0,P,D,level:vis?lvl(score,'roadmap'):''};
+ const sk=skip0(a,P),wk=q=>q?Math.max(1,Math.round(weeks0*[.2,.3,.2,.2,.1].reduce((s,x,i)=>s+x*q.f[i],0))):weeks0,ac=acadPlan(a,sk),ap=addCerts(a,ac,sk),weeks=wk(ap),weeksA=wk(ac);
+ const vis=fitVis();return {score:vis?score:null,raw:vis?raw:null,f:vis?f:[],ctx:vis?ctx:[],margin:vis?margin:null,weeks,weeks0,weeksA,ap,need,need0,P,D,level:vis?lvl(score,'roadmap'):''};
 }
 const TPS={'Weekday mornings':'Fix a 45-minute slot before work or class, five days a week.','Weekday evenings':'Keep two fixed evening blocks each week and one short review on another day.','Weekends':'Block two weekend sessions of 2 to 3 hours for the next four weeks.','Short bursts through the day':'Use 20-minute sessions in free gaps. Finish one small step each time.'};
 /* ================= Academic details (optional) =================
@@ -1018,13 +1174,21 @@ function acadPlan(a,skip0){const x=a.acad;if(!x||!acadOn(a)||!(x.courses||[]).le
  const put=(k,ts,m)=>{if(skip0&&k[0]==='0')return;const l=cs.filter(c=>c.t.some(t=>ts.includes(t)));if(!l.length)return;
   const s=l.some(c=>c.s==='done')?'done':'now',u=l.filter(c=>c.s===s).slice(0,2);hit[k]={m,s,n:u.map(c=>c.n)};l.forEach(c=>{(used[c.n]=used[c.n]||[]).push(+k[0])})};
  Object.entries(M.L).forEach(([k,t])=>put(k,t,'L'));Object.entries(M.D).forEach(([k,t])=>put(k,t,'D'));put('2-0',M.T[tk]||[],'D');
- /* every phase has three core steps */
- const f=[0,1,2,3,4].map(i=>[0,1,2].reduce((q,j)=>{const h=hit[i+'-'+j];return q+(h?ACW[h.m][h.s]:1)},0)/3);
- return {hit,used,f}}
+ return {hit,used,f:covF(hit)}}
+/* Share of each phase's time that is left. Every phase has three core steps (or three pairs of smaller ones). */
+const covF=hit=>[0,1,2,3,4].map(i=>[0,1,2].reduce((q,j)=>{const h=hit[i+'-'+j];return q+(h?ACW[h.m][h.s]:1)},0)/3);
+const certName=k=>'the '+CT[k].n+(/certificate/i.test(CT[k].n)?'':' certificate');
+/* Certificates the person already holds count like a finished course that taught the same steps. */
+function addCerts(a,ap,skip0){if(a.pl!==2)return ap;const hit={...(ap?ap.hit:{})};let n=0;
+ certPlan(a).held.forEach(c=>(CT[c].c[a.domain]||[]).forEach(k=>{if(skip0&&k[0]==='0')return;const h=hit[k];if(h&&h.m==='L'&&h.s==='done')return;hit[k]={m:'L',s:'done',n:[certName(c)],ct:1};n++}));
+ return n?{hit,used:ap?ap.used:{},f:covF(hit)}:ap}
 const skip0=(a,P)=>P>=.6||a.lvl==='Skip ahead, I have the basics'||!!a.pivot;
-function acadStep(txt,h,anon){const l=h.n.length>1,n=anon?(l?'courses':'a course'):h.n.join(' and ');
+function acadStep(txt,h,anon){const l=h.n.length>1,n=anon?(h.ct?'a certificate':l?'courses':'a course'):h.n.join(' and ');
  if(h.m==='L')return h.s==='done'?`Quick check: you have completed ${n}. Do one small task to confirm you still have it, then tick this off. (${txt})`:`You are taking ${n} now, so let ${l?'them':'it'} cover this step: ${txt}`;
  return h.s==='done'?`Build on ${n}, which you have completed: ${txt}`:`Use what you are learning in ${n}: ${txt}`}
+/* The second small step of a pair that a course or certificate covers. */
+function acadStep2(txt,h,anon){if(h.m!=='L')return txt;const n=anon?(h.ct?'a certificate':h.n.length>1?'courses':'a course'):h.n.join(' and ');
+ return h.s==='done'?`Covered by ${n}. Tick this off if it still feels easy: ${txt}`:`Also covered by ${n}: ${txt}`}
 /* Steps that come from the year of study, the target date and grades. anon: for share links, with nothing personal in the text. */
 function acadExtra(a,track,anon){const x=a.acad,o=[];if(!x||!acadOn(a))return o;
  const deg=!anon&&x.prog?`your ${x.prog} degree`:'your degree',uni=!anon&&x.uni?x.uni:'your university';
@@ -1039,7 +1203,11 @@ function acadExtra(a,track,anon){const x=a.acad,o=[];if(!x||!acadOn(a))return o;
  return o}
 function buildPhases(a,r,anon){
  const D=r.D,fr=[.2,.3,.2,.2,.1],tr=D.tracks[a.track]||Object.values(D.tracks)[0];
- const base=[D.ph[0],D.ph[1],{t:'Specialise: '+tr[0],s:[tr[1],`Build one flagship project focused on ${tr[0]}.`,'Document it publicly (write-up, portfolio piece or demo).'],r:['Your flagship project']},D.ph[2],D.ph[3]];
+ const v2=a.pl===2,tk=trackOf(a.domain,a.track),role=a.role&&a.role!==NOROLE?a.role:'',PJ=x=>'Small project: '+x[0].toUpperCase()+x.slice(1);
+ const base=v2?[0,1,-1,2,3].map(i=>{if(i<0){const T=STT[a.domain][tk],c=certPlan(a).next;return {t:'Specialise: '+tr[0],r:[],s:[...T.s,
+   c?`Certificate: prepare for ${certName(c)}. Check the topics, fee and rules on its official page first, and book it only if the roles you want ask for it.`:'Certificate: you already hold the ones we list for this direction. Check five job adverts to see if a more advanced one is worth it.',PJ(T.p)]}}
+   const S=STP[a.domain][i];return {t:D.ph[i].t,r:D.ph[i].r,s:[...S.s.map(x=>x.replace('{role}',role?`“${role}”`:'the role you want')),PJ(S.p)]}})
+  :[D.ph[0],D.ph[1],{t:'Specialise: '+tr[0],s:[tr[1],`Build one flagship project focused on ${tr[0]}.`,'Document it publicly (write-up, portfolio piece or demo).'],r:['Your flagship project']},D.ph[2],D.ph[3]];
  const extra=[],AP=r.ap,AX=acadExtra(a,tr[0],anon);
  if(['Working full-time','Switching careers'].includes(a.status))extra.push('Protect your income: run this roadmap alongside your job in fixed weekly hours.');
  if(a.status==='Job hunting')extra.push('Run a weekly sprint: 5 targeted applications plus 2 conversations with people in the field.');
@@ -1049,11 +1217,11 @@ function buildPhases(a,r,anon){
  if(a.miss)extra.push(`Since ${({'Pay':'pay','Growth and learning':'growth and learning','Meaning in the work':'meaning in the work','Flexibility and time':'flexibility and time'})[a.miss]||'one thing'} is what is most missing today, use it to filter every role you look at.`);
  else if(a.sat&&a.sat<5&&['Working full-time','Switching careers'].includes(a.status))extra.push('Write down what you dislike about your current role so you don’t repeat it.');
  if(a.tp&&TPS[a.tp])extra.push(TPS[a.tp]);
- return base.map((p,i)=>{let s=p.s.map((x,j)=>AP&&AP.hit[i+'-'+j]?acadStep(x,AP.hit[i+'-'+j],anon):x),w=r.weeks0*fr[i]*(AP?AP.f[i]:1);
-  if(i===0){if(r.P>=.6||a.lvl==='Skip ahead, I have the basics'){s=['Run a 1-week skills audit against the target role and note the gaps.','Skip topics you already know; fill only the missing pieces.'];w*=.4}
-   if(a.pivot){const pv=a.pivot,fn=DOMAINS[pv.from].name;if(pv.solid.length){s=[`Skip what already carries over from ${fn}: ${pv.solid.join(', ')}. Do one small task in each to confirm it.`,`Close the gaps first: ${pv.gaps.join(', ')||'none left'}.`];w*=.4}else{s=[`Little carries over from ${fn} yet, so start from the basics and keep your earlier work as context.`,...s]}}
-   s=[...extra,...s]}
-  return {t:p.t,w:Math.max(1,Math.round(w)),s,r:p.r}});
+ return base.map((p,i)=>{const hx=j=>AP&&AP.hit[i+'-'+(v2?j>>1:j)];let s=p.s.map((x,j)=>{if(v2&&(j===p.s.length-1||i===2&&j>1)||!hx(j))return x;return (v2&&j%2?acadStep2:acadStep)(x,hx(j),anon)}),x=[],k=null,w=r.weeks0*fr[i]*(AP?AP.f[i]:1);
+  if(i===0){if(r.P>=.6||a.lvl==='Skip ahead, I have the basics'){s=['Run a 1-week skills audit against the target role and note the gaps.','Skip topics you already know; fill only the missing pieces.',...(v2?s.slice(-1):[])];w*=.4}
+   if(a.pivot){const pv=a.pivot,fn=DOMAINS[pv.from].name;if(pv.solid.length){s=[`Skip what already carries over from ${fn}: ${pv.solid.join(', ')}. Do one small task in each to confirm it.`,`Close the gaps first: ${pv.gaps.join(', ')||'none left'}.`,...(v2?s.slice(-1):[])];w*=.4}else{s=[`Little carries over from ${fn} yet, so start from the basics and keep your earlier work as context.`,...s]}}
+   x=extra;k=s;s=v2?[k[0],...x,...k.slice(1)]:[...x,...k]}   /* smaller steps start with something quick to do */
+  return {t:p.t,w:Math.max(1,Math.round(w)),s,r:p.r,x,k:k||s}});   /* x: steps about the person, k: steps about the field */
 }
 const progressOf=rep=>{if(rep.type!=='roadmap')return 0;const r=compute(rep.a),ph=buildPhases(rep.a,r),tot=ph.reduce((s,p)=>s+p.s.length,0),d=Object.keys(rep.done||{}).filter(k=>rep.done[k]).length;return tot?Math.round(d/tot*100):0};
 
@@ -1104,7 +1272,8 @@ function swCalc(picks){
 }
 /* ================= Reports store ================= */
 const SEED_A={name:'Demo',age:'18–22',edu:'Undergraduate (in progress)',field:'Computer science / IT',standing:'Comfortably good',status:'Studying full-time',hobbies:['Coding','Gaming','Reading'],domain:'tech',track:'ai',goal:'1 year',hours:10,budget:'Up to $50 / month',blockers:['Finding time','Staying consistent']};
-function seeds(){const r1={id:uid(),demo:1,type:'roadmap',created:Date.now()-2*864e5,title:'Technology & AI roadmap',a:SEED_A,done:{'0-0':1,'0-1':1,'0-2':1,'1-0':1}};r1.score=compute(SEED_A).score;
+const SEED_B={...SEED_A,role:'Data analyst',cert:['none'],pl:2};
+function seeds(){const r1={id:uid(),demo:1,type:'roadmap',created:Date.now()-2*864e5,title:'Technology & AI roadmap',a:SEED_B,done:{'0-0':1,'0-1':1,'0-2':1,'1-0':1}};r1.score=compute(SEED_B).score;
  const pk=[0,0,0,0,0,3,0,3],n=nicheCalc(pk);const r2={id:uid(),demo:1,type:'niche',created:Date.now()-6*864e5,title:'Niche analysis: '+DOMAINS[n.rank[0].k].name,picks:pk,score:n.conf};return [r1,r2]}
 const okRep=r=>r&&typeof r==='object'&&r.id&&(r.type==='roadmap'?(r.a&&typeof r.a==='object'&&DOMAINS[r.a.domain]):r.type==='niche'?Array.isArray(r.picks):false);
 const reports=()=>{let r=LS.get('reports',null);if(!Array.isArray(r)){r=[];LS.set('reports',r)}const seen=new Set(),g=r.map(cleanRep).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id));if(g.length!==r.length)LS.set('reports',g);return g};
@@ -1214,7 +1383,7 @@ function drawQ(dir){
  if(q.t==='slider'&&a[q.id]==null)a[q.id]=q.def;
  let body='';
  if(q.t==='text')body=`<input class="input" id="ti" aria-label="${esc(title)}" value="${esc(a[q.id]||'')}" placeholder="${q.ph}" maxlength="40" dir="auto" autocomplete="given-name" style="font-size:1.125rem;padding:16px" autofocus>`;
- if(q.t==='single')body=`<div class="opts">${opts.map(o=>`<button class="opt ${a[q.id]===o.v?'sel':''}" aria-pressed="${a[q.id]===o.v}" data-v="${esc(o.v)}"><span>${esc(o.l)}</span><span class="dot" aria-hidden="true"></span></button>`).join('')}</div>`;
+ if(q.t==='single')body=`<div class="opts">${opts.map(o=>`<button class="opt ${a[q.id]===o.v?'sel':''}" aria-pressed="${a[q.id]===o.v}" data-v="${esc(o.v)}"><span>${esc(o.l)}${o.d?`<small class="od">${esc(o.d)}</small>`:''}</span><span class="dot" aria-hidden="true"></span></button>`).join('')}</div>`;
  if(q.t==='multi')body=`<div class="chips">${opts.map(o=>`<button class="chip ${(a[q.id]||[]).includes(o.v)?'sel':''}" aria-pressed="${(a[q.id]||[]).includes(o.v)}" data-v="${esc(o.v)}">${esc(o.l)}</button>`).join('')}</div>`;
  if(q.t==='acad')body='<div id="acf"></div>';
  if(q.t==='slider')body=`<div class="big"><span id="sv">${a[q.id]}</span><small style="font-size:1.125rem">${q.unit||' / 10'}</small></div><input type="range" id="sl" aria-label="${esc(title)}" min="${q.min}" max="${q.max}" value="${a[q.id]}">`;
@@ -1229,10 +1398,10 @@ function drawQ(dir){
  if(q.t==='acad')AF=acadForm($('#acf'),a.acad,v=>{a.acad=v||{none:1};saveDraft()});
  if(q.t==='text'){const ti=$('#ti');ti.oninput=()=>{a[q.id]=ti.value;upd()};ti.onkeydown=e=>{if(e.key==='Enter'&&valid())next()};ti.focus()}
  else $('#qc h2').focus({preventScroll:true});
- if(q.t==='single')$$('.opt').forEach(b=>b.onclick=()=>{a[q.id]=b.dataset.v;if(q.id==='domain'){delete a.track;delete a.dq1;delete a.dq2}$$('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))});upd();
+ if(q.t==='single')$$('.opt').forEach(b=>b.onclick=()=>{a[q.id]=b.dataset.v;if(q.id==='domain'){delete a.track;delete a.dq1;delete a.dq2}if(q.id==='domain'||q.id==='track'){delete a.role;delete a.cert}$$('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))});upd();
   if(a.domain==='unsure'&&q.id==='domain'){drawQ(1);return}if(valid())setTimeout(next,320)});
  if(q.t==='multi')$$('.chip').forEach(b=>b.onclick=()=>{let l=a[q.id]||[];const v=b.dataset.v,i=l.indexOf(v);
-  if(i>=0)l.splice(i,1);else{if(q.id==='dq1'){if(v==='Nothing yet')l=[];else l=l.filter(x=>x!=='Nothing yet')}if(l.length<q.max)l.push(v)}
+  if(i>=0)l.splice(i,1);else{const nv={dq1:'Nothing yet',cert:'none'}[q.id];if(nv){if(v===nv)l=[];else l=l.filter(x=>x!==nv)}if(l.length<q.max)l.push(v)}
   a[q.id]=l;$$('.chip').forEach(x=>{const on=l.includes(x.dataset.v);x.classList.toggle('sel',on);x.setAttribute('aria-pressed',String(on))});upd()});
  if(q.t==='slider')$('#sl').oninput=e=>{a[q.id]=+e.target.value;$('#sv').textContent=e.target.value;saveDraft()};
  if($('#tofind'))$('#tofind').onclick=()=>go('discover');
@@ -1248,7 +1417,7 @@ function finishBuilder(){
  if(B.fin||!$('.stage'))return;B.fin=1;
  const stage=$('.stage');analyse(stage,['Reading your answers…','Matching steps to your field…','Checking time against what’s needed…','Putting your roadmap together…'],()=>{
   LS.del('draft_b');if(!B.pre.profile)LS.set('profile',{...LS.get('profile',{}),...profOf(B.a)});else if(B.a.acad)LS.set('profile',{...LS.get('profile',{}),acad:B.a.acad});
-  const r=compute(B.a),rep={id:uid(),type:'roadmap',created:Date.now(),title:`${DOMAINS[B.a.domain].name} roadmap${B.a.pivot?' (pivot)':''}`,score:r.score,a:{...B.a},done:{}};
+  B.a.pl=2;const r=compute(B.a),rep={id:uid(),type:'roadmap',created:Date.now(),title:`${DOMAINS[B.a.domain].name} roadmap${B.a.pivot?' (pivot)':''}`,score:r.score,a:{...B.a},done:{}};
   cloudRoadmap(rep,buildPhases(B.a,r));
   const all=reports();all.unshift(rep);saveReports(all);scoreSync();go('roadmap',rep.id)});
 }
@@ -1334,11 +1503,10 @@ function roadmapReport(m,rep){
  <div class="noprint rise" style="margin-bottom:18px"><button class="link" id="bk">← All reports</button></div>
  <div class="card rise"><div class="hero"><div class="grow">
   <h1>${isDemo(rep)?'Example':esc(a.name||'Your')+(a.name?'’s':'')} path into ${D.name}</h1>
-  <p class="muted">Focus: ${tr[0]} · ${a.hours||8} hours a week · Target: ${a.goal}. <span id="pace">${paceHTML()}</span>${(a.hours||8)<r.need*.9?` That is later than your ${a.goal} target. To meet it, plan for about <b style="color:var(--text)">${Math.ceil(r.need)} hours a week</b>.`:''}</p>
+  <p class="muted">Focus: ${tr[0]}${a.role&&a.role!==NOROLE?` · Role: ${esc(a.role)}`:''} · ${a.hours||8} hours a week · Target: ${a.goal}. <span id="pace">${paceHTML()}</span>${(a.hours||8)<r.need*.9?` That is later than your ${a.goal} target. To meet it, plan for about <b style="color:var(--text)">${Math.ceil(r.need)} hours a week</b>.`:''}</p>
   <div class="noprint" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="pr">Save as PDF</button><button class="btn ghost" id="rt">Retake</button></div></div></div></div>
  <div class="grid" style="margin-top:18px">
-  <div class="card rise"><h3>Typical roles</h3><small>Common jobs in this field</small>
-   <div class="res" style="margin-top:12px">${D.roles.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
+  <div class="card rise"><h3>Roles in ${esc(tr[0])}</h3><ul class="rl" style="margin-top:8px">${RO[a.domain][trackOf(a.domain,a.track)].map(x=>`<li><b>${esc(x[0])}</b>${x[0]===a.role?' <span class="tag">Your goal</span>':''}<small>${esc(x[1])}</small></li>`).join('')}</ul>
    <p style="margin-top:16px" class="muted">${D.day}</p>
    <h3 style="margin-top:22px">Things to watch for</h3><div style="margin-top:10px">${(a.blockers||[]).map(b=>`<div class="tip"><b>${b}</b>${BLOCK[b]}</div>`).join('')||(a.tp?'':'<small>You didn’t select any concerns.</small>')}${a.tp&&TPS[a.tp]?`<div class="tip"><b>Your study time: ${esc(a.tp.toLowerCase())}</b>${TPS[a.tp]}</div>`:''}</div></div></div>
  ${pivotCard(a)}${acadCard(a,r)}<div class="sec rise">Your roadmap</div>
@@ -1346,6 +1514,7 @@ function roadmapReport(m,rep){
  <div id="phases">${ph.map((p,i)=>`<div class="acc rise ${i===OI?'open':''}" data-p="${i}"><button aria-expanded="${i===OI}" aria-controls="ph-${i}"><span class="num">${i+1}</span><span class="grow"><b>${esc(p.t)}</b><br><small>~${p.w} week${p.w>1?'s':''} · ${p.s.length} steps</small></span>${svg('chev','chev')}</button>
   <div class="in" id="ph-${i}"><div><div class="pad">${p.s.map((s,j)=>`<button class="step ${rep.done[i+'-'+j]?'on':''}" role="checkbox" aria-checked="${!!rep.done[i+'-'+j]}" data-k="${i}-${j}"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>${esc(s)}</span></button>`).join('')}
   ${SHOW_SRC?`<div class="res">${p.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div>`:''}</div></div></div></div>`).join('')}</div>
+ ${certCard(rep,r,ph)}${sharedCard(a.domain,trackOf(a.domain,a.track))}
  </div>`;
  const upd=()=>{const d=Object.values(rep.done).filter(Boolean).length,pc=Math.round(d/tot*100);sty('#pgb','width',pc+'%');const pgt=$('#pgt');if(pgt)pgt.textContent=`${d}/${tot} steps · ${pc}%`;setProg($('#pgbar'),pc,'Roadmap progress');const pe=$('#pace',m);if(pe)pe.innerHTML=paceHTML();
   $$('.acc',m).forEach((acc,i)=>acc.classList.toggle('done',ph[i].s.every((_,j)=>rep.done[i+'-'+j])))};
@@ -1355,6 +1524,25 @@ function roadmapReport(m,rep){
  {const ae=$('#ace2');if(ae)ae.onclick=()=>go('academics')}
  $('#bk').onclick=()=>go('reports');$('#pr').onclick=()=>window.print();$('#rt').onclick=()=>go('builder',{domain:a.domain,from:'retake',profile:profNow(a)});
 }
+const xl=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+/* Certificates on a roadmap: what is held, what it covers, what comes next and where it sits in the plan. */
+function certCard(rep,r,ph){const a=rep.a,d=a.domain,t=trackOf(d,a.track),c=certPlan(a),law=(LIC[d]||{})[t],sv=r.weeksA-r.weeks,
+  sj=ph[2].s.findIndex(x=>/^Certificate: /.test(x)),got=a.pl===2&&!!(rep.done||{})['2-'+sj],
+  cov=k=>{const p=a.pl===2&&r.ap?[...new Set((CT[k].c[d]||[]).filter(x=>r.ap.hit[x]&&r.ap.hit[x].ct&&r.ap.hit[x].n[0]===certName(k)).map(x=>+x[0]+1))]:[];return p.length?'Covers steps in phase '+p.join(' and ')+'.':'Good proof for your resume. It doesn’t shorten this roadmap.'},
+  row=(k,tag,cls,tx)=>`<div class="row" style="padding:10px 0"><div class="grow" style="min-width:0"><b>${xl(CT[k].u,CT[k].n)}</b>${CT[k].f?' <span class="tag n">Free</span>':''}<br><small>${esc(tx)}</small></div><span class="tag ${cls}">${tag}</span></div>`;
+ return `<div class="card rise" style="margin-top:18px" id="cert-card"><h3>Certificates for this path</h3><p class="muted" style="margin-top:6px">A certificate can help, but your projects matter too. ${a.pl===2?'The next one is a step in phase 3.':'These are optional extras for this roadmap.'}</p><div style="margin-top:6px">${c.held.map(k=>row(k,'You have it','',cov(k))).join('')}${c.next?row(c.next,got?'Done':'Next',got?'':'n',CT[c.next].w):''}${c.later.map(k=>row(k,'Later','n',CT[k].w)).join('')}</div>
+ ${sv>0?`<p class="muted" style="margin-top:12px">The certificates you have shorten this roadmap by about ${sv} week${sv>1?'s':''}. This is our estimate, not a promise.</p>`:''}${law?`<div class="tip" style="margin-top:12px"><b>Check the legal rules too</b>${esc(law)}</div>`:''}<small style="display:block;margin-top:12px">Links go to the official pages. We checked them in December 2026 and are not paid for listing them. Fees and rules change, so check before you pay.</small></div>`}
+const resList=x=>x[1].map(l=>`<li>${xl(l[2],l[0])}<small>${esc(l[1])}</small></li>`).join('');
+/* Resources for one direction, with the other directions that use the same subject. */
+function sharedCard(d,t){const L=SR.filter(x=>(x[2][d]||[]).includes(t)),oth=x=>DK.flatMap(k=>(x[2][k]||[]).filter(q=>k!==d||q!==t).map(q=>DOMAINS[k].tracks[q][0])).slice(0,4);
+ return `<details class="card rise cust" id="res-card" style="margin-top:18px"><summary><span class="grow"><b>Free resources for this path</b><br><small>${L.length} subjects, and the other paths that use them too</small></span></summary><div class="srg">${L.map(x=>{const o=oth(x);return `<div><h4>${esc(x[0])}</h4><ul class="rl">${resList(x)}</ul><small>${o.length?'Also used in '+esc(o.join(', '))+'.':'Used only in this path.'}</small></div>`}).join('')}</div><small style="display:block;margin-top:12px">In India, <a href="https://swayam.gov.in/" target="_blank" rel="noopener noreferrer">SWAYAM</a> also has free college courses in most of these subjects.</small></details>`}
+/* What two fields have in common: the subjects both use, with the same free resources. */
+function commonCard(a,b){const L=SR.filter(x=>x[2][a]&&x[2][b]),nm=(k,x)=>x[2][k].map(t=>DOMAINS[k].tracks[t][0]).join(', ');
+ return `<div class="card rise" style="margin-top:18px" id="common-card"><h3>Free resources that work for both fields</h3><p class="muted" style="margin-top:6px">${esc(DOMAINS[a].name)} and ${esc(DOMAINS[b].name)} share ${L.length===1?'this subject':'these '+L.length+' subjects'}. Start here if you are still deciding, because the time counts either way.</p><div class="srg">${L.map(x=>`<div><h4>${esc(x[0])}</h4><ul class="rl">${resList(x)}</ul><small>Used in ${esc(nm(a,x))}, and in ${esc(nm(b,x))}.</small></div>`).join('')}</div></div>`}
+/* Every direction in a field with its roles. Picking a role starts a roadmap for it. */
+const roleBox=(d,first)=>{const T=Object.keys(DOMAINS[d].tracks),o=first?[first,...T.filter(t=>t!==first)]:T;
+ return `<div class="srg">${o.map(t=>`<div><h4>${esc(DOMAINS[d].tracks[t][0])}</h4><ul class="rl">${RO[d][t].map((x,i)=>`<li><button class="link" type="button" data-role="${d}|${t}|${i}">${esc(x[0])}</button><small>${esc(x[1])}</small></li>`).join('')}</ul><small>Certificates: ${CTO[d][t].map(k=>xl(CT[k].u,CT[k].n)).join(', ')}</small></div>`).join('')}</div>`};
+const bindRoles=(m,ex)=>$$('[data-role]',m).forEach(b=>b.onclick=()=>{const [d,t,i]=b.dataset.role.split('|');go('builder',{domain:d,track:t,role:RO[d][t][+i][0],...(ex&&ex(d))})});
 function nicheReport(m,rep){
  const n=rep.res||nicheCalc(rep.picks),top=n.rank[0],D=DOMAINS[top.k],sec=n.rank[1];
  const lo=clamp(n.conf-n.margin,0,100),hi=clamp(n.conf+n.margin,0,100);
@@ -1370,12 +1558,14 @@ function nicheReport(m,rep){
  <div class="grid g2" style="margin-top:18px">
   <div class="card rise"><h3>Fit across all fields</h3><small>Your score ÷ the maximum possible for that field</small><div style="margin-top:10px">
    ${n.rank.map(x=>`<div class="frow nf"><b style="font-weight:500">${DOMAINS[x.k].name}</b><div class="bar" role="img" aria-label="${DOMAINS[x.k].name}: ${x.fit} percent"><i data-w="${x.fit}"></i></div><small>${x.fit}%</small></div>`).join('')}</div></div>
-  <div class="card rise"><h3>What the work is like</h3><small>Typical roles</small>
-   <div class="res" style="margin-top:12px">${D.roles.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
-   <p class="muted" style="margin-top:16px">${D.day}</p>
+  <div class="card rise"><h3>What the work is like</h3>
+   <p class="muted" style="margin-top:6px">${D.day}</p>
    <h3 style="margin-top:22px">Also consider</h3><p class="muted" style="margin-top:6px">${DOMAINS[sec.k].name}: ${sec.fit}% fit. Worth exploring if your top choice doesn’t feel right.</p></div></div>
  ${swr?`<div class="card rise" style="margin-top:18px"><h3>Inside Technology &amp; AI</h3><p class="muted" style="margin:6px 0 12px">${swr.close?`Two software paths are close for you: ${DOMAINS.tech.tracks[swr.rank[0].k][0]} and ${DOMAINS.tech.tracks[swr.rank[1].k][0]}. Try the first, and switch if it does not feel right.`:`Your answers lean most towards ${DOMAINS.tech.tracks[swr.rank[0].k][0]}.`}</p>${swr.rank.map(x=>`<div class="frow nf"><b style="font-weight:500">${DOMAINS.tech.tracks[x.k][0]}</b><div class="bar" role="img" aria-label="${DOMAINS.tech.tracks[x.k][0]}: ${Math.round(x.share*100)} percent of your answers"><i data-w="${Math.round(x.share*100)}"></i></div><small>${Math.round(x.share*100)}%</small></div>`).join('')}<small class="muted">Share of your 9 software answers. This is an early version.</small></div>`:''}
+ <div class="card rise" style="margin-top:18px" id="role-card"><h3>Roles in ${esc(D.name)}</h3><p class="muted" style="margin-top:6px">Pick a role to start a roadmap for it.</p>${roleBox(top.k,swr?swr.rank[0].k:'')}</div>
+ ${commonCard(top.k,sec.k)}
 `;
+ bindRoles(m,()=>({from:'niche',nicheFit:top.fit}));
  $('#bk').onclick=()=>go('reports');$('#mk').onclick=()=>go('builder',{domain:top.k,from:'niche',nicheFit:top.fit,track:swr?swr.rank[0].k:undefined});const mk2=$('#mk2');if(mk2)mk2.onclick=()=>go('builder',{domain:top.k,from:'niche',nicheFit:top.fit,track:swr.rank[1].k});$('#again').onclick=()=>go('discover');
 }
 
@@ -1436,15 +1626,15 @@ const SKT=[['Programming',/programm|\bcode\b|coding|apps?\b|scripts?\b|\bgit\b|\
 const tagsOf=t=>SKT.filter(x=>x[1].test(t)).map(x=>x[0]);
 function evidenceOf(rep){
  const ph=buildPhases(rep.a,compute(rep.a)),ev={},done=rep.done||{};let steps=0,answers=0;
- const add=(k,t)=>{(ev[k]=ev[k]||{n:0,ev:[]});ev[k].n++;ev[k].ev.push(t)};
- ph.forEach((p,i)=>p.s.forEach((st,j)=>{if(done[i+'-'+j]){steps++;tagsOf(st).forEach(k=>add(k,st))}}));
+ const add=(k,t,w=1)=>{(ev[k]=ev[k]||{n:0,ev:[]});ev[k].n+=w;ev[k].ev.push(t)};
+ ph.forEach((p,i)=>p.s.forEach((st,j)=>{if(done[i+'-'+j]){steps++;const pj=/^Small project: /.test(st);tagsOf(st.replace(/^Small project: /,'')).forEach(k=>add(k,st,rep.a.pl===2&&!pj?.5:1))}}));
  (rep.a.dq1||[]).filter(x=>x!=='Nothing yet').forEach(x=>{answers++;tagsOf(x).forEach(k=>add(k,'Earlier answer: '+x))});
  if(rep.a.acad&&acadOn(rep.a))(rep.a.acad.courses||[]).filter(c=>c.s==='done').forEach(c=>{const t=tagsOf(c.n);if(t.length)answers++;t.forEach(k=>add(k,'Completed course: '+c.n))});
  return {ev,steps,answers};
 }
 function mapSkills(rep,t){
  const {ev,steps,answers}=evidenceOf(rep),S=SKP[t],lv=x=>(ev[x]&&ev[x].n)||0;
- const solid=S.filter(x=>lv(x)>=2),partial=S.filter(x=>!solid.includes(x)&&(lv(x)===1||(REL[x]||[]).some(y=>lv(y)>=2))),gaps=S.filter(x=>!solid.includes(x)&&!partial.includes(x));
+ const solid=S.filter(x=>lv(x)>=2),partial=S.filter(x=>!solid.includes(x)&&(lv(x)>=1||(REL[x]||[]).some(y=>lv(y)>=2))),gaps=S.filter(x=>!solid.includes(x)&&!partial.includes(x));
  return {S,solid,partial,gaps,ev,lv,steps,answers,sv:Math.min(.55,.09*solid.length+.035*partial.length)};
 }
 /* ---- Academic details: form, report card and the Academics tab ---- */
@@ -1559,7 +1749,7 @@ function acadForm(host,x0,onChange,cards){
  /* returns {v} when everything is fine, or null after showing what to fix */
  return {read(){if($h('#acc').value.trim()&&!add())return null;const b=check();if(b){er(b[1]);$h(b[0]).focus();return null}return {v:cleanAcad(raw())}}}}
 function acadCard(a,r){const x=a.acad;if(!x||x.none||!acadOn(a))return '';
- const bits=[x.prog,x.uni,x.st&&!x.uni?COL_ST[x.ct][x.st]:'',x.yr?ord(x.yr)+(x.len?' of '+x.len:''):'',x.gpa?(x.gs==='100'?x.gpa+'%':'GPA '+x.gpa+' '+GSC[x.gs].l):''].filter(Boolean).map(esc).join(' · '),us=(r.ap&&r.ap.used)||{},sv=r.weeks0-r.weeks;
+ const bits=[x.prog,x.uni,x.st&&!x.uni?COL_ST[x.ct][x.st]:'',x.yr?ord(x.yr)+(x.len?' of '+x.len:''):'',x.gpa?(x.gs==='100'?x.gpa+'%':'GPA '+x.gpa+' '+GSC[x.gs].l):''].filter(Boolean).map(esc).join(' · '),us=(r.ap&&r.ap.used)||{},sv=r.weeks0-r.weeksA;
  return `<div class="card rise" style="margin-top:18px"><h3>Built around your studies</h3>${bits?`<p class="muted" style="margin-top:6px;overflow-wrap:anywhere">${bits}</p>`:''}${(x.courses||[]).length?`<div style="margin-top:8px">${x.courses.map(c=>{const p=[...new Set(us[c.n]||[])].sort();return `<div class="row" style="padding:10px 0"><div class="grow" style="min-width:0;overflow-wrap:anywhere"><b dir="auto">${esc(c.n)}</b><br><small>${p.length?'Counts towards phase '+p.map(i=>i+1).join(' and '):'No matching step in this roadmap'}</small></div><span class="tag ${c.s==='done'?'':'n'}">${c.s==='done'?'Completed':'Taking now'}</span></div>`}).join('')}</div>`:''}
  ${sv>0?`<p class="muted" style="margin-top:12px">Your courses shorten this roadmap by about ${sv} week${sv>1?'s':''}. This is our estimate, not a promise.</p>`:''}<div class="noprint" style="margin-top:10px"><button class="btn ghost sm" type="button" id="ace2">Update details</button></div></div>`}
 /* Program titles that lead towards each direction, for "At your college". */
@@ -1572,12 +1762,13 @@ const ACS_SRC='United States: Department of Education (IPEDS), 2025. India: the 
 /* The same answers, built twice: once without the academic details and once with them. */
 function acadDiff(x,dom,trk){
  const last=reports().filter(r=>r.type==='roadmap'&&!isDemo(r))[0],b=last?{...last.a}:{hours:8,goal:'2–3 years'};
- ['pivot','lvl','acad','miss','sat','exp','search'].forEach(k=>delete b[k]);
+ ['pivot','lvl','acad','miss','sat','exp','search'].forEach(k=>delete b[k]);if(!last)b.pl=2;
+ if(dom!==b.domain||trk!==b.track){delete b.role;delete b.cert}
  const a={...b,domain:dom,track:trk,status:'Studying full-time',edu:x&&x.lv==='dip'?'Diploma / vocational':x&&['pg','phd','pgd'].includes(x.lv)?'Master’s or higher':'Undergraduate (in progress)',field:b.field||progField(x&&x.prog)||'Something else'};
  const r0=compute(a),p0=buildPhases(a,r0),A={...a,acad:x},r1=compute(A),p1=buildPhases(A,r1),out=[];
- p1.forEach((p,i)=>{const o=p0[i].s,off=p.s.length-3,of=o.length-3;
-  p.s.slice(0,off).forEach(t=>{if(!o.includes(t))out.push({i,ph:p.t,b:t})});
-  for(let j=0;j<3;j++)if(p.s[off+j]!==o[of+j])out.push({i,ph:p.t,a:o[of+j],b:p.s[off+j]})});
+ p1.forEach((p,i)=>{const o=p0[i];
+  p.x.forEach(t=>{if(!o.x.includes(t))out.push({i,ph:p.t,b:t})});
+  p.k.forEach((t,j)=>{if(t!==o.k[j])out.push({i,ph:p.t,a:o.k[j],b:t})})});
  return {w0:r0.weeks,w1:r1.weeks,h:a.hours||8,out,p0,p1}}
 VIEWS.academics=m=>{
  const saved=()=>cleanAcad((LS.get('profile',null)||{}).acad),x0=saved(),last=reports().filter(r=>r.type==='roadmap'&&!isDemo(r))[0];
@@ -1622,11 +1813,11 @@ VIEWS.pivot=m=>{
   const mp=mapSkills(rep,t),b=DOMAINS[t].months,after=Math.round(b*(1-mp.sv)),none=mp.steps+mp.answers===0;
   const ropt=rms.map(r=>`<option value="${r.id}" ${r.id===rep.id?'selected':''}>${esc(r.title)} · ${progressOf(r)}% done · ${fmt(r.created)}</option>`).join('');
   const topt=DK.filter(d=>d!==f).map(d=>`<option value="${d}" ${d===t?'selected':''}>${DOMAINS[d].name}</option>`).join('');
-  const note=x=>{const e=mp.ev[x];if(e&&e.n>=1)return esc(e.ev.slice(0,2).join(' · '));const rel=(REL[x]||[]).find(y=>mp.lv(y)>=2);return rel?'Related to your '+esc(rel):''};
+  const note=x=>{const e=mp.ev[x];if(e&&e.n>0)return esc(e.ev.slice(0,2).join(' · '));const rel=(REL[x]||[]).find(y=>mp.lv(y)>=2);return rel?'Related to your '+esc(rel):''};
   const hit=mp.solid.concat(mp.partial);
   m.innerHTML=`<div class="wrap pv" style="max-width:860px"><div class="head rise"><h1>Pivot${isDemo(rep)?' <span class="tag dm" style="vertical-align:middle">Example</span>':''}</h1><p>Change direction without losing what you’ve already learned.</p></div>
   <div class="card rise"><div class="grid g2"><div class="field" style="margin:0"><label for="pvr">The roadmap I’m moving away from</label><select class="input" id="pvr">${ropt}</select></div><div class="field" style="margin:0"><label for="pvt">I want to move to</label><select class="input" id="pvt">${topt}</select></div></div></div>
-  <div class="card rise" style="margin-top:18px"><h3>What carries over</h3><p class="muted" style="margin:6px 0 12px">Counted from ${mp.steps} completed step${mp.steps===1?'':'s'} and ${mp.answers} earlier answer${mp.answers===1?'':'s'} in “${esc(rep.title)}”. Two or more pieces of evidence carry over fully, one counts as partial.</p>
+  <div class="card rise" style="margin-top:18px"><h3>What carries over</h3><p class="muted" style="margin:6px 0 12px">Counted from ${mp.steps} completed step${mp.steps===1?'':'s'} and ${mp.answers} earlier answer${mp.answers===1?'':'s'} in “${esc(rep.title)}”. Two or more pieces of evidence carry over fully, one counts as partial.${rep.a.pl===2?' Two small steps count as one piece of evidence.':''}</p>
   ${mp.S.map(x=>`<span class="sk ${mp.solid.includes(x)?'c':mp.partial.includes(x)?'p':'n'}">${x} · ${mp.solid.includes(x)?'carries over':mp.partial.includes(x)?'partial':'new'}</span>`).join('')}
   ${none?`<div class="tip" style="margin-top:14px"><b>Nothing counted yet</b>You haven’t completed any steps in this roadmap, so everything is new. Tick off steps in your roadmap and Pivot will reflect them.</div>`:''}
   ${hit.length?`<div style="margin-top:14px">${hit.map(x=>`<div class="row" style="padding:10px 0"><span class="ck">${svg('check')}</span><div class="grow"><b>${x}</b> <small>${mp.solid.includes(x)?'carries over':'partial'}</small><small>${note(x)}</small></div></div>`).join('')}</div>`:''}
@@ -1676,7 +1867,7 @@ VIEWS.trust=m=>{
 function saveDraft(){if(!B||B.fin)return;const p=B.pre||{};try{LS.set('draft_b',{a:B.a,cur:B.cur,pre:{domain:p.domain,from:p.from,track:p.track,nicheFit:p.nicheFit,pivot:p.pivot,profile:p.profile},at:Date.now()})}catch(e){}}
 function getDraft(){const d=LS.get('draft_b',null);if(!d||typeof d!=='object'||!d.a)return null;const a=cleanA(d.a);
  if(!Object.keys(a).some(k=>!['domain','pivot','nicheFit'].includes(k)&&a[k]!==''&&!(Array.isArray(a[k])&&!a[k].length)))return null;
- const p=d.pre&&typeof d.pre==='object'?d.pre:{},pre={};if(known(p.domain,DK))pre.domain=p.domain;if(typeof p.from==='string')pre.from=cleanText(p.from,12);if(pre.domain&&typeof p.track==='string'&&DOMAINS[pre.domain].tracks[p.track])pre.track=p.track;
+ const p=d.pre&&typeof d.pre==='object'?d.pre:{},pre={};if(known(p.domain,DK))pre.domain=p.domain;if(typeof p.from==='string')pre.from=cleanText(p.from,12);if(pre.domain&&typeof p.track==='string'&&DOMAINS[pre.domain].tracks[p.track])pre.track=p.track;if(pre.track&&typeof p.role==='string')pre.role=cleanText(p.role,60);
  if(p.nicheFit!=null)pre.nicheFit=num(p.nicheFit,0,100,0);if(p.pivot){const c=cleanA({domain:'tech',pivot:p.pivot}).pivot;if(c)pre.pivot=c}if(p.profile&&typeof p.profile==='object')pre.profile=cleanA(p.profile);
  return {a,cur:typeof d.cur==='string'?d.cur:'name',pre}}
 function saveDraftN(){if(!N||N.fin)return;LS.set('draft_n',{i:Math.min(N.i,NQ.length-1),picks:N.picks.slice(0,NQ.length)})}
@@ -1689,10 +1880,13 @@ health:[['Volunteering or shadowing','Biology courses','First aid','Patient-faci
 research:[['Lab or field work','Statistics','Reading papers','Writing a report','Nothing yet'],['Read three papers on one topic','A small replication','Join a research group'],['Run my own study','Advanced statistics','Write for publication']],
 education:[['Tutoring','Presenting or teaching','Curriculum planning','Mentoring','Nothing yet'],['Teach one short lesson','Shadow a teacher','Take a facilitation course'],['Design a full course','Assessment and feedback','Coaching certification']]};
 const none=a=>(a.dq1||[]).includes('Nothing yet');
+Q.splice(Q.findIndex(q=>q.id==='track')+1,0,
+ {id:'role',t:'single',q:'Which role would you like to work towards?',sub:'You can change direction later. We use it in your job search steps.',show:a=>!!a.track&&!!DOMAINS[a.domain],opts:a=>[...RO[a.domain][trackOf(a.domain,a.track)].map(x=>({v:x[0],l:x[0],d:x[1]})),{v:NOROLE,l:NOROLE}]});
 Q.splice(Q.findIndex(q=>q.id==='goal'),0,
  {id:'dq1',t:'multi',max:4,q:a=>`Which of these have you already tried in ${DOMAINS[a.domain].name}?`,sub:'Pick up to 4. This sets your starting point.',show:a=>!!DQ[a.domain],opts:a=>DQ[a.domain][0].map(x=>({v:x,l:x})),why:a=>'Written for '+DOMAINS[a.domain].name},
  {id:'dq2',t:'single',q:a=>none(a)?'What would make starting easiest?':'Where do you want to go deeper next?',show:a=>!!DQ[a.domain]&&(a.dq1||[]).length>0,opts:a=>DQ[a.domain][none(a)?1:2].map(x=>({v:x,l:x})),why:a=>none(a)?'Asked because you haven’t started yet':'Asked because you already have some experience'},
- {id:'lvl',t:'single',q:'Do you want to start at the basics or skip ahead?',sub:'You’ve already tried several things, so the basics may be old news.',show:a=>(a.dq1||[]).filter(x=>x!=='Nothing yet').length>=3,opts:()=>opt(['Start at the basics','Skip ahead, I have the basics']),why:a=>'Asked because you have already tried 3 or more things'});
+ {id:'lvl',t:'single',q:'Do you want to start at the basics or skip ahead?',sub:'You’ve already tried several things, so the basics may be old news.',show:a=>(a.dq1||[]).filter(x=>x!=='Nothing yet').length>=3,opts:()=>opt(['Start at the basics','Skip ahead, I have the basics']),why:a=>'Asked because you have already tried 3 or more things'},
+ {id:'cert',t:'multi',max:3,q:'Do you already have any of these certificates?',sub:'We shorten the steps they cover and suggest the next one.',show:a=>!!a.track&&!!DOMAINS[a.domain],opts:a=>[...CTO[a.domain][trackOf(a.domain,a.track)].map(k=>({v:k,l:CT[k].n})),{v:'none',l:'None of these'}]});
 const KEEP=['name','age','edu','stream','field','standing','status','exp','sat','search','hobbies','budget','blockers','acad'];
 const profOf=a=>Object.fromEntries(KEEP.filter(k=>a&&a[k]!=null).map(k=>[k,a[k]]));
 /* Retake and Pivot start from an older roadmap, but should use the newest academic details. */
@@ -1704,7 +1898,7 @@ function buildB(pre){
  {const x=S.a.acad,f=x&&progField(x.prog);if(f&&!S.a.field){S.a.field=f;S.skip.add('field')}if(x&&(x.lv==='ug'||x.lv==='as')&&!S.a.edu){S.a.edu='Undergraduate (in progress)';S.skip.add('edu')}}
  if(pre.domain){S.a.domain=pre.domain;S.skip.add('domain')}
  if(pre.nicheFit!=null){S.a.nicheFit=pre.nicheFit;S.skip.add('hobbies')}
- if(pre.track&&pre.domain&&DOMAINS[pre.domain]&&DOMAINS[pre.domain].tracks[pre.track]){S.a.track=pre.track;S.skip.add('track')}
+ if(pre.track&&pre.domain&&DOMAINS[pre.domain]&&DOMAINS[pre.domain].tracks[pre.track]){S.a.track=pre.track;S.skip.add('track');if(pre.role&&RO[pre.domain][pre.track].some(x=>x[0]===pre.role)){S.a.role=pre.role;S.skip.add('role')}}
  if(pre.pivot)S.a.pivot=pre.pivot;
  if(pre.from){S.skip.add('sat');S.skip.add('search')}
  S.cur=(visQ(S)[0]||{id:'name'}).id;
@@ -1725,7 +1919,7 @@ VIEWS.builder=(m,pre)=>{
  ${!pr.domain?`<div class="sec" style="margin:24px 0 10px">Already know your field? Start there</div><div class="chips">${DK.map(k=>`<button class="chip ${B.a.domain===k?'sel':''}" data-pre="${k}" aria-pressed="${B.a.domain===k}">${DOMAINS[k].name}</button>`).join('')}</div><p class="muted" style="margin-top:12px;font-size:0.8438rem">Not sure of your field? <button class="link" id="tfn" type="button">Try the niche finder</button></p>`:''}
  <p class="muted" style="margin:18px 0;font-size:0.8438rem">You’ll get a phased roadmap matched to your time and budget, and a report you can print.</p>
  <button class="btn" id="st">${B.prof||pr.from?'Generate my roadmap':'Start'} ${svg('arrow','')}</button></div></div></div>`;
- $$('[data-pre]',m).forEach(b=>b.onclick=()=>{B.a.domain=b.dataset.pre;delete B.a.track;delete B.a.dq1;delete B.a.dq2;$$('[data-pre]',m).forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))})});
+ $$('[data-pre]',m).forEach(b=>b.onclick=()=>{B.a.domain=b.dataset.pre;delete B.a.track;delete B.a.dq1;delete B.a.dq2;delete B.a.role;delete B.a.cert;$$('[data-pre]',m).forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))})});
  const go2=()=>{m.innerHTML=`<div class="wrap"><div class="stage"><div class="prog"><span id="bs"></span><span id="bp"></span></div><div class="bar"><i id="bf"></i></div><div id="qc"></div></div></div>`;B.cur=(visQ()[0]||{id:'name'}).id;drawQ(1)};
  $('#st').onclick=go2;const tfn=$('#tfn');if(tfn)tfn.onclick=()=>go('discover');
  const rsm=$('#rsm');if(rsm){rsm.onclick=()=>{const d=getDraft();if(!d)return;B=buildB(d.pre);B.a=Object.assign(B.a,d.a);const v=visQ();B.cur=v.some(q=>q.id===d.cur)?d.cur:v[0].id;m.innerHTML=`<div class="wrap"><div class="stage"><div class="prog"><span id="bs"></span><span id="bp"></span></div><div class="bar"><i id="bf"></i></div><div id="qc"></div></div></div>`;drawQ(1)};
@@ -1738,9 +1932,9 @@ VIEWS.discover=m=>{
  m.innerHTML=`<div class="wrap"><div class="stage"><div class="card rise" style="padding:38px"><div class="ico">${svg('compass')}</div><h1 style="font-size:1.875rem">Not sure which field fits you?</h1>
  <p class="muted" style="margin:12px 0 18px">Answer eight short scenarios. There are no right or wrong answers. We look at your instincts, not your résumé.</p>
  <div class="grid g3">${[['Scenarios','Everyday situations instead of “what do you want to do?”'],['Result clarity','How clearly one field stands out.'],['Adaptive follow-up','If two fields are close, we add tie-break scenarios. If Technology & AI wins, 9 more questions pick your software path.']].map(x=>`<div class="tip" style="margin:0"><b style="display:block">${x[0]}</b>${x[1]}</div>`).join('')}</div>
- <div class="sec" style="margin:22px 0 10px">Fields we compare</div>${DK.map(k=>`<span class="sk c">${DOMAINS[k].name}</span>`).join('')}
+ <div class="sec" style="margin:22px 0 10px">Fields we compare</div><p class="muted" style="margin-bottom:10px;font-size:0.875rem">Open one to see its directions and roles.</p>${DK.map(k=>`<details class="fx"><summary>${esc(DOMAINS[k].name)}</summary>${roleBox(k)}</details>`).join('')}
  ${dn?`<div class="tip" style="margin-top:18px"><b>You left a niche check unfinished</b>${dn.picks.length} of ${NQ.length} answered.<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="nrs">Resume</button><button class="link" id="nrx" type="button">Start over</button></div></div>`:''}
- <div style="margin-top:22px"><button class="btn" id="ns">Begin</button></div></div></div></div>`;
+ <div style="margin-top:22px"><button class="btn" id="ns">Begin</button></div></div></div></div>`;bindRoles(m);
  const stageN=()=>{m.innerHTML=`<div class="wrap"><div class="stage"><div class="prog"><span id="bs"></span><span id="bp"></span></div><div class="bar"><i id="bf"></i></div><div id="qc"></div></div></div>`};
  $('#ns').onclick=()=>{LS.del('draft_n');N={i:0,picks:[],extra:[]};stageN();drawN(1)};
  const nrs=$('#nrs');if(nrs){nrs.onclick=()=>{N={i:dn.i,picks:dn.picks,extra:[]};stageN();drawN(1)};$('#nrx').onclick=()=>{LS.del('draft_n');VIEWS.discover(m);reveal(m)}}
@@ -1947,12 +2141,12 @@ let SCB=false;
 async function scoreSync(){if(SCB||!cloudOn())return;SCB=true;
  try{const done=LS.get('scored',{});let n=0,ch=false;
   for(const r of reports()){if(r.type!=='roadmap'||!r.cid||done[r.cid])continue;if(++n>10)break;
-   const {acad,...sa}=r.a,d=await fitCall({op:'fit',cid:r.cid,a:sa});if(!d)break;   /* offline or server trouble: try again later */
+   const {acad,role,cert,pl,...sa}=r.a,d=await fitCall({op:'fit',cid:r.cid,a:sa});if(!d)break;   /* offline or server trouble: try again later */
    done[r.cid]=1;ch=true;applyFV(d)}
   if(ch)LS.set('scored',done)}finally{SCB=false}}
 function cloudRoadmap(rep,ph){if(!cloudOn())return;const a=rep.a,cid=uuid4();rep.cid=cid;
- const p=cleanA(a);delete p.name;delete p.acad;
- cloudPut('answers',{user_id:cuid(),kind:'questionnaire',question_version:'q-v4',payload:p});
+ const p=cleanA(a);['name','acad','role','cert','pl'].forEach(k=>delete p[k]);
+ cloudPut('answers',{user_id:cuid(),kind:'questionnaire',question_version:a.pl===2?'q-v5-small-steps':'q-v4',payload:p});
  cloudPut('roadmaps',{id:cid,user_id:cuid(),niche_id:(a.domain+(a.track?'-'+a.track:'')).slice(0,60),phase1_total:Math.max(1,Math.min(200,ph[0].s.length))})}
 function cloudStep(rep,k,done){const m=/^0-(\d{1,2})$/.exec(String(k));if(!m||!rep||!rep.cid||!cloudOn())return;   /* only Phase 1 counts toward the label */
  cloudPut('step_events',{user_id:cuid(),roadmap_id:rep.cid,step_id:'p1-'+m[1],done:!!done})}
@@ -1963,8 +2157,8 @@ function cloudStep(rep,k,done){const m=/^0-(\d{1,2})$/.exec(String(k));if(!m||!r
    - a report is only removed everywhere if you deleted it somewhere
    - everything else keeps whichever device changed it last
    Changes are kept on this device first, and sent as soon as there is a connection. Nothing is thrown away if sending fails. */
-/* v2 = the account holds academic details; v3 = with the college picked from the list. An older open tab doesn't know them and would save them away, so it is told to reload instead. */
-const SV=3,acadVer=o=>[o.profile.v&&o.profile.v.acad,...o.reports.map(r=>r.a&&r.a.acad)].reduce((n,x)=>Math.max(n,!x?1:x.st||x.lv?3:2),1),SYNC_KEYS=['reports','profile','pivots','theme','days','avatar','prepay','pay'];
+/* v2 = the account holds academic details; v3 = with the college picked from the list; v4 = with a roadmap made of smaller steps. An older open tab doesn't know them and would save them away (or move ticks), so it is told to reload instead. */
+const SV=4,acadVer=o=>o.reports.some(r=>r.a&&r.a.pl===2)?4:[o.profile.v&&o.profile.v.acad,...o.reports.map(r=>r.a&&r.a.acad)].reduce((n,x)=>Math.max(n,!x?1:x.st||x.lv?3:2),1),SYNC_KEYS=['reports','profile','pivots','theme','days','avatar','prepay','pay'];
 const SYNC={p:null,again:false,timer:0,rt:0,fail:0,last:0,gen:0,hi:0,msg:'',future:false};
 const UI={t:0};['pointerdown','keydown','input','change'].forEach(ev=>addEventListener(ev,()=>{UI.t=Date.now()},true));
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,y)=>(o[y]=x[y],o),{}):x);
@@ -2487,13 +2681,13 @@ const shareTok=()=>b64u(crypto.getRandomValues(new Uint8Array(16)));
 const shareUrl=t=>SITE_URL+'#/s/'+t;
 function shareSnap(rep){
  if(rep.type==='roadmap'){const a=rep.a,r=compute(a),ph=buildPhases(a,r,true),D=r.D,tr=D.tracks[a.track]||Object.values(D.tracks)[0];
-  return {v:1,k:'r',title:'A path into '+D.name,focus:tr[0],hours:a.hours||8,goal:a.goal||'',weeks:r.weeks,roles:D.roles,day:D.day,ph:ph.map(p=>({t:p.t,w:p.w,s:p.s,r:p.r}))}}
+  return {v:1,k:'r',title:'A path into '+D.name,focus:tr[0],hours:a.hours||8,goal:a.goal||'',weeks:r.weeks,roles:RO[a.domain][trackOf(a.domain,a.track)].map(x=>x[0]),day:D.day,ph:ph.map(p=>({t:p.t,w:p.w,s:p.s,r:p.r}))}}
  const n=rep.res||nicheCalc(rep.picks),top=n.rank[0],sec=n.rank[1],D=DOMAINS[top.k];
  return {v:1,k:'n',title:(rep.ar===1?'Closest fit: ':'Best fit: ')+D.name,top:D.name,sec:DOMAINS[sec.k].name,roles:D.roles,day:D.day,hit:top.hit,total:n.total}}
 const cs=(x,n)=>typeof x==='string'?x.slice(0,n):'',ci=(x,a,b)=>{x=Math.round(+x);return isFinite(x)?Math.min(b,Math.max(a,x)):a},ca=(x,n,m)=>Array.isArray(x)?x.slice(0,n).map(v=>cs(v,m)).filter(Boolean):[];
 function cleanSnap(o){if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)return null;
  if(o.k==='r')return {k:'r',title:cs(o.title,80),focus:cs(o.focus,60),hours:ci(o.hours,1,80),goal:cs(o.goal,30),weeks:ci(o.weeks,1,520),roles:ca(o.roles,12,60),day:cs(o.day,400),
-  ph:(Array.isArray(o.ph)?o.ph.slice(0,8):[]).map(p=>p&&typeof p==='object'?{t:cs(p.t,60),w:ci(p.w,1,200),s:ca(p.s,12,240),r:ca(p.r,8,80)}:null).filter(Boolean)};
+  ph:(Array.isArray(o.ph)?o.ph.slice(0,8):[]).map(p=>p&&typeof p==='object'?{t:cs(p.t,60),w:ci(p.w,1,200),s:ca(p.s,16,240),r:ca(p.r,8,80)}:null).filter(Boolean)};
  if(o.k==='n')return {k:'n',title:cs(o.title,80),top:cs(o.top,60),sec:cs(o.sec,60),roles:ca(o.roles,12,60),day:cs(o.day,400),hit:ci(o.hit,0,99),total:ci(o.total,0,99)};
  return null}
 async function openShare(rep){
@@ -2577,7 +2771,7 @@ DR.bind($('#le'),'le');DR.bind($('#ln'),'ln');
 let NOLAND=false;
 const landEl=$('#land');
 function hideLand(){landEl.hidden=true;document.body.classList.remove('land')}
-function landPlan(){const d=$('#ldf').value,t=$('#ldt').value,h=+$('#ldh').value||8,a=cleanA({domain:d,track:t,hours:h,edu:'Undergraduate (in progress)',status:'Studying full-time',goal:'2–3 years'}),r=compute(a);return {r,h,ph:buildPhases(a,r)}}
+function landPlan(){const d=$('#ldf').value,t=$('#ldt').value,h=+$('#ldh').value||8,a=cleanA({domain:d,track:t,hours:h,edu:'Undergraduate (in progress)',status:'Studying full-time',goal:'2–3 years',pl:2}),r=compute(a);return {r,h,ph:buildPhases(a,r)}}
 function drawLand(){const {r,h,ph}=landPlan(),tot=ph.reduce((q,p)=>q+p.w,0);let at=0;
  $('#ldhv').textContent=h;$('#ldw').textContent=`About ${r.weeks} weeks`;$('#ldd').textContent=`at ${h} hours a week. This is an estimate.`;
  $('#ldph').innerHTML=ph.map((p,i)=>{const l=at/tot*100,w=p.w/tot*100;at+=p.w;return `<li><div class="r"><b>${esc(p.t)}</b><span>about ${p.w} week${p.w>1?'s':''}</span></div><span class="tr" aria-hidden="true"><i style="left:${l}%;width:${w}%"></i></span>${i?'':`<ul>${p.s.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}</li>`}).join('');
@@ -2772,7 +2966,8 @@ function buildItems(){
  add({t:'Sign out',s:'Leave this account on this device',k:'Action',ic:'lock',kw:'logout log out leave',f:()=>$('#out').click()});
  DK.forEach(k=>{const D=DOMAINS[k];
   add({t:D.name,s:'Field · start a roadmap here',k:'Field',ic:'compass',kw:D.roles.join(' '),f:()=>nav('builder',{domain:k})});
-  Object.values(D.tracks).forEach(v=>add({t:v[0],s:D.name+' · direction',k:'Niche',ic:'compass',f:()=>nav('builder',{domain:k})}))});
+  Object.values(D.tracks).forEach(v=>add({t:v[0],s:D.name+' · direction',k:'Niche',ic:'compass',f:()=>nav('builder',{domain:k})}));
+  Object.keys(RO[k]).forEach(t=>RO[k][t].forEach(x=>add({t:x[0],s:D.tracks[t][0]+' · role',k:'Role',ic:'compass',kw:x[1],f:()=>nav('builder',{domain:k,track:t,role:x[0]})})))});
  c.rms.forEach(rep=>{let r,ph;try{r=compute(rep.a);ph=buildPhases(rep.a,r)}catch(e){return}
   add({t:rep.title,s:'Roadmap · '+progressOf(rep)+'% complete',k:'Roadmap',ic:'file',w:1,f:()=>nav('roadmap',rep.id)});
   ph.forEach((p,i)=>{add({t:'Phase '+(i+1)+': '+p.t,s:(c.rms.length>1?rep.title+' · ':'')+'about '+p.w+' week'+(p.w>1?'s':'')+', '+p.s.length+' steps'+(guest()&&i>0?' · free account':''),k:'Phase',ic:'route',kw:'phase stage '+(i+1),f:()=>goStep(rep.id,i,-1)})});
