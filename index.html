@@ -14,6 +14,18 @@
 <meta name="apple-mobile-web-app-title" content="NorthStep">
 <title>NorthStep</title>
 <meta name="description" content="NorthStep turns your studies, your goal and your weekly hours into a clear career roadmap, one step at a time.">
+<link rel="canonical" href="https://northstep.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NorthStep">
+<meta property="og:url" content="https://northstep.io/">
+<meta property="og:title" content="NorthStep: know your next step towards the career you want">
+<meta property="og:description" content="NorthStep turns your studies, your goal and your weekly hours into a clear career roadmap, one step at a time.">
+<meta property="og:image" content="https://northstep.io/icons/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A path climbing a mountain to a bright star, next to the words: Know your next step towards the career you want">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
@@ -179,12 +191,10 @@ html{touch-action:manipulation}
 .nsa{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .stack{display:grid;gap:18px}
 .nst{margin:10px 0 8px;font-size:1.5rem;line-height:1.3}.nsmeta{font-size:.875rem;margin-bottom:20px}
-.nsdet{margin-top:20px;border-top:1px solid var(--line)}.nsdet summary,.pdfold summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;list-style:none}
-.nsdet summary{font-size:.875rem;font-weight:500;color:var(--ink-accent);padding-top:4px}.nsdet summary::-webkit-details-marker,.pdfold summary::-webkit-details-marker{display:none}
-.nsdet summary::after,.pdfold summary::after{content:'+';margin-left:auto;font-size:1.25rem;color:var(--muted);line-height:1}.nsdet[open] summary::after,.pdfold[open] summary::after{content:'\2212'}
-.pdfold summary .tag{order:2}.pdfold summary::after{order:3;margin-left:4px}.pdfold summary .grow{flex:1;min-width:0}.pdfold[open] summary{margin-bottom:6px}
+.nsdet{margin-top:20px;border-top:1px solid var(--line)}.nsdet summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;list-style:none}
+.nsdet summary{font-size:.875rem;font-weight:500;color:var(--ink-accent);padding-top:4px}.nsdet summary::-webkit-details-marker{display:none}
+.nsdet summary::after{content:'+';margin-left:auto;font-size:1.25rem;color:var(--muted);line-height:1}.nsdet[open] summary::after{content:'\2212'}
 .nsdet .nsx{margin-top:6px;padding-top:0;border-top:0}
-.pdh{display:flex;align-items:flex-start;gap:12px}.pdh .grow{flex:1;min-width:0}.pdh .tag{flex:none}
 .nsa{margin-top:0}
 .nsx{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:16px}
 .nsx h4{font-size:0.8125rem;font-weight:500;color:var(--muted);margin-bottom:6px}.nsx p{font-size:0.875rem}
@@ -285,7 +295,6 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px}
 .frow{display:grid;grid-template-columns:150px 1fr 90px;gap:14px;align-items:center;padding:9px 0;font-size:0.875rem}
 .frow.nf{grid-template-columns:170px 1fr 50px}
 .frow small{text-align:right}
-.pdr{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.pdr:first-child{border-top:0}.pdr .tag{flex:none;margin-top:2px}
 .math{font-family:ui-monospace,Menlo,monospace;font-size:0.7812rem;background:var(--bg);padding:14px;border-radius:12px;line-height:1.8;overflow-x:auto;margin-top:12px}
 .acc{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin-bottom:12px;overflow:hidden;transition:border-color .3s}
 .acc.open{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
@@ -617,7 +626,7 @@ body.signed h1{font-weight:600;letter-spacing:-.02em}body.signed :is(h2,h3){font
     <ul><li><b>We don’t promise jobs or pay.</b> Nobody can honestly guarantee those.</li><li><b>We say when a number is an estimate.</b> Your timeline is one, and it changes with your hours.</li><li><b>We don’t call it AI when it isn’t.</b> Your plan comes from fixed rules today.</li></ul></section>
   <section class="ld-end"><h2>Find your first step</h2><button type="button" class="ld-b" data-start>Get my first step</button></section>
   </div>
-  <footer class="ld-foot"><span>NorthStep is in beta, for ages 16 and over.</span><a href="mailto:getnorthstep@gmail.com">getnorthstep@gmail.com</a></footer>
+  <footer class="ld-foot"><span>NorthStep is for ages 16 and over.</span><a href="mailto:getnorthstep@gmail.com">getnorthstep@gmail.com</a></footer>
 </div>
 
 <div id="login">
@@ -663,7 +672,7 @@ body.signed h1{font-weight:600;letter-spacing:-.02em}body.signed :is(h2,h3){font
     <button class="nav" data-v="pivot"></button>
     <button class="nav" data-v="reports"></button>
     <button class="nav" data-v="settings"></button>
-    <div class="spacer"></div><div class="asd" style="padding:0 12px 10px;display:flex;gap:10px;align-items:center"><span class="tag dm gdm">Demo data</span><button class="thm" id="thm" type="button"></button><button class="link" id="fdb" type="button" style="margin-left:auto">Feedback</button></div>
+    <div class="spacer"></div><div class="asd" style="padding:0 12px 10px;display:flex;gap:10px;align-items:center"><span class="tag dm gdm">Example</span><button class="thm" id="thm" type="button"></button><button class="link" id="fdb" type="button" style="margin-left:auto">Feedback</button></div>
     <div class="me"><button class="meb" id="meb" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="av" id="av" aria-hidden="true"></span><span class="mt"><b id="mn" dir="auto"></b><small id="me" dir="auto"></small></span></button>
       <button id="out" type="button" title="Sign out" aria-label="Sign out" style="color:var(--muted)"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
   </aside>
@@ -683,7 +692,7 @@ function copyTxt(t){return new Promise(res=>{const fb=()=>{try{const a=document.
 /* If anything ever throws, never leave the person on a blank screen. */
 window.addEventListener('error',()=>{setTimeout(()=>{const ld=document.querySelector('#ld');if(ld)ld.remove();
  const m=document.querySelector('#main'),a=document.querySelector('#app');
- if(a&&a.classList.contains('on')&&m&&!m.textContent.trim()){m.innerHTML='<div class="wrap" style="max-width:560px"><div class="card"><h2>Something went wrong.</h2><p class="muted" style="margin:8px 0 16px">Your saved data is still on this device. Reload to continue, or reset the saved demo data if it keeps happening.</p><button class="btn" id="fx1">Reload</button> <button class="btn ghost" id="fx2">Reset saved demo data</button></div></div>';
+ if(a&&a.classList.contains('on')&&m&&!m.textContent.trim()){m.innerHTML='<div class="wrap" style="max-width:560px"><div class="card"><h2>Something went wrong.</h2><p class="muted" style="margin:8px 0 16px">Reload to continue. If it keeps happening, you can clear NorthStep’s data from this device. A guest roadmap that isn’t in an account would be lost.</p><button class="btn" id="fx1">Reload</button> <button class="btn ghost" id="fx2">Clear data on this device</button></div></div>';
   document.querySelector('#fx1').onclick=()=>location.reload();
   document.querySelector('#fx2').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.indexOf('pb_')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}}},60)});
 const SH={xf:null,post:null,applying:false};
@@ -1313,24 +1322,6 @@ if(e.target.closest&&e.target.closest('.pop-p'))return;
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){const o=$('[data-pop][aria-expanded=true]');if(o){o.setAttribute('aria-expanded','false');const p=document.getElementById(o.dataset.pop);if(p)p.hidden=true;o.focus()}}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-crumb]')){e.preventDefault();go(e.target.dataset.crumb)}});
-/* Personal development (demo): fixed placeholder levels, no storage, no algorithm yet. */
-const PD_SKILLS=['Networking','Problem solving','Analytical thinking'];
-const PD_TIPS={
- tech:['Share one small project and ask a developer for feedback.','Break each bug into the smallest failing case before fixing it.','Read a metric or log and say what it tells you, in one sentence.'],
- design:['Show work in progress to one designer each week.','Write the problem a design solves before you open the tool.','Look at usage data or feedback and name one pattern.'],
- business:['Book one short chat a month with someone in a role you want.','Turn a vague goal into three testable questions.','Compare two numbers and explain the gap in plain words.'],
- health:['Join one professional group or ward-level forum.','Walk through a case: what is known, unknown, and the next safe step.','Check a claim against the source study before you accept it.'],
- research:['Email one author of a paper you liked with a specific question.','State your question so it could be proven wrong.','Re-run one analysis with a different method and compare.'],
- education:['Visit another teacher’s class or join a teaching community.','Plan from the learner’s mistake back to the lesson.','Look at one set of results and pick what to change first.']
-};
-function devInner(dom){
- const tips=PD_TIPS[dom]||PD_TIPS.tech;
- return `<div style="margin-top:6px">${PD_SKILLS.map((n,i)=>`<div class="pdr"><div class="grow"><b>${n}</b><br><small>${esc(tips[i])}</small></div><span class="tag n" tabindex="0" data-tip="Demo value. Not based on your answers yet." data-tip-end aria-label="${n}: Intermediate, demo value">Intermediate</span></div>`).join('')}</div>
- <p class="muted" style="margin-top:12px;font-size:.8125rem">These levels are placeholders. Later they will reflect your answers and progress.</p>`}
-function devCard(dom){
- return `<div class="card rise pd"><div class="pdh"><div class="grow"><h3 style="margin:0">Personal development ${popHelp('pdhelp','About personal development levels','Skills that help in any role. The levels shown are placeholders for now. Later they will come from your own answers and progress.')}</h3><small>Skills that help in every role</small></div><span class="tag n" tabindex="0" data-tip="Demo values. Not based on your answers yet." data-tip-end>Demo</span></div>${devInner(dom)}</div>`}
-function devFold(dom){
- return `<details class="card rise pd pdfold"><summary><span class="grow"><b>Personal development</b><br><small>Networking, problem solving and analytical thinking</small></span><span class="tag n">Demo</span></summary>${devInner(dom)}</details>`}
 /* Weeks still to go. The one source for Today, Roadmap and Polaris, so they always agree. */
 function weeksLeft(rep,r,ph){r=r||compute(rep.a);ph=ph||buildPhases(rep.a,r);const dn=rep.done||{},all=ph.reduce((q,p)=>q+p.w,0),left=ph.reduce((q,p,i)=>q+p.w*(1-p.s.filter((_,j)=>dn[i+'-'+j]).length/p.s.length),0);return all?Math.ceil(r.weeks*left/all-1e-9):0}
 const weeksDate=w=>new Date(Date.now()+w*7*864e5).toLocaleDateString(undefined,{month:'long',year:'numeric'});
@@ -1342,7 +1333,7 @@ function roadmapReport(m,rep){
  m.innerHTML=`<div class="wrap">
  <div class="noprint rise" style="margin-bottom:18px"><button class="link" id="bk">← All reports</button></div>
  <div class="card rise"><div class="hero"><div class="grow">
-  <h1>${esc(a.name||'Your')}${a.name?'’s':''} path into ${D.name}</h1>
+  <h1>${isDemo(rep)?'Example':esc(a.name||'Your')+(a.name?'’s':'')} path into ${D.name}</h1>
   <p class="muted">Focus: ${tr[0]} · ${a.hours||8} hours a week · Target: ${a.goal}. <span id="pace">${paceHTML()}</span>${(a.hours||8)<r.need*.9?` That is later than your ${a.goal} target. To meet it, plan for about <b style="color:var(--text)">${Math.ceil(r.need)} hours a week</b>.`:''}</p>
   <div class="noprint" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="pr">Save as PDF</button><button class="btn ghost" id="rt">Retake</button></div></div></div></div>
  <div class="grid" style="margin-top:18px">
@@ -1350,7 +1341,7 @@ function roadmapReport(m,rep){
    <div class="res" style="margin-top:12px">${D.roles.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
    <p style="margin-top:16px" class="muted">${D.day}</p>
    <h3 style="margin-top:22px">Things to watch for</h3><div style="margin-top:10px">${(a.blockers||[]).map(b=>`<div class="tip"><b>${b}</b>${BLOCK[b]}</div>`).join('')||(a.tp?'':'<small>You didn’t select any concerns.</small>')}${a.tp&&TPS[a.tp]?`<div class="tip"><b>Your study time: ${esc(a.tp.toLowerCase())}</b>${TPS[a.tp]}</div>`:''}</div></div></div>
- <div style="margin-top:18px">${devCard(a.domain)}</div>${pivotCard(a)}${acadCard(a,r)}<div class="sec rise">Your roadmap</div>
+ ${pivotCard(a)}${acadCard(a,r)}<div class="sec rise">Your roadmap</div>
  <div class="card rise" id="prog-sec" style="padding:18px 22px;margin-bottom:14px"><div class="row" style="padding:0;border:0"><b>Progress</b><div class="grow"><div class="bar" id="pgbar"><i id="pgb" data-w="0"></i></div></div><small id="pgt"></small></div></div>
  <div id="phases">${ph.map((p,i)=>`<div class="acc rise ${i===OI?'open':''}" data-p="${i}"><button aria-expanded="${i===OI}" aria-controls="ph-${i}"><span class="num">${i+1}</span><span class="grow"><b>${esc(p.t)}</b><br><small>~${p.w} week${p.w>1?'s':''} · ${p.s.length} steps</small></span>${svg('chev','chev')}</button>
   <div class="in" id="ph-${i}"><div><div class="pad">${p.s.map((s,j)=>`<button class="step ${rep.done[i+'-'+j]?'on':''}" role="checkbox" aria-checked="${!!rep.done[i+'-'+j]}" data-k="${i}-${j}"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>${esc(s)}</span></button>`).join('')}
@@ -1397,7 +1388,7 @@ VIEWS.settings=m=>{
   ${user.guest?'':'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Password</b><br><small>Use at least 10 characters.</small></div><button class="btn ghost sm" id="spw" type="button">Change</button></div><div class="sline" style="border-top:1px solid var(--line)"><div><b>Two-step sign-in</b><br><small>Ask for a code from an authenticator app when you sign in.</small></div><button class="btn ghost sm" id="smfa" type="button" disabled>…</button></div>'}</div>
  <div class="card rise" style="margin-top:18px"><h3>Account</h3><div class="sline"><div><b dir="auto" style="overflow-wrap:anywhere">${esc(user.name)}</b><br><small dir="auto" style="overflow-wrap:anywhere">${esc(user.email)}</small></div><button class="btn ghost" id="so">Sign out</button></div>
   ${user.guest?'<p style="margin-top:2px"><small>Guest data stays on this device and is erased after 10 days. Create a free account to keep your progress.</small></p>':'<div class="sline"><div><b>Download my data</b><br><small>Everything saved to your account, as a Word or PDF file.</small></div><div style="display:flex;gap:8px;flex:none"><button class="btn ghost sm" id="dl" type="button">Word (.docx)</button><button class="btn ghost sm" id="dlp" type="button">PDF</button></div></div><div class="err" id="dle" role="alert"></div>'}
-  ${user.guest?'<div class="sline" style="border-top:1px solid var(--line);margin-top:10px"><div><b>Reset demo data</b><br><small>Restore the sample reports</small></div><button class="btn ghost" id="rs">Reset</button></div>':''}
+  ${user.guest?'<div class="sline" style="border-top:1px solid var(--line);margin-top:10px"><div><b>Reset the example</b><br><small>Restore the sample reports</small></div><button class="btn ghost" id="rs">Reset</button></div>':''}
   <div class="sline" style="border-top:1px solid var(--line)"><div><b>Delete my account and data</b><br><small>${user.guest?'Removes everything saved for this guest on this device':'Permanently deletes your account and everything saved to it, and clears this device'}. You can sign up again afterwards.</small></div><button class="btn ghost" id="dz">Delete</button></div></div>
  <div class="card rise" style="margin-top:18px"><h3>Appearance</h3><small>Choose a theme, text size and how the app feels.</small><div style="margin-top:14px"></div><div class="presets" style="margin-top:14px">${Object.entries(PRESETS).map(([n,p])=>`<button class="preset" aria-pressed="false" data-p="${n}"><div class="sw" aria-hidden="true"><i style="background:${p.bg}"></i><i style="background:${p.surface}"></i><i style="background:${p.accent}"></i><i style="background:${p.sidebar}"></i></div>${n}</button>`).join('')}</div>
   <div class="sline" style="border-top:1px solid var(--line)"><div><b>Text size</b><br><small>Also follows your device’s text size setting</small></div><div class="seg" id="tsz" style="margin:0">${[['Default',1],['Large',1.15],['Larger',1.3]].map(([l,v])=>`<button type="button" data-ts="${v}" class="${theme.ts===v?'on':''}" aria-pressed="${theme.ts===v}">${l}</button>`).join('')}</div></div>
@@ -1407,7 +1398,7 @@ VIEWS.settings=m=>{
  <details class="card rise cust" style="margin-top:18px"><summary><span class="grow"><b>Custom colors</b><br><small>Fine-tune each color and the corner radius.</small></span></summary><div class="cgrid" style="margin-top:16px">
   ${C.map(([k,l])=>`<label class="cpick"><input type="color" data-k="${k}" value="${theme[k]}"><span><b>${l}</b><small id="h-${k}">${theme[k]}</small></span></label>`).join('')}</div>
   <div class="sline" style="margin-top:10px"><div><b>Corner radius</b><br><small>Rounder or sharper cards</small></div><input type="range" id="rad" aria-label="Corner radius" min="4" max="28" value="${theme.radius}" style="width:180px"></div></details>
- <div class="card rise" style="margin-top:18px"><h3>About NorthStep</h3><div class="sline"><div><b>How NorthStep stays honest</b><br><small>What is still a placeholder, and what is coming next.</small></div><button class="btn ghost" id="stt" type="button">Read</button></div>${user.guest?'':'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Send feedback</b><br><small>Report a problem or share an idea. We read every note.</small></div><button class="btn ghost" id="sfb" type="button">Write</button></div>'}${CFG.prepay?'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Pre-pay for early access</b><br><small>Hold your place in the closed beta.</small></div><button class="btn ghost" id="stp" type="button">Open</button></div>':''}</div>
+ <div class="card rise" style="margin-top:18px"><h3>About NorthStep</h3><div class="sline"><div><b>How NorthStep stays honest</b><br><small>What our results mean, and what happens to your data.</small></div><button class="btn ghost" id="stt" type="button">Read</button></div>${user.guest?'':'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Send feedback</b><br><small>Report a problem or share an idea. We read every note.</small></div><button class="btn ghost" id="sfb" type="button">Write</button></div>'}${CFG.prepay?'<div class="sline" style="border-top:1px solid var(--line)"><div><b>Pre-pay for early access</b><br><small>Hold your place in the closed beta.</small></div><button class="btn ghost" id="stp" type="button">Open</button></div>':''}</div>
 </div>`;
  const mark=()=>$$('.preset',m).forEach(b=>{const on=Object.keys(PRESETS[b.dataset.p]).every(k=>PRESETS[b.dataset.p][k]===theme[k]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});mark();
  $$('.preset',m).forEach(b=>b.onclick=()=>{Object.assign(theme,PRESETS[b.dataset.p]);applyTheme();$$('[data-k]',m).forEach(i=>{i.value=theme[i.dataset.k];$('#h-'+i.dataset.k).textContent=theme[i.dataset.k]});mark()});
@@ -1633,7 +1624,7 @@ VIEWS.pivot=m=>{
   const topt=DK.filter(d=>d!==f).map(d=>`<option value="${d}" ${d===t?'selected':''}>${DOMAINS[d].name}</option>`).join('');
   const note=x=>{const e=mp.ev[x];if(e&&e.n>=1)return esc(e.ev.slice(0,2).join(' · '));const rel=(REL[x]||[]).find(y=>mp.lv(y)>=2);return rel?'Related to your '+esc(rel):''};
   const hit=mp.solid.concat(mp.partial);
-  m.innerHTML=`<div class="wrap pv" style="max-width:860px"><div class="head rise"><h1>Pivot <span class="tag dm" style="vertical-align:middle">Demo data</span></h1><p>Change direction without losing what you’ve already learned.</p></div>
+  m.innerHTML=`<div class="wrap pv" style="max-width:860px"><div class="head rise"><h1>Pivot${isDemo(rep)?' <span class="tag dm" style="vertical-align:middle">Example</span>':''}</h1><p>Change direction without losing what you’ve already learned.</p></div>
   <div class="card rise"><div class="grid g2"><div class="field" style="margin:0"><label for="pvr">The roadmap I’m moving away from</label><select class="input" id="pvr">${ropt}</select></div><div class="field" style="margin:0"><label for="pvt">I want to move to</label><select class="input" id="pvt">${topt}</select></div></div></div>
   <div class="card rise" style="margin-top:18px"><h3>What carries over</h3><p class="muted" style="margin:6px 0 12px">Counted from ${mp.steps} completed step${mp.steps===1?'':'s'} and ${mp.answers} earlier answer${mp.answers===1?'':'s'} in “${esc(rep.title)}”. Two or more pieces of evidence carry over fully, one counts as partial.</p>
   ${mp.S.map(x=>`<span class="sk ${mp.solid.includes(x)?'c':mp.partial.includes(x)?'p':'n'}">${x} · ${mp.solid.includes(x)?'carries over':mp.partial.includes(x)?'partial':'new'}</span>`).join('')}
@@ -1725,7 +1716,7 @@ VIEWS.builder=(m,pre)=>{
  const st=[['About you','Background, time and budget'],['Your field','Questions written for the field you pick'],['Your plan','Phases and steps for your field']];
  const reused=B.prof?[['name','Name'],['edu','Education'],['status','Doing now'],['budget','Budget']].filter(x=>B.a[x[0]]!=null).map(x=>`<span class="sk c">${x[1]}: ${esc(B.a[x[0]])}</span>`).join('')+(B.a.acad&&!B.a.acad.none&&acadOn(B.a)?'<span class="sk c">Studies: added</span>':''):'';
  const lead=pr.pivot?`Your progress in ${DOMAINS[pr.pivot.from].name} is already counted. `:pr.nicheFit!=null?'Your niche result already sets your field and interests. ':'';
- const para=B.prof?`${lead}We’re reusing your saved details, so it’s just ${n} short questions about this path: your focus, what you’ve tried, your target date and your weekly hours.`:pr.from?`${lead}Answer a short set of questions about you once. We save them, so next time it’s only a few questions about the path.`:`About three minutes. Each answer decides what we ask next, so you only see questions that fit you. <span class="tag n">Rule-based now · AI-written questions coming soon</span>`;
+ const para=B.prof?`${lead}We’re reusing your saved details, so it’s just ${n} short questions about this path: your focus, what you’ve tried, your target date and your weekly hours.`:pr.from?`${lead}Answer a short set of questions about you once. We save them, so next time it’s only a few questions about the path.`:`About three minutes. Each answer decides what we ask next, so you only see questions that fit you.`;
  m.innerHTML=`<div class="wrap"><div class="stage"><div class="card rise" style="padding:38px"><div class="ico">${svg('route')}</div><h1 style="font-size:1.875rem">${pr.from&&dom?`Let’s build your ${dom} roadmap.`:'Let’s map your path.'}</h1>
  <p class="muted" style="margin:12px 0 22px">${para}</p>
  ${dr?`<div class="tip"><b>You left a roadmap unfinished</b>Pick up where you stopped, or start fresh.<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="rsm">Resume</button><button class="link" id="rsx" type="button">Start over</button></div></div>`:''}
@@ -1749,7 +1740,7 @@ VIEWS.discover=m=>{
  <div class="grid g3">${[['Scenarios','Everyday situations instead of “what do you want to do?”'],['Result clarity','How clearly one field stands out.'],['Adaptive follow-up','If two fields are close, we add tie-break scenarios. If Technology & AI wins, 9 more questions pick your software path.']].map(x=>`<div class="tip" style="margin:0"><b style="display:block">${x[0]}</b>${x[1]}</div>`).join('')}</div>
  <div class="sec" style="margin:22px 0 10px">Fields we compare</div>${DK.map(k=>`<span class="sk c">${DOMAINS[k].name}</span>`).join('')}
  ${dn?`<div class="tip" style="margin-top:18px"><b>You left a niche check unfinished</b>${dn.picks.length} of ${NQ.length} answered.<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="nrs">Resume</button><button class="link" id="nrx" type="button">Start over</button></div></div>`:''}
- <div style="margin-top:22px"><button class="btn" id="ns">Begin</button><span class="tag n" style="margin-left:12px">AI-generated scenarios · coming soon</span></div></div></div></div>`;
+ <div style="margin-top:22px"><button class="btn" id="ns">Begin</button></div></div></div></div>`;
  const stageN=()=>{m.innerHTML=`<div class="wrap"><div class="stage"><div class="prog"><span id="bs"></span><span id="bp"></span></div><div class="bar"><i id="bf"></i></div><div id="qc"></div></div></div>`};
  $('#ns').onclick=()=>{LS.del('draft_n');N={i:0,picks:[],extra:[]};stageN();drawN(1)};
  const nrs=$('#nrs');if(nrs){nrs.onclick=()=>{N={i:dn.i,picks:dn.picks,extra:[]};stageN();drawN(1)};$('#nrx').onclick=()=>{LS.del('draft_n');VIEWS.discover(m);reveal(m)}}
@@ -1800,7 +1791,7 @@ VIEWS.home=m=>{
  const paid=cleanPay(LS.get('pay',null)),hid=+LS.get('payHide',0)||0,showPay=!paid&&Date.now()-hid>7*864e5;
  const payBar=!CFG.prepay?'':paid?`<div class="card rise" style="padding:14px 20px;margin-bottom:18px"><div class="rrow"><span class="grow">Closed beta pre-pay: <b>${PSTAT[paid.status]||'Recorded'}</b> · ${esc(paid.id)}</span><button class="link" data-go="pay" type="button">View</button></div></div>`
   :showPay?`<div class="card rise" style="padding:16px 20px;margin-bottom:18px;background:var(--soft)"><div class="rrow"><div class="grow"><b>Hold your place for $${CFG.price}</b><br><small>Pre-pay to help decide what we build first. Credited toward your first full roadmap.</small></div><button class="btn" data-go="pay" type="button">Reserve my spot</button><button class="link" id="phx" type="button">Not now</button></div></div>`:'';
- m.innerHTML=`<div class="wrap"><div class="head rise"><h1>${esc(g)}</h1><p>${rep?`${DOMAINS[rep.a.domain].name} · ${ns?`phase ${ns.i+1} of ${ns.n}`:'all phases complete'} · ${prog}% complete`:'Build a roadmap or take the Niche Finder to get started.'}${me().guest&&rep&&isDemo(rep)?' <span class="tag dm">Demo data</span>':''}</p></div>
+ m.innerHTML=`<div class="wrap"><div class="head rise"><h1>${esc(g)}</h1><p>${rep?`${DOMAINS[rep.a.domain].name} · ${ns?`phase ${ns.i+1} of ${ns.n}`:'all phases complete'} · ${prog}% complete`:'Build a roadmap or take the Niche Finder to get started.'}${me().guest&&rep&&isDemo(rep)?' <span class="tag dm">Example</span>':''}</p></div>
  <div class="stack"><div id="ckp"></div>
  ${payBar}
  ${rep?pathRow(rm)+journeyCard(rep,r,pst,wkLeft,totS,doneS):''}
@@ -1809,8 +1800,7 @@ VIEWS.home=m=>{
   ${upNext.length?`<div><h4>Up next</h4><ol class="nsl">${upNext.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:`<div><h4>Up next</h4><p>${nextPh?'This is the last step of the phase. Next phase: '+esc(nextPh.t)+'.':'This is the last step of your roadmap.'}</p></div>`}
   ${SHOW_SRC&&ns.ph.r&&ns.ph.r.length?`<div><h4>Resources for this phase</h4><div class="res">${ns.ph.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div>`:''}</div></details>`:rep?'<h2>Every step is complete.</h2><p class="muted" style="margin:8px 0 16px">Explore a pivot to a new path.</p><button class="btn" data-go="pivot">Explore a pivot</button>':'<h2>You have no roadmap yet.</h2><p class="muted" style="margin:8px 0 16px">Answer a few questions and NorthStep will plan your first phase.</p><div class="nsa"><button class="btn" data-go="builder">Build a roadmap</button>'+(user.guest?'<button class="link" id="exr" type="button">See an example first</button>':'')+'</div>'}</div>
  ${rep?doneCard(rep,phs,doneS)+badgeCard(pst,doneS):''}</div>
- <div class="grid"><div class="card rise"><h3>Practice days</h3><p class="muted" id="dc" style="margin:4px 0 14px">${days.filter(Boolean).length} of 5 days this week. Tap each day you practiced.</p><div class="days">${['M','T','W','T','F','S','S'].map((d,i)=>`<button data-d="${i}" aria-pressed="${!!days[i]}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]}" class="${days[i]?'on':''}">${d}</button>`).join('')}</div></div></div>
- ${rep?devFold(rep.a.domain):''}</div></div>`;
+ <div class="grid"><div class="card rise"><h3>Practice days</h3><p class="muted" id="dc" style="margin:4px 0 14px">${days.filter(Boolean).length} of 5 days this week. Tap each day you practiced.</p><div class="days">${['M','T','W','T','F','S','S'].map((d,i)=>`<button data-d="${i}" aria-pressed="${!!days[i]}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]}" class="${days[i]?'on':''}">${d}</button>`).join('')}</div></div></div></div></div>`;
  const ex=$('#exr',m);if(ex)ex.onclick=()=>{saveReports(reports().concat(seeds()));go('roadmap')};
  $$('[data-go]',m).forEach(e=>e.onclick=()=>go(e.dataset.go));
  $$('[data-prog]',m).forEach(e=>e.onclick=jumpProg);$$('[data-ph]',m).forEach(e=>e.onclick=()=>jumpPhase(rep.id,+e.dataset.ph));$$('[data-rm]',m).forEach(e=>e.onclick=()=>go('roadmap',e.dataset.rm));
@@ -1883,12 +1873,10 @@ VIEWS.pay=m=>{
 };
 /* ================= v4: Trust ================= */
 VIEWS.trust=m=>{
- const roadmap=[['Adaptive AI questions','Next question chosen by a model from your earlier answers','Rule-based now','Planned'],['Accounts and sync','Same journey on every device','Sign-in and syncing are working','Live'],['Course discounts','Partner prices, always disclosed','Neutrality to be solved first','On hold'],['Payments and invoices','Real checkout with receipts','Provider not chosen','Planned']];
- m.innerHTML=`<div class="wrap" style="max-width:860px">${crumbs([['Settings','settings'],['How NorthStep stays honest','']])}<div class="head rise"><h1>How NorthStep stays honest</h1><p>What is still a stand-in, and what is coming.</p></div>
+ m.innerHTML=`<div class="wrap" style="max-width:860px">${crumbs([['Settings','settings'],['How NorthStep stays honest','']])}<div class="head rise"><h1>How NorthStep stays honest</h1><p>What our results mean, and what happens to your data.</p></div>
  <div class="grid g2"><div class="card rise"><div class="ico">${svg('compass')}</div><h3>What result clarity means</h3><p class="muted">The niche finder shows how clearly your answers point one way. A high number is a clear result, not a better fit.</p></div>
- <div class="card rise"><div class="ico">${svg('shield')}</div><h3>Demo data</h3><p class="muted">Anything tagged “Demo data” is a stand-in. Real datasets and the finished algorithm will replace it without changing how the app works.</p></div></div>
- <div class="sec">Neutrality and privacy</div><div class="card rise"><div class="row"><span class="grow">For ages 16 and over</span></div><div class="row"><span class="grow">Signed-in answers, progress and any academic details you add are saved to your account. Guest data stays in your browser.</span></div><div class="row"><span class="grow">Anything tagged Demo data is a stand-in</span></div></div>
- <div class="sec">What’s coming</div><div class="card rise">${roadmap.map(x=>`<div class="row"><div class="grow"><b>${x[0]}</b><br><small>${x[1]} · Today: ${x[2]}</small></div><span class="tag n">${x[3]}</span></div>`).join('')}</div></div>`;
+ <div class="card rise"><div class="ico">${svg('shield')}</div><h3>Dates are estimates</h3><p class="muted">The weeks and months in your roadmap come from your weekly hours. They are a guide, not a promise of a job or a salary.</p></div></div>
+ <div class="sec">Neutrality and privacy</div><div class="card rise"><div class="row"><span class="grow">For ages 16 and over</span></div><div class="row"><span class="grow">Signed-in answers, progress and any academic details you add are saved to your account. Guest data stays in your browser.</span></div><div class="row"><span class="grow">Anything tagged “Example” is a sample, not your own result.</span></div></div></div>`;
 };
 /* Pre-pay and Trust are reached from Today, Settings and the fit indicator, so they get a Back link */
 function backBar(m,def){const w=$('.wrap',m);if(!w)return;const p=prevV&&prevV.v&&prevV.v!=='pay'&&prevV.v!=='trust'?prevV:def;
@@ -1900,7 +1888,7 @@ const summary=r=>r.type==='roadmap'?`${r.title}: ${progressOf(r)}% complete.`:`$
 let RPG=0;
 VIEWS.reports=m=>{
  const all=reports(),list=RF==='all'?all:all.filter(r=>r.type===RF),PER=6,pages=Math.max(1,Math.ceil(list.length/PER)),pg=Math.min(RPG,pages-1),show=list.slice(pg*PER,pg*PER+PER),loading=cloudOn()&&!smeta().pulled&&!all.length&&!(SYNC.fail>=1),rm=all.filter(r=>r.type==='roadmap'),steps=rm.reduce((s,r)=>s+Object.keys(r.done||{}).length,0);
- m.innerHTML=`<div class="wrap"><div class="head rise"><h1>Reports</h1><p>${me().guest?'Everything you’ve generated, saved on this device.':'Everything you’ve generated, saved to your account.'}${me().guest&&all.some(isDemo)?' <span class="tag dm">Demo data</span>':''}</p></div>
+ m.innerHTML=`<div class="wrap"><div class="head rise"><h1>Reports</h1><p>${me().guest?'Everything you’ve generated, saved on this device.':'Everything you’ve generated, saved to your account.'}${me().guest&&all.some(isDemo)?' <span class="tag dm">Example</span>':''}</p></div>
  <div class="grid g3 k3"><div class="card rise stat"><b>${all.length}</b><small>reports</small></div><div class="card rise stat"><b>${steps}</b><small>steps completed</small></div><div class="card rise stat"><b>${all.filter(r=>r.type==='niche').length}</b><small>niche analyses</small></div></div>
  <div class="seg" style="margin-top:20px" id="rf">${[['all','All'],['roadmap','Roadmaps'],['niche','Niche analyses']].map(x=>`<button data-f="${x[0]}" class="${RF===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
  ${loading?(window.__skel=1,skelCards(3)):list.length?`<div class="grid">${show.map(r=>`<div class="card lift rise" data-open="${r.id}"><div class="row rrow" style="padding:0;border:0"><div class="ico" style="margin:0">${svg(r.type==='roadmap'?'route':'compass')}</div><div class="grow"><button type="button" class="rlink"><b style="font-size:1rem">${esc(r.title)}</b><br><small>${r.type==='roadmap'?'Roadmap':'Niche analysis'} · ${fmt(r.created)}</small></button></div>${r.type==='roadmap'?'':`${levelTag(r.score,r.type)}${r.type==='roadmap'?'<span class="tag n">Preview</span>':''}<b class="rpct" aria-label="${r.score} percent ${r.type==='roadmap'?'fit':'clarity'}">${r.score}%</b>`}<span class="racts"><button class="link" data-copy="${r.id}">Copy</button><button class="link" data-del="${r.id}" aria-label="Delete ${esc(r.title)}" style="color:var(--muted)">Delete</button></span></div>${r.type==='roadmap'?`<div class="bar" style="margin-top:14px"><i data-w="${progressOf(r)}"></i></div><small>${progressOf(r)}% complete</small>`:''}</div>`).join('')}</div>${pages>1?`<nav class="pager" aria-label="Pages of reports"><button class="btn ghost sm" id="pgp" type="button" ${pg===0?'disabled':''}>Previous</button><small aria-live="polite">Page ${pg+1} of ${pages}</small><button class="btn ghost sm" id="pgn" type="button" ${pg>=pages-1?'disabled':''}>Next</button></nav>`:''}`:RF==='all'?emptyState('file','No reports yet','Build a roadmap or take the Niche Finder and it will show up here.','Build a roadmap','builder'):emptyState('compass','Nothing in this filter','Try another filter, or create a new one.','Show all','reports')}</div>`;
@@ -2777,7 +2765,7 @@ function buildItems(){
  add({t:'New roadmap',s:'Answer a few questions for a phased plan',k:'Action',ic:'route',kw:'build create generate start roadmap',w:2,top:1,f:()=>nav('builder')});
  add({t:'Find my niche',s:'Short scenarios that show which field stands out',k:'Action',ic:'compass',kw:'niche finder discover not sure quiz scenarios',w:2,top:1,f:()=>nav('discover')});
  add({t:'Ask Polaris',s:'Questions about your roadmap and progress',k:'Assistant',ic:'chat',kw:'help chat ask question bot helper',w:2,top:1,f:()=>openBot()});
- add({t:'How NorthStep stays honest',s:'What the numbers mean and what is still a stand-in',k:'Go to',ic:'shield',kw:'trust honest stand-in demo data',f:()=>nav('trust')});
+ add({t:'How NorthStep stays honest',s:'What our results mean, and what happens to your data',k:'Go to',ic:'shield',kw:'trust honest stand-in demo data',f:()=>nav('trust')});
  add({t:'Switch light or dark theme',s:'Appearance',k:'Action',ic:isDark()?'sun':'moon',kw:'theme dark light mode appearance night',top:1,f:()=>{Object.assign(theme,PRESETS[isDark()?'Mist':'Midnight']);applyTheme()}});
  add({t:'Send feedback',s:'Tell us what broke or what you wish it did',k:'Action',ic:'mail',kw:'feedback bug idea report problem',top:1,f:()=>openFeedback()});
  [['Change your name','name profile'],['Change your password','password security'],['Two-step sign-in','two step 2fa authenticator mfa security'],['Export or print your data','export download pdf word data'],['Calm mode','calm animations motion reduce'],['Sound effects','sound volume mute audio']].forEach(x=>add({t:x[0],s:'Settings',k:'Setting',ic:'gear',kw:x[1],f:()=>nav('settings')}));
@@ -2894,7 +2882,7 @@ function answer(raw){
  case 'bias':return {h:P('Your roadmap is built from your interests, field of study, time, experience and budget. It doesn’t use your gender, caste, religion, race or disability, and I won’t rank careers by who someone is.','If someone told you a path isn’t for “people like you”, that’s an opinion, not a measurement.')};
  case 'money':{const roles=c.D?c.D.roles.slice(0,3).join(', '):'';
   return {h:P('I can’t promise a job or a salary, and neither can NorthStep. Pay depends on the country, city, employer, your experience and the market at the time.','For real numbers, use official sources. US: '+LNK('https://www.bls.gov/ooh/','BLS Occupational Outlook Handbook')+' and '+LNK('https://www.onetonline.org/','O*NET OnLine')+'. India: '+LNK('https://ncs.gov.in/','National Career Service')+' and the '+LNK('https://mospi.gov.in/','Periodic Labour Force Survey')+'.',roles?'Search those sites for roles like '+esc(roles)+'.':'','What I can help with is the part you control: what to learn next and whether your plan fits your time.'),a:c.ns?[act('Show my next step',()=>openBot('what is my next step'))]:START()}}
- case 'price':return {h:P('NorthStep has no payments in the closed beta, and pricing isn’t final. Nothing here will charge you.')};
+ case 'price':return {h:P('NorthStep is free to use right now, and nothing here will charge you. Pricing isn’t final yet.')};
  case 'fitscore':return {h:P('NorthStep doesn’t show a fit score. What it gives you is a phased roadmap, your next step and your progress.','If you’re unsure about a path, the Niche Finder shows how clearly your answers point to a field.'),a:c.rep?[act('Open my roadmap',()=>nav('roadmap',c.rep.id))]:START()};
  case 'quiz':return {h:P('After every two phases of your roadmap there is a short practice quiz of about 5 questions, based on what those phases cover. You can try one early, even before you finish the phases.','Only you see your results. It\u2019s a practice check, not an exam or certificate.',guest()?'Quizzes are part of a free account.':''),a:guest()?[]:[act('Open quizzes',()=>nav('quiz'))]};
  case 'low':{const days=getDays().filter(Boolean).length;
