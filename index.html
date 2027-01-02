@@ -234,7 +234,7 @@ main.out{opacity:0;transform:translateY(8px)}
 .card.lift{cursor:pointer}
 .card.lift:hover{transform:translateY(-4px);box-shadow:0 18px 40px -22px color-mix(in srgb,var(--text) 40%,transparent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
 .card h3{margin-bottom:6px}
-.ico{width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center;margin-bottom:16px}
+.ico{width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--ink-accent);display:grid;place-items:center;margin-bottom:16px}
 .ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .stat b{font-family:var(--serif);font-size:2.125rem;font-weight:500;display:block;line-height:1.1}
 .stat small{font-size:0.8125rem}
@@ -317,7 +317,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:6px}
 .step span{transition:color .3s}.step.on span{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}
 .res{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .rl{list-style:none;margin:0;padding:0}.rl li{padding:7px 0;overflow-wrap:anywhere}.rl small,.od{display:block;color:var(--muted);margin-top:2px}.rl .link{text-align:left;min-height:28px}
-#main .rl a,#main .srg small a,#cert-card a,#res-card small a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#main .rl a,#main .srg small a,#cert-card a,#res-card small a{color:var(--ink-accent);text-decoration:underline;text-underline-offset:3px}
 .srg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 28px;margin-top:16px}.srg h4{font-size:0.9375rem;margin-bottom:4px}
 .fx{border-top:1px solid var(--line)}.fx:last-of-type{border-bottom:1px solid var(--line)}.fx summary{padding:13px 2px;cursor:pointer;font-weight:500}.fx .srg{margin:2px 0 18px}
 .tip{padding:14px 16px;border-radius:12px;background:var(--soft);font-size:0.875rem;margin-bottom:10px}
@@ -379,7 +379,7 @@ select.input{appearance:auto}.big{font-family:var(--serif);font-size:2.875rem;li
 @media(min-width:861px){body.signed #thm2{display:none}}
 .input,select.input{color:var(--text);background:var(--surface)}select.input option{background:var(--surface);color:var(--text)}
 .nomo #app.on{opacity:1!important}.nomo .rise{opacity:1!important;transform:none!important}
-.ck{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}.ck svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ck{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--ink-accent);display:grid;place-items:center;flex:none}.ck svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn svg{width:18px;height:18px;flex:none}
 .pv small{display:block}
 .steps{display:flex;gap:18px;margin-bottom:22px;flex-wrap:wrap}.stp{display:flex;align-items:center;gap:8px;font-size:0.8438rem;color:var(--muted)}.stp b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ctl);font-size:0.75rem}.stp.on{color:var(--text)}.stp.on b{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.stp.done b{background:var(--soft);color:var(--accent);border-color:var(--accent)}
@@ -476,7 +476,7 @@ body:not(.guest) .gdm,body:not(.hasdemo) .gdm{display:none!important}
 .qk-l{list-style:none;overflow-y:auto;padding:6px;margin:0;flex:1}
 .qk-o{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
 .qk-o[aria-selected=true]{background:var(--soft)}
-.qk-ic{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.qk-ic{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--ink-accent);display:grid;place-items:center;flex:none}
 .qk-ic svg{width:17px;height:17px}
 .qk-tx{flex:1;min-width:0}
 .qk-tx b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -551,29 +551,64 @@ body.signed h1{font-weight:600;letter-spacing:-.02em}body.signed :is(h2,h3){font
 }
 @media(min-width:861px) and (max-width:1120px){aside .me .mt,aside .asd #fdb{display:none}}
 @media(min-width:861px) and (max-width:960px){aside{padding-left:18px;padding-right:18px;gap:4px 0}aside .sbt{font-size:1.3125rem;margin-right:4px}aside .nav{padding:9px 7px;font-size:.8125rem}aside .nav[data-v].on::before{left:7px;right:7px}aside .asd{margin-left:0}}
-.pw{display:flex;gap:12px;flex-wrap:wrap}.pw button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-height:60px;max-width:100%;transition:border-color .25s}.pw button:hover{border-color:var(--ctl)}.pw .cur{border-color:var(--ctl)}
-.pw svg{width:22px;height:22px;flex:none}.pw b{font-weight:500;display:block;line-height:1.3}.pw small{display:block;font-size:.75rem;line-height:1.3}.pw .tag{flex:none}.pw .cur .tag{background:var(--accent);color:var(--on-accent)}.pw .add svg{color:var(--ink-accent)}
-.jn .jh{display:flex;justify-content:space-between;align-items:baseline;gap:6px 18px;flex-wrap:wrap;margin-bottom:22px}.jn .jh h2{font-size:1.125rem}.jn .jh p{color:var(--muted);font-size:.875rem;display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
-.jl{list-style:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));position:relative}
-.jl::before,.jl::after{content:"";position:absolute;left:0;bottom:39.5px;height:3px;border-radius:3px;background:var(--ctl);width:100%}.jl::after{background:var(--accent);width:var(--p)}
-.jl button{display:grid;grid-template-rows:1fr auto 26px 28px;justify-items:center;width:100%;height:100%;text-align:center;padding:0 6px;border-radius:12px;position:relative;z-index:1}
-.jl .jt{align-self:end;font-size:.875rem;line-height:1.3;font-weight:500;overflow-wrap:anywhere}.jl button:hover .jt{text-decoration:underline}
-.jl .ji{width:58px;height:40px;border-radius:9px;margin:9px 0 0;display:grid;place-items:center;background:var(--soft);color:var(--ink-accent);position:relative;margin-bottom:14px}.jl .ji::after{content:"";position:absolute;left:50%;top:100%;height:16px;border-left:1.5px solid var(--ctl)}.jl .ji svg{width:20px;height:20px}
-.jl .jd{width:22px;height:22px;border-radius:50%;background:var(--ctl);border:6px solid var(--surface);display:grid;place-items:center;align-self:center;color:var(--on-accent)}.jl .jd svg{width:14px;height:14px;stroke-width:3}
-.jl .dn .jd,.jl .now .jd{background:var(--accent);border-width:0}.jl .now .jd{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 28%,var(--surface))}.jl .now .jd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-accent)}.jl .now .ji{background:var(--accent);color:var(--on-accent)}
-.jl .jw{font-size:.75rem;color:var(--muted);align-self:end}
-.gj{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr)}
-.ch{display:flex;align-items:center;gap:10px;margin-bottom:14px}.card .ch h2{font-size:1.125rem;flex:1;min-width:0}.ch .ck{background:var(--accent);color:var(--on-accent)}.ch small{flex:none}
-.cl{list-style:none;display:grid}.cl li{padding:11px 0;border-top:1px solid var(--line)}.cl li:first-child{border-top:0;padding-top:0}.cl b{font-weight:500;display:block;font-size:.9063rem;line-height:1.45}.cl small{font-size:.75rem}
-.bg{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;text-align:center}.bg li{font-size:.75rem;line-height:1.3;color:var(--muted);min-width:0;overflow-wrap:anywhere}.bg svg{display:block;width:58px;height:58px;margin:0 auto 6px;overflow:visible}
+/* icon buttons in the top bar share one size */
+@media(min-width:861px){
+ aside{padding-top:0;padding-bottom:0;min-height:64px}aside .nav[data-v]{align-self:stretch;min-height:64px;border-radius:0}aside .nav[data-v].on::before{bottom:-1px;height:3px;border-radius:3px 3px 0 0}aside .nav:focus-visible{outline-offset:-4px;border-radius:10px}
+ aside .asd .thm,aside .qk-nav,aside #out{width:38px;height:38px;min-width:38px;padding:0;border:0;border-radius:10px;background:none;display:grid;place-items:center;color:var(--muted)}aside #fdb{display:inline-flex;align-items:center;gap:8px;height:38px;border-radius:10px;padding:0 10px!important}aside #fdb svg{width:19px;height:19px;flex:none}
+ aside :is(.thm,.qk-nav,#out,#fdb):hover{background:var(--soft);color:var(--text);transform:none;text-decoration:none}aside .me{gap:4px;padding-left:8px;border-left:1px solid var(--line);border-radius:0}aside .meb{margin:0;padding:3px 6px 3px 2px}
+ .nav.due::after{top:18px}
+}
+@media(min-width:861px) and (max-width:1180px){aside #fdb span{display:none}aside #fdb{width:38px;padding:0!important;justify-content:center}}
+@media(min-width:861px) and (max-width:1120px){aside .asd #fdb{display:inline-flex}}
+@media(min-width:861px) and (max-width:960px){aside .asd{gap:0!important;padding:0!important}aside .asd .thm,aside .qk-nav,aside #out,aside #fdb{width:32px;height:38px;min-width:32px}aside .me{gap:2px;padding-left:5px}aside .sbt{font-size:1.1875rem}aside .nav[data-v]{padding-left:6px;padding-right:6px}}
+@media(max-width:860px){aside .nav.on{background:none;box-shadow:none}aside .nav.on svg{color:var(--on-accent);background:var(--accent);box-shadow:0 0 0 1px var(--accent);border-radius:99px;width:44px;padding:3px 0;height:25px}aside .nav svg{height:25px;padding:3px 0;width:44px}}
+/* dark surfaces: clear card edges and one faint tint behind the top of the page */
+.dk{--line:color-mix(in srgb,var(--text) 10%,var(--surface));--muted:color-mix(in srgb,var(--text) 66%,var(--bg))}
+.dk .brand .mk,.dk .logo i{color:var(--ink-accent)}
+.dk body.signed #app{background:radial-gradient(760px 420px at 12% -120px,color-mix(in srgb,var(--accent) 15%,transparent),transparent) no-repeat}
+@media(min-width:861px){.dk aside{background:none}}
+/* Today */
+.td{--gap:18px}.hm{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:22px}.hm .head{margin:0;flex:1 1 320px;min-width:0}.hm h1{font-size:1.875rem}
+.hg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.hg>svg{width:18px;height:18px;color:var(--ink-accent);flex:none}.hg b{color:var(--text);font-weight:600}.hg>span+span:not(.tag){padding-left:11px;border-left:1px solid var(--ctl);line-height:1.2}
+.pw{display:flex;gap:10px;flex-wrap:wrap}.pw button{display:flex;align-items:center;gap:11px;text-align:left;padding:9px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-height:54px;max-width:100%;transition:border-color .2s,background .2s}.pw button:hover{border-color:var(--ctl);background:var(--soft)}.pw .cur{border-color:var(--ctl)}
+.pw svg{width:20px;height:20px;flex:none;color:var(--ink-accent)}.pw b{font-weight:500;display:block;line-height:1.3;font-size:.9063rem}.pw small{display:block;font-size:.75rem;line-height:1.3}.pw .tag{flex:none}.pw .cur .tag{background:var(--accent);color:var(--on-accent)}.pw .add{background:none;border-style:dashed;border-color:var(--ctl)}
+.td :is(.ch,.jh) h2{font-size:1.0625rem}.td .ch{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}.td .ch h2{flex:1;min-width:0}.td .ch small{flex:none;font-size:.8125rem}
+.jn{padding:22px 24px 20px}.jh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 18px;flex-wrap:wrap;margin-bottom:10px}.jh p{color:var(--muted);font-size:.875rem;display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+.jl{list-style:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));position:relative;isolation:isolate}
+.jl li{position:relative;min-width:0;--nd:44px;--by:22px}
+.jl li>*{display:grid;grid-template-rows:72px var(--nd) minmax(54px,auto);justify-items:center;width:100%;height:100%;text-align:center;padding:12px 8px;position:relative;z-index:1;border-radius:14px}
+.jl li::after{content:"";position:absolute;z-index:0;top:calc(84px + var(--by) - 1.5px);left:50%;width:100%;height:3px;background:linear-gradient(90deg,var(--accent) var(--f),color-mix(in srgb,var(--ctl) 55%,var(--surface)) var(--f))}
+.jl li:last-child::after{display:none}
+.jl .now::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:14px;background:var(--soft);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--surface))}.jl button.now::before{display:none}
+.jl .jt{align-self:end;padding-bottom:12px;max-width:100%;line-height:1.3;overflow-wrap:anywhere}.jl .jt b{display:block;font-weight:600;font-size:.9375rem}.jl .jt small{display:block;font-size:.75rem}.jl button:hover .jt b{text-decoration:underline}
+.jl .jy{display:inline-block;font-style:normal;font-size:.6875rem;font-weight:600;line-height:1;padding:4px 8px;border-radius:99px;background:var(--accent);color:var(--on-accent);margin-bottom:6px}
+.jl .jd{width:var(--nd);height:var(--nd);border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1.5px solid var(--ctl);color:var(--muted);transition:border-color .2s,color .2s}.jl .jd svg{width:20px;height:20px}.jl button:hover .jd{border-color:var(--ink-accent)}
+.jl .dn .jd,.jl .now .jd{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.jl .dn .jd svg{stroke-width:2.6}.jl .now .jd{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 30%,var(--surface))}
+.jl .jw{padding-top:12px;line-height:1.35}.jl .jw b{display:block;font-weight:500;font-size:.8125rem}.jl .jw small{display:block;font-size:.75rem}
+.jp .jl li>*{grid-template-rows:42px var(--nd) minmax(30px,auto)}.jp .jl li::after{top:calc(54px + var(--by) - 1.5px)}
+.gj{grid-template-columns:minmax(0,1.62fr) minmax(0,1fr)}.g0{align-items:stretch}
+.nx{display:flex;flex-direction:column;align-items:flex-start;padding:28px;border-color:color-mix(in srgb,var(--accent) 50%,var(--surface));background:linear-gradient(120deg,var(--soft),var(--surface) 62%)}
+.nx-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nx-e{font-size:.875rem;font-weight:600;color:var(--ink-accent)}.nx .nst{margin:10px 0 0;font-size:1.75rem;line-height:1.22;letter-spacing:-.015em;text-wrap:balance}.nx-n{margin-top:10px;color:var(--muted);max-width:58ch}
+.nx-m{list-style:none;display:flex;flex-wrap:wrap;gap:14px 30px;margin:22px 0 24px}.nx-m li{display:flex;gap:10px;align-items:center}.nx-m svg{width:20px;height:20px;color:var(--ink-accent);flex:none}.nx-m small{display:block;font-size:.75rem;line-height:1.3}.nx-m b{display:block;font-weight:500;font-size:.875rem;line-height:1.35}
+.nx .nsa{gap:12px}.nx .nx-n+.nsa{margin-top:24px}.nx .nsa .btn{min-height:46px}.nx .nsa svg{width:18px;height:18px;stroke-width:2.4}.nx .nsdet{width:100%;margin-top:auto}.nx .nsa+.nsdet{border-top:0;padding-top:22px}.nx .nsdet summary{border-top:1px solid var(--line)}.nx .nsx h3{font:500 .8125rem/1.4 Inter,system-ui,sans-serif;letter-spacing:0;color:var(--muted);margin-bottom:4px}
+.nf{display:flex;flex-direction:column;align-items:flex-start}.nf h2{font-size:1.1875rem}.nf .muted{margin:8px 0 20px}.nf .btn{margin-top:auto}
+.cl{list-style:none;display:grid;gap:14px}.cl li{display:flex;gap:12px;align-items:flex-start;min-width:0}.cl li>span:last-child{min-width:0;overflow-wrap:anywhere}.cl .ck{width:22px;height:22px;background:var(--accent);color:var(--on-accent);margin-top:1px}.cl .ck svg{width:12px;height:12px;stroke-width:3}.cl b{font-weight:500;display:block;font-size:.9063rem;line-height:1.4}.cl small{font-size:.75rem}.dc .link{margin-top:14px}
+.dz{display:grid;justify-items:start;gap:6px}.dz ul{list-style:none;width:100%;display:grid;gap:14px;margin:2px 0 16px}.dz li{display:flex;align-items:center;gap:12px}.dz li:nth-child(2){opacity:.66}.dz li:nth-child(3){opacity:.36}.dz i{width:22px;height:22px;border-radius:50%;border:1.5px dashed var(--ctl);flex:none}.dz li span{height:8px;border-radius:4px;background:var(--line);width:72%}.dz li:nth-child(2) span{width:54%}.dz li:nth-child(3) span{width:63%}.dz b{font-weight:600;font-size:.9375rem}.dz p{color:var(--muted);font-size:.875rem}
+.td section{container-type:inline-size}.bg{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 6px;text-align:center}.bg li{font-size:.75rem;line-height:1.3;color:var(--muted);min-width:0;overflow-wrap:anywhere}.bg svg{display:block;width:50px;height:50px;margin:0 auto 7px;overflow:visible}
 .bg .m1{fill:none;stroke:var(--ctl);stroke-width:1.6;stroke-dasharray:3 3}.bg .m2{fill:none}.bg .m3{fill:none;stroke:var(--ctl);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.bg .got{color:var(--text)}.bg .got .m1{fill:var(--accent);stroke:none}.bg .got .m2{stroke:var(--on-accent);stroke-width:1.4;opacity:.75}.bg .got .m3{stroke:var(--on-accent)}
-@media(min-width:861px) and (max-width:1060px){.gj{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.gj>:last-child{grid-column:1/-1}.gj .bg{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-width:860px){
- .gj{grid-template-columns:minmax(0,1fr)}.jn .jh{margin-bottom:6px}.pw{gap:10px}.pw button{flex:1 1 100%}.pw button>span:first-of-type{flex:1;min-width:0}
- .jl{grid-template-columns:minmax(0,1fr)}.jl::before,.jl::after{left:10px;top:22px;bottom:22px;width:3px;height:auto}.jl::after{bottom:auto;height:calc((100% - 44px)*var(--pv))}
- .jl button{grid-template-columns:24px minmax(0,1fr) auto;grid-template-rows:auto;gap:12px;align-items:center;justify-items:start;text-align:left;min-height:56px;padding:0}
- .jl .ji{display:none}.jl .jd{grid-column:1;grid-row:1;justify-self:center}.jl .jt,.jl .jw{align-self:center}
+.bg .got{color:var(--text);font-weight:500}.bg .got .m1{fill:var(--accent);stroke:none}.bg .got .m2{stroke:var(--on-accent);stroke-width:1.4;opacity:.75}.bg .got .m3{stroke:var(--on-accent)}
+.bn2{margin-top:16px;color:var(--muted);font-size:.8125rem}
+@media(max-width:760px){
+ .gj{grid-template-columns:minmax(0,1fr)}.hm{margin-bottom:16px;gap:14px}.hm .head{padding-right:52px;flex-basis:100%}.hm h1{font-size:1.5rem}.pw{width:100%}.pw button{flex:1 1 100%}.pw button>span:first-of-type{flex:1;min-width:0}.pw .cur{flex:1 1 11.5em;min-width:0}.pw .cur>svg{display:none}.pw .add{flex:0 0 auto;order:1}.pw .add b{width:4.9em;overflow-wrap:normal}.pw button:not(.cur,.add){order:2}.nx{padding:20px}.nx .nst{font-size:1.375rem}.nx-m{gap:12px 26px;margin:18px 0 20px}.nx .nsa{width:100%}.nx .nsa .btn{flex:1 1 auto;padding:11px 14px;white-space:nowrap}
+}
+@container (max-width:33rem){.bg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.hg>span+span:not(.tag){padding-left:0;border-left:0}}
+@media(min-width:761px) and (max-width:860px){.hm{padding-right:52px}}
+@media(max-width:640px){
+ .jn{padding:18px 14px}.jn .jh{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0 4px;gap:0 14px}.jh p{display:contents}.jh p span{order:2;grid-column:1/-1;color:var(--muted);font-size:.8125rem}.jh p .link{order:1}.jp .jh{margin-bottom:12px}.jl{grid-template-columns:minmax(0,1fr);gap:2px}.jl li{--nd:32px}
+ .jl li>*,.jp .jl li>*{grid-template:auto/32px minmax(0,1fr) auto;gap:0 14px;align-items:center;justify-items:start;text-align:left;padding:9px 10px;min-height:52px}.jl .jd{grid-area:1/1}.jl .jt{grid-area:1/2;align-self:center;padding:0}.jl .jw{grid-area:1/3;padding:0;text-align:right}.jl .jd svg{width:16px;height:16px}.jl .jy{margin:0 0 4px}.jl .now .jd{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,var(--surface))}
+ .jl li::after,.jp .jl li::after{top:50%;left:24.5px;width:3px;height:calc(100% + 2px);background:linear-gradient(180deg,var(--accent) var(--f),color-mix(in srgb,var(--ctl) 55%,var(--surface)) var(--f))}
+ .jp .jl li>*{grid-template-columns:32px minmax(0,auto) minmax(0,1fr)}.jp .jl .jw{text-align:left;padding:0}
 }
 /* Landing page */
 #land{position:fixed;inset:0;z-index:55;overflow-y:auto;background:var(--bg);scroll-behavior:smooth}#land[hidden]{display:none}body.land #login{display:none}
@@ -676,7 +711,7 @@ body.signed h1{font-weight:600;letter-spacing:-.02em}body.signed :is(h2,h3){font
     <button class="nav" data-v="pivot"></button>
     <button class="nav" data-v="reports"></button>
     <button class="nav" data-v="settings"></button>
-    <div class="spacer"></div><div class="asd" style="padding:0 12px 10px;display:flex;gap:10px;align-items:center"><span class="tag dm gdm">Example</span><button class="thm" id="thm" type="button"></button><button class="link" id="fdb" type="button" style="margin-left:auto">Feedback</button></div>
+    <div class="spacer"></div><div class="asd" style="padding:0 12px 10px;display:flex;gap:10px;align-items:center"><span class="tag dm gdm">Example</span><button class="thm" id="thm" type="button"></button><button class="link" id="fdb" type="button" aria-label="Feedback" title="Feedback" style="margin-left:auto"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3M12 13.2v.1"/></svg><span>Feedback</span></button></div>
     <div class="me"><button class="meb" id="meb" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="av" id="av" aria-hidden="true"></span><span class="mt"><b id="mn" dir="auto"></b><small id="me" dir="auto"></small></span></button>
       <button id="out" type="button" title="Sign out" aria-label="Sign out" style="color:var(--muted)"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
   </aside>
@@ -767,7 +802,7 @@ const me=()=>cleanUser(LS.get('user',null));
 const h8=t=>{let h=5381;t=String(t);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(16)};
 const setScope=u=>{SCOPE=u&&u.guest?'g':(u&&u.uid?'c'+u.uid.replace(/-/g,'').slice(0,16):(u&&u.email?'u'+h8(u.email):''))};
 
-const ICON={cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9v6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',moon:'<path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/>',swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',chev:'<path d="M6 9l6 6 6-6"/>',
+const ICON={cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9v6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',moon:'<path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/>',swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="M6 9l6 6 6-6"/>',
 check:'<path d="M5 12l5 5 9-10"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16v4M16.5 18h4"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16v-4M9 7h7"/>',devices:'<rect x="2.5" y="5" width="13" height="10" rx="2"/><rect x="18" y="9" width="3.5" height="10" rx="1.5"/><path d="M6 19h6"/>',chart:'<path d="M3 20h18M6 20v-8M12 20V5M18 20v-5"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',print:'<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7"/>',external:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
 const svg=(n,c='')=>`<svg aria-hidden="true" class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 const NAV={home:['Today','home'],roadmap:['Roadmap','route'],academics:['Academics','cap'],pivot:['Pivot','swap'],reports:['Reports','file'],settings:['Settings','gear']};
@@ -776,11 +811,14 @@ $$('.nav').forEach(b=>{const n=NAV[b.dataset.v];if(n){b.innerHTML=svg(n[1])+`<sp
 /* ================= Theme ================= */
 const PRESETS={
  Mist:{bg:'#f6f5f2',surface:'#ffffff',text:'#1d1d1f',accent:'#4a5ae8',sidebar:'#efede8'},
- Midnight:{bg:'#0f1115',surface:'#171a21',text:'#eceef3',accent:'#8b9cff',sidebar:'#12141a'},
+ Midnight:{bg:'#111114',surface:'#22212a',text:'#f4f2f8',accent:'#6a5eec',sidebar:'#191820'},
  Sage:{bg:'#f2f5f0',surface:'#fbfdf9',text:'#1f2a22',accent:'#2f7757',sidebar:'#e7ede3'},
  Blush:{bg:'#faf5f4',surface:'#fffdfc',text:'#2a1f22',accent:'#b83f58',sidebar:'#f3e9e7'}};
+/* The first Midnight palette. Anyone who saved it unchanged moves to the current one. */
+const MID0={bg:'#0f1115',surface:'#171a21',text:'#eceef3',accent:'#8b9cff',sidebar:'#12141a'};
 function cleanTheme(t){const o=Object.assign({radius:16,calm:false},PRESETS.Mist);t=t&&typeof t==='object'&&!Array.isArray(t)?t:{};
  ['bg','surface','text','accent','sidebar'].forEach(k=>{if(typeof t[k]==='string'&&/^#[0-9a-fA-F]{6}$/.test(t[k]))o[k]=t[k]});
+ if(Object.keys(MID0).every(k=>o[k].toLowerCase()===MID0[k]))Object.assign(o,PRESETS.Midnight);
  if(typeof t.radius==='number'&&isFinite(t.radius))o.radius=Math.min(40,Math.max(0,t.radius));o.calm=!!t.calm;o.ts=[1,1.15,1.3].includes(+t.ts)?+t.ts:1;return o}
 let theme=cleanTheme(LS.get('theme',null)||(()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches?PRESETS.Midnight:{}}catch(e){return{}}})());
 function lum(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f((n>>8)&255)+.0722*f(n&255)}
@@ -790,7 +828,7 @@ function applyTheme(){const r=document.documentElement.style;
  r.setProperty('--radius',theme.radius+'px');r.setProperty('--ts',theme.ts||1);{const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=theme.bg}
  r.setProperty('--on-accent',ctr('#ffffff',theme.accent)>=ctr('#16161a',theme.accent)?'#ffffff':'#16161a');
  r.setProperty('--err',lum(theme.bg)>.5?'#b3263f':'#ff8a9b');
- document.documentElement.classList.toggle('nomo',!!theme.calm);document.documentElement.style.colorScheme=lum(theme.bg)<.4?'dark':'light';LS.set('theme',theme);syncThm()}
+ document.documentElement.classList.toggle('nomo',!!theme.calm);document.documentElement.classList.toggle('dk',lum(theme.bg)<.4);document.documentElement.style.colorScheme=lum(theme.bg)<.4?'dark':'light';LS.set('theme',theme);syncThm()}
 applyTheme();
 
 /* ================= Sound effects =================
@@ -1957,50 +1995,71 @@ function finishN(){
 /* ================= v4: Today ================= */
 const PHI=['book','spark','route','target','chart'];
 const stepsDone=p=>p.d>=p.n;
+/* A step's own words, split for display: a kind, a short title and a supporting line. The wording is the step’s own and the saved step is not changed. */
+function stepParts(x){x=String(x);const up=t=>t?t[0].toUpperCase()+t.slice(1):'',dot=t=>t.replace(/\.$/,'');let k='',pre='',m;
+ if(m=x.match(/^Quick check: (you have completed .+?\. Do one small task to confirm you still have it, then tick this off\.) \((.+)\)$/)){k='Quick check';pre=up(m[1]);x=m[2]}
+ else if(m=x.match(/^(Covered by .+?\. Tick this off if it still feels easy): (.+)$/)||x.match(/^(Also covered by .+?|You are taking .+? now, so let (?:it|them) cover this step|Use what you are learning in .+?|Build on .+?, which you have completed): (.+)$/)){pre=m[1]+'.';x=m[2]}
+ else if(m=x.match(/^(Small project|Certificate): (.+)$/)){k=m[1];x=up(m[2])}
+ else if(m=x.match(/^((?:You have|You are|Your grades) .+?\.) ([A-Z].+)$/)){pre=m[1];x=m[2]}
+ else if(m=x.match(/^(Your target date .+?), so (.+)$/)){pre=m[1]+'.';x=up(m[2])}
+ const q=x.split(/(?<=[.!?]) +(?=[A-Z])/);let t=q.shift(),n=q.join(' ');
+ if(m=t.match(/^([^:]{8,60}): (.+)$/)){t=m[1];n=up(m[2])+(n?' '+n:'')}
+ return{k,t:dot(t),n:[pre,n].filter(Boolean).join(' ')}}
+const phName=t=>{const m=/^([^:]+): (.+)$/.exec(t);return m?[m[1],m[2]]:[t,'']};
+const mon=t=>new Date(t).toLocaleDateString(undefined,{month:'short',year:'numeric'});
 /* The journey line: every phase in order, with the month it should be finished at the current pace. */
 function journeyCard(rep,r,pst,wkLeft,totS,doneS){
- const n=pst.length,all=pst.reduce((q,p)=>q+p.w,0)||1,cur=pst.findIndex(p=>!stepsDone(p));let w=0;
- const at=cur<0?n:cur+pst[cur].d/pst[cur].n,pc=cur<0?100:at?Math.min(100,(at+.5)/n*100):50/n,pv=cur<0?1:Math.min(1,at/Math.max(1,n-1));
- const li=pst.map((p,i)=>{const dn=stepsDone(p);w+=r.weeks*p.w*(1-p.d/p.n)/all;const when=dn?'Done':new Date(Date.now()+Math.ceil(w-1e-9)*7*864e5).toLocaleDateString(undefined,{month:'short',year:'numeric'});
-  return `<li><button type="button" class="${dn?'dn':i===cur?'now':''}" data-ph="${i}" aria-label="Phase ${i+1}: ${esc(p.t)}. ${p.d} of ${p.n} steps done. ${dn?'Finished':'Finish around '+when}"${i===cur?' aria-current="step"':''}><span class="jt">${esc(p.t)}</span><span class="ji">${svg(PHI[i%PHI.length])}</span><span class="jd">${dn?svg('check'):''}</span><span class="jw">${when}</span></button></li>`}).join('');
- return `<div class="card rise jn"><div class="jh"><h2>Your journey</h2><p><span>${doneS} of ${totS} steps complete</span><span>${wkLeft?`About ${wkLeft} week${wkLeft>1?'s':''} left in your plan`:'You have finished your plan'}</span><button class="link" type="button" data-prog>View progress</button></p></div><ol class="jl" style="--n:${n};--p:${pc.toFixed(1)}%;--pv:${pv.toFixed(3)}">${li}</ol></div>`}
+ const all=pst.reduce((q,p)=>q+p.w,0)||1,cur=pst.findIndex(p=>!stepsDone(p));let w=0;
+ const li=pst.map((p,i)=>{const dn=stepsDone(p),nw=i===cur,nm=phName(p.t);w+=r.weeks*p.w*(1-p.d/p.n)/all;const ds=Array.from({length:p.n},(_,j)=>+(rep.dts||{})[i+'-'+j]||0),
+   when=dn?(ds.every(Boolean)?mon(Math.max(...ds)):'Finished'):mon(Date.now()+Math.ceil(w-1e-9)*7*864e5);
+  return `<li class="${dn?'dn':nw?'now':''}" style="--f:${dn?100:nw?Math.round(p.d/p.n*100):0}%"><button type="button" class="${dn?'dn':nw?'now':''}" data-ph="${i}" aria-label="Stage ${i+1}: ${esc(p.t)}. ${dn?'Completed':nw?'You are here':'Upcoming'}. ${p.d} of ${p.n} steps done. ${dn?'Finished'+(when==='Finished'?'':' '+when):'Finish around '+when}"${nw?' aria-current="step"':''}><span class="jt">${nw?'<i class="jy">You are here</i>':''}<b>${esc(nm[0])}</b>${nm[1]?`<small>${esc(nm[1])}</small>`:''}</span><span class="jd">${svg(dn?'check':PHI[i%PHI.length])}</span><span class="jw"><b>${dn?when:'By '+when}</b><small>${dn?`All ${p.n} steps`:nw?`${p.d} of ${p.n} steps`:`${p.n} steps`}</small></span></button></li>`}).join('');
+ return `<section class="card rise jn" aria-label="Your journey"><div class="jh"><h2>Your journey</h2><p><span>${doneS} of ${totS} steps complete</span><span>${wkLeft?`About ${wkLeft} week${wkLeft>1?'s':''} left in your plan`:'You have finished your plan'}</span><button class="link" type="button" data-prog>View progress</button></p></div><ol class="jl" style="--n:${pst.length}">${li}</ol></section>`}
+/* Before the first roadmap: the same line, as a preview of how every roadmap is built. */
+function journeyPreview(){const T=[['Foundations','Learn the basics'],['Core skills','Practise what the work needs'],['Specialise','Go deeper in one direction'],['Proof of work','Make something you can show'],['Launch','Apply and meet people']];
+ return `<section class="card rise jn jp" aria-label="How a roadmap works"><div class="jh"><h2>Every roadmap has five stages</h2></div><ol class="jl" style="--n:5">${T.map((t,i)=>`<li style="--f:0%"><div><span class="jt"><b>${t[0]}</b></span><span class="jd">${svg(PHI[i])}</span><span class="jw"><small>${t[1]}</small></span></div></li>`).join('')}</ol></section>`}
 /* Your roadmaps, newest first. The first one is the one Today follows. */
 function pathRow(rm){
- return `<div class="pw rise">${rm.slice(0,3).map((x,i)=>{const D=DOMAINS[x.a.domain],t=D.tracks[x.a.track]||Object.values(D.tracks)[0];return `<button type="button" class="${i?'':'cur'}" data-rm="${esc(x.id)}">${svg('route')}<span><b>${esc(D.name)}</b><small>${esc(t[0])}</small></span><span class="tag${i?' n':''}">${i?progressOf(x)+'%':'Active'}</span></button>`}).join('')}<button type="button" class="add" data-go="builder">${svg('compass')}<span><b>New roadmap</b><small>Plan another path</small></span></button></div>`}
-function doneCard(rep,phs,doneS){
+ return `<div class="pw">${rm.slice(0,3).map((x,i)=>{const D=DOMAINS[x.a.domain],t=D.tracks[x.a.track]||Object.values(D.tracks)[0];return `<button type="button" class="${i?'':'cur'}" data-rm="${esc(x.id)}">${svg('route')}<span><b>${esc(D.name)}</b><small>${esc(t[0])}</small></span><span class="tag${i?' n':''}">${i?progressOf(x)+'%':'Active'}</span></button>`}).join('')}<button type="button" class="add" data-go="builder">${svg('plus')}<span><b>New roadmap</b></span></button></div>`}
+/* The one thing to do now. */
+function nextCard(rep,ns,phs,totS,doneS){const p=stepParts(ns.txt),up=ns.ph.s.slice(ns.j+1,ns.j+3),nx=phs[ns.i+1],h=rep.a.hours||8,prog=progressOf(rep),li=ns.ph.s[ns.ph.s.length-1],ms=/^Small project: /.test(li)&&ns.j<ns.ph.s.length-1?stepParts(li):null;
+ return `<section class="card rise nx" aria-label="Your next step"><div class="nx-h"><span class="nx-e">Your next step</span>${p.k?`<span class="tag">${esc(p.k)}</span>`:''}</div><h2 class="nst">${esc(p.t)}</h2>${p.n?`<p class="nx-n">${esc(p.n)}</p>`:''}
+ <ul class="nx-m"><li>${svg(PHI[ns.i%PHI.length])}<span><small>Stage</small><b>${esc(phName(ns.ph.t)[0])}</b></span></li><li>${svg('route')}<span><small>Step</small><b>${ns.j+1} of ${ns.ph.s.length}</b></span></li><li>${svg('clock')}<span><small>Time for this stage</small><b>About ${ns.ph.w} week${ns.ph.w>1?'s':''} at ${h} hours a week</b></span></li></ul>
+ <div class="nsa"><button class="btn" id="nd" type="button">${svg('check')}Mark as done</button><button class="btn ghost" data-go="roadmap" type="button">View roadmap</button></div>
+ <details class="nsdet"><summary>What comes next</summary><div class="nsx"><div><h3>After this step</h3><p>Your progress moves from ${prog}% to ${Math.round((doneS+1)/totS*100)}%.</p></div>
+  ${up.length?`<div><h3>Up next</h3><ol class="nsl">${up.map(x=>`<li>${esc(stepParts(x).t)}</li>`).join('')}</ol></div>`:`<div><h3>Up next</h3><p>${nx?'This is the last step of the stage. Next stage: '+esc(nx.t)+'.':'This is the last step of your roadmap.'}</p></div>`}
+  ${ms&&up.length?`<div><h3>This stage ends with a small project</h3><p>${esc(ms.t)}.</p></div>`:''}
+  ${SHOW_SRC&&ns.ph.r&&ns.ph.r.length?`<div><h3>Resources for this phase</h3><div class="res">${ns.ph.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div>`:''}</div></details></section>`}
+function doneCard(rep,phs,doneS,totS){
  const L=[];phs.forEach((p,i)=>p.s.forEach((x,j)=>{const k=i+'-'+j;if((rep.done||{})[k])L.push({x,t:p.t,o:i*100+j,d:+(rep.dts||{})[k]||0})}));L.sort((a,b)=>b.d-a.d||b.o-a.o);
- return `<div class="card rise"><div class="ch"><span class="ck">${svg('check')}</span><h2>Completed</h2><small>${doneS} step${doneS===1?'':'s'}</small></div>${L.length?`<ul class="cl">${L.slice(0,3).map(x=>`<li><b>${esc(x.x)}</b><small>${esc(x.t)}</small></li>`).join('')}</ul>${L.length>3?'<button class="link" type="button" data-prog>See all</button>':''}`:'<p class="muted">Steps you finish will show up here.</p>'}</div>`}
+ return `<section class="card rise dc" aria-label="Completed steps"><div class="ch"><h2>Completed</h2><small>${doneS} of ${totS} steps</small></div>${L.length?`<ul class="cl">${L.slice(0,3).map(x=>{const q=stepParts(x.x);return `<li><span class="ck">${svg('check')}</span><span><b>${esc(q.t)}</b><small>${esc(phName(x.t)[0])}${x.d?' · '+new Date(x.d).toLocaleDateString(undefined,{day:'numeric',month:'short'}):''}</small></span></li>`}).join('')}</ul>${L.length>3?`<button class="link" type="button" data-prog>See all ${L.length}</button>`:''}`
+  :`<div class="dz"><ul aria-hidden="true"><li><i></i><span></span></li><li><i></i><span></span></li><li><i></i><span></span></li></ul><b>Your finished steps will build up here</b><p>Mark your next step as done and it appears in this list with its stage.</p></div>`}</section>`}
 /* Badges come only from ticked steps: the first step, then one for each finished phase. */
 const MEDAL=(()=>{let d='';for(let i=0;i<=72;i++){const a=i/72*2*Math.PI,q=27+1.9*Math.cos(12*a);d+=(i?'L':'M')+(32+q*Math.cos(a)).toFixed(1)+' '+(32+q*Math.sin(a)).toFixed(1)}return d+'Z'})();
 function badgeCard(pst,doneS){
- const B=[['First step','spark',doneS>0]].concat(pst.map((p,i)=>[p.t.split(':')[0],PHI[i%PHI.length],stepsDone(p)])),got=B.filter(b=>b[2]).length;
- return `<div class="card rise"><div class="ch"><h2>Badges</h2><small>${got} of ${B.length} earned</small></div><ul class="bg">${B.map(b=>`<li class="${b[2]?'got':''}"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="m1" d="${MEDAL}"/><circle class="m2" cx="32" cy="32" r="21"/><g class="m3" transform="translate(20 20)">${ICON[b[1]]}</g></svg>${esc(b[0])}<span class="qk-sr">${b[2]?', earned':', not earned yet'}</span></li>`).join('')}</ul></div>`}
+ const B=[['First step','spark',doneS>0]].concat(pst.map((p,i)=>[phName(p.t)[0],PHI[i%PHI.length],stepsDone(p)])),got=B.filter(b=>b[2]).length,nb=B.findIndex(b=>!b[2]);
+ return `<section class="card rise" aria-label="Badges"><div class="ch"><h2>Badges</h2><small>${got} of ${B.length} earned</small></div><ul class="bg">${B.map(b=>`<li class="${b[2]?'got':''}"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="m1" d="${MEDAL}"/><circle class="m2" cx="32" cy="32" r="21"/><g class="m3" transform="translate(20 20)">${ICON[b[1]]}</g></svg>${esc(b[0])}<span class="qk-sr">${b[2]?', earned':', not earned yet'}</span></li>`).join('')}</ul><p class="bn2">${nb<0?'You have earned every badge.':nb?`Next: finish the ${esc(B[nb][0])} stage.`:'Next: finish your first step.'}</p></section>`}
 function nextStep(rep){const ph=buildPhases(rep.a,compute(rep.a));for(let i=0;i<ph.length;i++)for(let j=0;j<ph[i].s.length;j++)if(!(rep.done||{})[i+'-'+j])return{i,j,ph:ph[i],txt:ph[i].s[j],n:ph.length};return null}
 VIEWS.home=m=>{
  const rm=reports().filter(r=>r.type==='roadmap'),rep=rm[0],user=me(),days=getDays(),g=user.guest&&!rep?'Welcome to NorthStep.':greet(user.name.split(' ')[0]);
- const ns=rep&&nextStep(rep),prog=rep?progressOf(rep):0,r=rep&&compute(rep.a),mg=r&&r.margin!=null?r.margin:10,lo=rep?Math.max(0,rep.score-mg):0,hi=rep?Math.min(100,rep.score+mg):0;
- const phs=rep?buildPhases(rep.a,r):[],upNext=ns?ns.ph.s.slice(ns.j+1,ns.j+3):[],nextPh=ns?phs[ns.i+1]:null;
- const pst=rep?buildPhases(rep.a,r).map((p,i)=>({t:p.t,w:p.w,n:p.s.length,d:p.s.filter((_,j)=>(rep.done||{})[i+'-'+j]).length})):[];
+ const ns=rep&&nextStep(rep),prog=rep?progressOf(rep):0,r=rep&&compute(rep.a),phs=rep?buildPhases(rep.a,r):[];
+ const pst=phs.map((p,i)=>({t:p.t,w:p.w,n:p.s.length,d:p.s.filter((_,j)=>(rep.done||{})[i+'-'+j]).length}));
  const totS=pst.reduce((q,p)=>q+p.n,0),doneS=pst.reduce((q,p)=>q+p.d,0),wkLeft=rep?weeksLeft(rep,r,phs):0,pDays=days.filter(Boolean).length;
  const paid=cleanPay(LS.get('pay',null)),hid=+LS.get('payHide',0)||0,showPay=!paid&&Date.now()-hid>7*864e5;
  const payBar=!CFG.prepay?'':paid?`<div class="card rise" style="padding:14px 20px;margin-bottom:18px"><div class="rrow"><span class="grow">Closed beta pre-pay: <b>${PSTAT[paid.status]||'Recorded'}</b> · ${esc(paid.id)}</span><button class="link" data-go="pay" type="button">View</button></div></div>`
   :showPay?`<div class="card rise" style="padding:16px 20px;margin-bottom:18px;background:var(--soft)"><div class="rrow"><div class="grow"><b>Hold your place for $${CFG.price}</b><br><small>Pre-pay to help decide what we build first. Credited toward your first full roadmap.</small></div><button class="btn" data-go="pay" type="button">Reserve my spot</button><button class="link" id="phx" type="button">Not now</button></div></div>`:'';
- m.innerHTML=`<div class="wrap"><div class="head rise"><h1>${esc(g)}</h1><p>${rep?`${DOMAINS[rep.a.domain].name} · ${ns?`phase ${ns.i+1} of ${ns.n}`:'all phases complete'} · ${prog}% complete`:'Build a roadmap or take the Niche Finder to get started.'}${me().guest&&rep&&isDemo(rep)?' <span class="tag dm">Example</span>':''}</p></div>
+ const tr=rep&&(DOMAINS[rep.a.domain].tracks[rep.a.track]||Object.values(DOMAINS[rep.a.domain].tracks)[0])[0],goal=rep&&(rep.a.role&&rep.a.role!==NOROLE?rep.a.role:tr);
+ const dayCard=`<section class="card rise" aria-label="Practice days"><div class="ch"><h2>Practice days</h2><small id="dc">${pDays} of 5 this week</small></div><div class="days">${['M','T','W','T','F','S','S'].map((d,i)=>`<button type="button" data-d="${i}" aria-pressed="${!!days[i]}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]}" class="${days[i]?'on':''}">${d}</button>`).join('')}</div><p class="bn2">Tap each day you practised.</p></section>`;
+ m.innerHTML=`<div class="wrap td"><div class="hm rise"><div class="head"><h1>${esc(g)}</h1>${rep?`<p class="hg">${svg('target')}<span>Your goal: <b>${esc(goal)}</b></span><span>${ns?`Stage ${ns.i+1} of ${ns.n}`:'All stages complete'} · ${prog}% complete</span>${me().guest&&isDemo(rep)?'<span class="tag dm">Example</span>':''}</p>`:'<p>Choose how you want to start.</p>'}</div>${rep?pathRow(rm):''}</div>
  <div class="stack"><div id="ckp"></div>
  ${payBar}
- ${rep?pathRow(rm)+journeyCard(rep,r,pst,wkLeft,totS,doneS):''}
- <div class="${rep?'grid gj':'grid'}"><div class="card rise">${ns?`<small>Your next step</small><h2 class="nst">${esc(ns.txt)}</h2><p class="muted nsmeta">${esc(ns.ph.t)} · Step ${ns.j+1} of ${ns.ph.s.length} · the whole phase takes about ${ns.ph.w} week${ns.ph.w>1?'s':''} at ${rep.a.hours||8} hours a week</p><div class="nsa"><button class="btn" id="nd">Mark as done</button><button class="link" data-go="roadmap" type="button">View roadmap</button></div>
- <details class="nsdet"><summary>What comes next</summary><div class="nsx"><div><h4>After this step</h4><p>Your progress moves from ${prog}% to ${Math.round((doneS+1)/totS*100)}%.</p></div>
-  ${upNext.length?`<div><h4>Up next</h4><ol class="nsl">${upNext.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:`<div><h4>Up next</h4><p>${nextPh?'This is the last step of the phase. Next phase: '+esc(nextPh.t)+'.':'This is the last step of your roadmap.'}</p></div>`}
-  ${SHOW_SRC&&ns.ph.r&&ns.ph.r.length?`<div><h4>Resources for this phase</h4><div class="res">${ns.ph.r.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')}</div></div>`:''}</div></details>`:rep?'<h2>Every step is complete.</h2><p class="muted" style="margin:8px 0 16px">Explore a pivot to a new path.</p><button class="btn" data-go="pivot">Explore a pivot</button>':'<h2>You have no roadmap yet.</h2><p class="muted" style="margin:8px 0 16px">Answer a few questions and NorthStep will plan your first phase.</p><div class="nsa"><button class="btn" data-go="builder">Build a roadmap</button>'+(user.guest?'<button class="link" id="exr" type="button">See an example first</button>':'')+'</div>'}</div>
- ${rep?doneCard(rep,phs,doneS)+badgeCard(pst,doneS):''}</div>
- <div class="grid"><div class="card rise"><h3>Practice days</h3><p class="muted" id="dc" style="margin:4px 0 14px">${days.filter(Boolean).length} of 5 days this week. Tap each day you practiced.</p><div class="days">${['M','T','W','T','F','S','S'].map((d,i)=>`<button data-d="${i}" aria-pressed="${!!days[i]}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]}" class="${days[i]?'on':''}">${d}</button>`).join('')}</div></div></div></div></div>`;
+ ${rep?journeyCard(rep,r,pst,wkLeft,totS,doneS)+`<div class="grid gj">${ns?nextCard(rep,ns,phs,totS,doneS):`<section class="card rise nx"><div class="nx-h"><span class="nx-e">Roadmap complete</span></div><h2 class="nst">You finished every step</h2><p class="nx-n">See which of your skills carry over to a new path.</p><div class="nsa"><button class="btn" data-go="pivot" type="button">Explore a pivot</button><button class="btn ghost" data-go="roadmap" type="button">View roadmap</button></div></section>`}${doneCard(rep,phs,doneS,totS)}${badgeCard(pst,doneS)}${dayCard}</div>`
+ :`<div class="grid gj g0"><section class="card rise nx"><div class="nx-h"><span class="nx-e">Your first step</span></div><h2 class="nst">Build your roadmap</h2><p class="nx-n">Answer a few questions about your goal, your studies and your week. NorthStep turns them into a plan with one clear next step.</p><div class="nsa"><button class="btn" data-go="builder" type="button">Build a roadmap</button>${user.guest?'<button class="btn ghost" id="exr" type="button">See an example first</button>':''}</div></section><section class="card rise nf"><div class="ico">${svg('compass')}</div><h2>Not sure what you want yet?</h2><p class="muted">Eight short scenarios show which field suits you best.</p><button class="btn ghost" data-go="discover" type="button">Find my niche</button></section></div>${journeyPreview()}${dayCard}`}</div></div>`;
  const ex=$('#exr',m);if(ex)ex.onclick=()=>{saveReports(reports().concat(seeds()));go('roadmap')};
  $$('[data-go]',m).forEach(e=>e.onclick=()=>go(e.dataset.go));
  $$('[data-prog]',m).forEach(e=>e.onclick=jumpProg);$$('[data-ph]',m).forEach(e=>e.onclick=()=>jumpPhase(rep.id,+e.dataset.ph));$$('[data-rm]',m).forEach(e=>e.onclick=()=>go('roadmap',e.dataset.rm));
  const px=$('#phx');if(px)px.onclick=()=>{LS.set('payHide',Date.now());go('home',null,'replace')};
- const nd=$('#nd');if(nd)nd.onclick=()=>{rep.done=rep.done||{};rep.done[ns.i+'-'+ns.j]=1;cloudStep(rep,ns.i+'-'+ns.j,true);saveReports(reports().map(x=>x.id===rep.id?rep:x));go('home')};
- $$('[data-d]',m).forEach(b=>b.onclick=()=>{const i=+b.dataset.d;days[i]=days[i]?0:1;setDays(days);b.classList.toggle('on',!!days[i]);b.setAttribute('aria-pressed',String(!!days[i]));$('#dc').textContent=`${days.filter(Boolean).length} of 5 days this week. Tap each day you practiced.`});
+ const nd=$('#nd');if(nd)nd.onclick=()=>{rep.done=rep.done||{};rep.done[ns.i+'-'+ns.j]=1;cloudStep(rep,ns.i+'-'+ns.j,true);saveReports(reports().map(x=>x.id===rep.id?rep:x));notice('Marked as done. You can untick it in Roadmap.');go('home')};
+ $$('[data-d]',m).forEach(b=>b.onclick=()=>{const i=+b.dataset.d;days[i]=days[i]?0:1;setDays(days);b.classList.toggle('on',!!days[i]);b.setAttribute('aria-pressed',String(!!days[i]));$('#dc').textContent=`${days.filter(Boolean).length} of 5 this week`});
 };
 /* ================= Roadmap tab: your current plan; new ones start from here ================= */
 VIEWS.roadmap=(m,id)=>{
